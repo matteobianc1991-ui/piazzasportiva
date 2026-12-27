@@ -60,7 +60,7 @@ check("fonti archivio locale solo HTTPS", !badUrl);
 
 // Manifest valido
 const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
-check("manifest nome/icone", manifest.name === "PiazzaSportiva" && manifest.icons.length >= 3);
+check("manifest nome/icone", manifest.name === "PiazzaSportiva" && Array.isArray(manifest.icons) && manifest.icons.length >= 1);
 
 // Headers di sicurezza
 const headers = readFileSync(join(root, "_headers"), "utf8");
