@@ -53,3 +53,8 @@ html.high-contrast{--bg:#000;--panel:#0d0d0d;--raised:#1a1a1a;--line:#6b6b6b;--m
 details.feed-details>summary{padding:8px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.top,.sport-bar,.side,.rail,.mobile-nav,.footer,.datebar,button{display:none!important}.shell{display:block;padding:0}body{background:#fff;color:#000}.panel,.tile{border-color:#999;background:#fff}.retro-match{break-inside:avoid}}
+
+/* --- v2.1 additions --- */
+.panel ul{margin:0;padding-left:20px}.panel li{margin:6px 0}
+a.badge{text-decoration:none}a.badge:hover{border-color:var(--yellow)}
+input[type=number]{font-variant-numeric:tabular-nums}

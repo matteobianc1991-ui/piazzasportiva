@@ -61,6 +61,11 @@ check("fonti archivio locale solo HTTPS", !badUrl);
 // Manifest valido
 const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
 check("manifest nome/icone", manifest.name === "PiazzaSportiva" && Array.isArray(manifest.icons) && manifest.icons.length >= 1);
+check("manifest icone PNG 192/512/maskable", ["icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"].every(src => manifest.icons.some(i => i.src === src)));
+check("versione 2.1 coerente", html.includes("BETA 2.1") && html.includes("Versione 2.1"));
+check("service worker cache v2.1", sw.includes("piazzasportiva-v2.1"));
+check("preconnect fonti dati", html.includes('rel="preconnect" href="https://api.openligadb.de"'));
+check("nessuna pagina segnaposto pagelle/media/storia/inclusione", ["pagellePage","mediaPage","storiaPage","inclusionePage"].every(f => html.includes("function " + f)));
 
 // Headers di sicurezza
 const headers = readFileSync(join(root, "_headers"), "utf8");

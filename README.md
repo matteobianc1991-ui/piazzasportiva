@@ -9,7 +9,7 @@ fantacalcio e sport locale.
 
 - Sito pubblico: https://piazzasportiva.pages.dev/
 - Hosting: Cloudflare Pages collegato a GitHub (branch `main` = produzione)
-- Versione in questo pacchetto: **2.0, bozza non pubblicata**
+- Versione in questo pacchetto: **2.1, bozza locale non pubblicata** (la 2.0 è online)
 
 ## Principi non negoziabili
 
@@ -24,7 +24,8 @@ fantacalcio e sport locale.
 
 | File | Contenuto |
 |---|---|
-| `index.html` | Applicazione completa (HTML/CSS/JS, hash routing) |
+| `index.html` | Guscio HTML (hash routing, SEO, noscript) |
+| `assets/app.js`, `assets/features.js`, `assets/app.css` | Logica, sezioni e stile |
 | `risultati-locali.json` | Archivio pubblico revisionato dei risultati locali |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA installabile e struttura offline |
 | `_headers` | Header di sicurezza e cache per Cloudflare Pages |
@@ -39,6 +40,7 @@ fantacalcio e sport locale.
 python3 -m http.server 8000
 # aprire http://localhost:8000
 node tests/validate.mjs
+node tests/unit.mjs
 ```
 
 L'apertura `file://` limita il recupero dei JSON: usare sempre un server HTTP locale.
@@ -46,8 +48,8 @@ Per i feed esterni serve connessione internet.
 
 ## Deploy (solo con autorizzazione)
 
-1. Lavorare su un branch separato (es. `release/2.0`), mai direttamente su `main`.
-2. Eseguire `node tests/validate.mjs` e la checklist in `docs/RELEASE-2.0.md`.
+1. Lavorare su un branch separato (es. `release/2.1`), mai direttamente su `main`.
+2. Eseguire `node tests/validate.mjs`, `node tests/unit.mjs` e la checklist in `docs/RELEASE-2.1.md`.
 3. Push del branch: Cloudflare Pages crea un'anteprima (preview) separata.
 4. Verificare l'anteprima da smartphone e desktop.
 5. Solo dopo approvazione: merge su `main` → pubblicazione automatica.

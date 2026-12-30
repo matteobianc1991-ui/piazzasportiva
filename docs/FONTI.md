@@ -1,4 +1,4 @@
-# Registro delle fonti — verificato il 27/12/2026
+# Registro delle fonti — verificato il 27/12/2026, collegamenti federazioni aggiornati il 30/12/2026
 
 Criterio: costo zero oggi **e** compatibilità con una futura monetizzazione.
 
@@ -14,7 +14,17 @@ Criterio: costo zero oggi **e** compatibilità con una futura monetizzazione.
 
 LND (Quadro Gare, Play LND), Lega Serie A, Lega B, Lega Pro, FIGC, CONI,
 federazioni e leghe multisport, testate giornalistiche (ricerca esterna al clic),
-Diretta, Sofascore, Futbol24. Un link o un feed RSS pubblico **non** è una
+Diretta, Sofascore, Futbol24.
+
+Collegamenti federazioni aggiunti in v2.1 (domini ufficiali verificati il
+30/12/2026, solo link, nessun prelievo): FISG e FIH (hockey), FIBS (baseball),
+FIDAF (football americano), FIGH (pallamano, federhandball.it), FIN
+(pallanuoto), FCrI (cricket, cricketitalia.org), FITeT (tennis tavolo), FIBa
+(badminton, badmintonitalia.it), FIG (golf, federgolf.it), FPI (boxe),
+FEDERKOMBAT (MMA), FIBiS (biliardo/snooker), FIGF (freccette,
+figf-italia.it), Comitato Italiano Paralimpico e IPC (inclusione), Rai Sport,
+Sky Sport, SportMediaset, Sportitalia (media). eSport: nessun collegamento,
+riconoscimento istituzionale in evoluzione e federazione da verificare. Un link o un feed RSS pubblico **non** è una
 licenza di ripubblicazione. Esempio: le condizioni RSS ANSA limitano il riuso;
 Sport Napoli dichiara CC BY 4.0 sui testi originali con eccezioni, da verificare
 per singolo articolo prima di qualsiasi riuso.

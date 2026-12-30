@@ -1,5 +1,5 @@
 /* PiazzaSportiva service worker — struttura offline, dati sempre dalla rete quando possibile */
-const CACHE = "piazzasportiva-v2";
+const CACHE = "piazzasportiva-v2.1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest","./assets/app.css","./assets/app.js","./assets/features.js", "./icons/favicon.svg", ];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,13 +24,15 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(event.request).catch(() => caches.match("./index.html")));
     return;
   }
-  /* Asset propri: cache prima */
+  /* Asset propri: cache subito, aggiornamento in background (stale-while-revalidate) */
   if (url.origin === self.location.origin) {
-    event.respondWith(caches.match(event.request).then((hit) => hit || fetch(event.request).then((r) => {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put(event.request, copy));
-      return r;
-    })));
+    event.respondWith(caches.match(event.request).then((hit) => {
+      const network = fetch(event.request).then((r) => {
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(event.request, copy)); }
+        return r;
+      }).catch(() => hit);
+      return hit || network;
+    }));
   }
   /* Dati esterni (OpenFootball, OpenLigaDB, Wikidata): solo rete, nessuna copia locale dei dataset */
 });
