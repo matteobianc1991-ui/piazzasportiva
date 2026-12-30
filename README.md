@@ -33,6 +33,7 @@ fantacalcio e sport locale.
 | `tests/validate.mjs` | Controlli automatici senza dipendenze |
 | `tools/make_icons.py` | Genera le icone PNG (anche in GitHub Actions) |
 | `docs/` | Fonti, note di release, roadmap |
+| `functions/api/football.js` | Pages Function: proxy football-data.org con chiave solo lato server |
 
 ## Test locale
 
@@ -45,6 +46,40 @@ node tests/unit.mjs
 
 L'apertura `file://` limita il recupero dei JSON: usare sempre un server HTTP locale.
 Per i feed esterni serve connessione internet.
+
+
+## Risultati aggiornati (football-data.org gratuito) — attivazione
+
+La sezione **Risultati aggiornati** usa l'API gratuita football-data.org v4
+(12 competizioni: Serie A, Premier League, La Liga, Bundesliga, Ligue 1,
+Champions League, Championship, Eredivisie, Primeira Liga, Brasileirão
+Série A, Coppa del Mondo, Campionato Europeo). I punteggi sono **ritardati,
+non in diretta** (il live è solo nei piani a pagamento). Finché la chiave
+non è impostata, la sezione mostra "Attivazione in attesa" e il resto del
+sito funziona normalmente.
+
+Per attivarla (una sola volta, gratis):
+
+1. Registrarsi su <https://www.football-data.org/client/register> con la
+   propria email e confermare l'account: il token API gratuito arriva via
+   email / è visibile nell'area cliente.
+2. Copiare il token. **Non condividerlo mai in chat, nel codice o nel
+   repository**: va solo nel secret Cloudflare del passo 3.
+3. In Cloudflare Dashboard → Workers & Pages → progetto `piazzasportiva` →
+   Settings → Environment variables (o Secrets) → aggiungere
+   `FOOTBALL_DATA_TOKEN` con il token, sia per **Production** sia per
+   **Preview**, marcandolo come secret/encrypted se l'opzione è disponibile.
+4. Fare un redeploy (Deployments → ultimo deployment → Retry/Redeploy, o un
+   nuovo push sul branch): le variabili valgono per i deployment successivi.
+5. Aprire il sito → **Risultati aggiornati**: devono comparire partite,
+   classifica e marcatori con l'etichetta "punteggi ritardati" e
+   l'attribuzione "Football data provided by the Football-Data.org API".
+
+Note: limite piano gratuito 10 chiamate/minuto, mitigato dalla cache
+condivisa di 10 minuti nella Pages Function; nessun logo di club viene
+mostrato; niente Serie B/C italiana nel piano gratuito; prima di
+monetizzare serve conferma scritta di football-data.org sull'uso
+commerciale (vedi `docs/FONTI.md`).
 
 ## Deploy (solo con autorizzazione)
 

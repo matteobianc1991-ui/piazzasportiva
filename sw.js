@@ -1,5 +1,5 @@
 /* PiazzaSportiva service worker — struttura offline, dati sempre dalla rete quando possibile */
-const CACHE = "piazzasportiva-v2.1";
+const CACHE = "piazzasportiva-v2.1.1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest","./assets/app.css","./assets/app.js","./assets/features.js", "./icons/favicon.svg", ];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -10,6 +10,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
+  /* API risultati aggiornati: solo rete, mai in cache locale, così i
+   * punteggi ritardati non vengono mai mostrati come se fossero nuovi.
+   * La cache condivisa è lato server (Pages Function, 10 minuti). */
+  if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
   /* Archivio locale: rete prima, cache come riserva offline */
   if (url.origin === self.location.origin && url.pathname.endsWith("risultati-locali.json")) {
     event.respondWith(fetch(event.request).then((r) => {

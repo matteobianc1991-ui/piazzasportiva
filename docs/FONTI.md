@@ -1,4 +1,4 @@
-# Registro delle fonti — verificato il 27/12/2026, collegamenti federazioni aggiornati il 30/12/2026
+# Registro delle fonti — verificato il 27/12/2026, aggiornato il 30/12/2026 (federazioni e football-data.org)
 
 Criterio: costo zero oggi **e** compatibilità con una futura monetizzazione.
 
@@ -9,6 +9,7 @@ Criterio: costo zero oggi **e** compatibilità con una futura monetizzazione.
 | OpenFootball (`football.json`, `italy`) | Calendari/punteggi calcio, analisi, confronto, marcatori | CC0-1.0 | Volontaria (mostrata) | Aggiornamento al massimo giornaliero, mai live; copertura variabile per stagione; Italia 2026/27 solo Serie A nel dataset |
 | OpenLigaDB | Bundesliga: risultati, marcatori, classifica calcolata | ODbL 1.0 | Obbligatoria: "Data from OpenLigaDB (www.openligadb.de), licensed under ODbL 1.0" | Dati di comunità, possibili errori; loghi esclusi e non usati; nessun SLA |
 | Wikidata | Schede/entità squadre e sport (ricerca al clic) | CC0 | Volontaria (mostrata) | Possibili omonimie; non è un feed risultati |
+| football-data.org v4 (piano gratuito) | Sezione "Risultati aggiornati": partite, classifica, marcatori di 12 competizioni (CL, PL, ELC, BL1, SA, PD, FL1, DED, PPL, BSA, WC, EC) tramite Pages Function `/api/football` | Termini football-data.org; chiave gratuita **solo lato server** (secret `FOOTBALL_DATA_TOKEN`), mai nel codice pubblico | Obbligatoria: "Football data provided by the Football-Data.org API" (in pagina e in ogni risposta API) | Punteggi e calendari **ritardati, mai live** (live solo a pagamento da 12 €/mese); 10 chiamate/minuto, mitigate da cache condivisa di 10 minuti; creste/loghi dei club rimossi dalle risposte; niente Serie B/C italiana nel piano free; uso commerciale da confermare per iscritto prima di monetizzare; senza chiave la sezione mostra "Attivazione in attesa" |
 
 ## Solo collegamenti ufficiali (nessun prelievo automatico)
 
@@ -33,7 +34,6 @@ per singolo articolo prima di qualsiasi riuso.
 
 | Fonte | Condizione |
 |---|---|
-| football-data.org (piano gratuito) | Chiave gratuita **solo lato server** (mai nel codice pubblico), cache condivisa (10 chiamate/min), attribuzione obbligatoria "Football data provided by the Football-Data.org API", punteggi ritardati; conferma scritta sull'uso commerciale prima di monetizzare |
 | Sofascore widget | Solo iframe ufficiale con codice della competizione; tensione tra pagina widget e T&C generali: chiarimento scritto prima di inserire pubblicità sulla pagina |
 | BALLDONTLIE (free) | Chiave gratuita lato server, 5 richieste/min con cache lunga; termini consentono uso commerciale ma non concedono diritti su marchi/loghi di terzi; copertura per lega da verificare |
 

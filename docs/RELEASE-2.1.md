@@ -1,9 +1,12 @@
 # PiazzaSportiva 2.1 — note di release (bozza locale, non pubblicata)
 
 Base: v2.0 online su piazzasportiva.pages.dev (repo
-`matteobianc1991-ui/piazzasportiva`, main). Questa bozza è stata sviluppata
-solo in locale il 30/12/2026: **nessun push, nessun branch, nessun merge,
-nessun deploy**. Tutte le funzionalità esistenti sono state mantenute.
+`matteobianc1991-ui/piazzasportiva`, main). Bozza sviluppata in locale il
+30/12/2026 e caricata sul branch `release/2.1` (PR #2 bozza, anteprima
+Cloudflare verificata); integrazione football-data.org aggiunta in locale
+il 30/12/2026, **in attesa di caricamento sul branch con approvazione**.
+Nessun merge su `main` senza approvazione esplicita. Tutte le funzionalità
+esistenti sono state mantenute.
 
 ## Audit svolto
 
@@ -49,6 +52,17 @@ nessun deploy**. Tutte le funzionalità esistenti sono state mantenute.
 - **Home e ricerca**: tile per le quattro nuove pagine; parole chiave di
   ricerca globale per pagelle/voti, TV/video/podcast, storia/record,
   inclusione/paralimpici/accessibilità.
+- **Risultati aggiornati (football-data.org gratuito)**: nuova sezione con
+  partite recenti/prossime, classifica e marcatori di 12 competizioni
+  (Serie A, Premier League, La Liga, Bundesliga, Ligue 1, Champions League,
+  Championship, Eredivisie, Primeira Liga, Brasileirão, Mondiale, Europeo).
+  Punteggi **ritardati, mai presentati come live**; attribuzione obbligatoria
+  in pagina; nessun logo di club. La chiave API vive solo lato server nella
+  Pages Function `functions/api/football.js` (secret `FOOTBALL_DATA_TOKEN`,
+  allowlist rigida competizioni/risorse, cache condivisa 10 minuti per il
+  limite di 10 chiamate/minuto, errori 429/upstream gestiti onestamente).
+  Senza chiave la sezione mostra "Attivazione in attesa" senza rompersi.
+  Attivazione: vedi README, sezione "Risultati aggiornati".
 - **Quiz**: da 8 a 12 domande (pallanuoto, baseball, golf, hockey su ghiaccio).
 - **Correzioni**: versione coerente 2.1 (badge, pagina Progetto, README);
   avviso memoria locale una sola volta; preferiti deduplicati; pagelle
@@ -68,12 +82,15 @@ nessun deploy**. Tutte le funzionalità esistenti sono state mantenute.
 
 ## Test effettuati
 
-- `node tests/validate.mjs`: tutti i controlli superati (inclusi nuovi:
-  icone PNG nel manifest, versione 2.1 coerente, cache SW v2.1, preconnect,
-  nessuna pagina segnaposto).
-- `node tests/unit.mjs`: tutti superati (inclusi render delle quattro nuove
-  pagine, medie pagelle, multisport: 25 discipline collegate, solo eSport in
-  verifica, quiz ≥ 12).
+- `node tests/validate.mjs`: 58/58 controlli superati (inclusi: icone PNG
+  nel manifest, versione 2.1 coerente, cache SW v2.1, preconnect, nessuna
+  pagina segnaposto, allowlist football-data, nessun token nel codice
+  pubblico, attribuzione ed etichetta "ritardati", SW che non cacha `/api/`).
+- `node tests/unit.mjs`: 44/44 superati (inclusi render delle nuove pagine,
+  medie pagelle, multisport, quiz ≥ 12, render sezione Risultati aggiornati
+  e test con mock della Pages Function: token assente 503, allowlist 400,
+  metodo 405, successo normalizzato senza loghi, 429 con Retry-After,
+  errore upstream 502 senza leak del token, cache condivisa).
 - Smoke test server locale: index, app.js e manifest rispondono 200.
 - Da fare prima del deploy: anteprima Cloudflare da smartphone e desktop,
   navigazione tastiera, installazione PWA, controllo visivo nuove pagine.
@@ -91,16 +108,21 @@ nessun deploy**. Tutte le funzionalità esistenti sono state mantenute.
   non sono verificati.
 - Hash routing: una sola URL indicizzabile; SEO completa richiede pagine
   statiche generate (roadmap fase 2).
-- Nessuna nuova fonte dati integrata: football-data.org, widget Sofascore e
-  BALLDONTLIE restano condizionate (chiave lato server e/o chiarimenti
-  scritti), vedi `docs/FONTI.md`.
+- football-data.org è integrata con le condizioni in `docs/FONTI.md`
+  (ritardato, 12 competizioni, niente Serie B/C italiana nel free, uso
+  commerciale da confermare per iscritto prima di monetizzare). Widget
+  Sofascore e BALLDONTLIE restano condizionate.
 - Community pubblica, account, database, live reale: non attivi, come in v2.0.
   Pagelle/bacheche/note sono solo locali.
 
-## Passo successivo (serve autorizzazione di Matteo)
+## Passo successivo
 
-1. Autorizzare la creazione del branch `release/2.1` e l'upload dei file
-   (testo via connettore; PNG e workflow a mano o via zip).
-2. Verificare l'anteprima Cloudflare del branch.
+1. Caricare sul branch `release/2.1` i file dell'integrazione
+   football-data.org (solo testo, con approvazione) e verificare
+   l'anteprima Cloudflare, inclusa la sezione Risultati aggiornati in
+   stato "Attivazione in attesa".
+2. Matteo attiva la chiave gratuita football-data.org come secret
+   `FOOTBALL_DATA_TOKEN` su Cloudflare Pages (Production e Preview) e
+   fa redeploy: vedi README. Il token non va mai condiviso in chat.
 3. Solo dopo approvazione esplicita: merge su `main` → pubblicazione.
    Rollback: deployment precedente da Cloudflare Pages o revert GitHub.

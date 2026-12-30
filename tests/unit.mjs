@@ -55,4 +55,51 @@ t("inclusione render", ev(`inclusionePage()`).includes("Comitato Italiano Parali
 t("multisport discipline collegate", ev(`Object.keys(federationLinks).length`)>=25);
 t("multisport solo esport in verifica", ev(`sports.filter(([i,n])=>!federationLinks[n]).map(([i,n])=>n).join(",")`)==="eSport");
 t("nuove pagine senza segnaposto", ["pagellePage()","mediaPage()","storiaPage()","inclusionePage()"].every(f=>!ev(f).includes("Sezione predisposta")));
+
+t("aggiornati render ritardato+attribuzione", ev(`aggiornatiPage()`).includes("Punteggi ritardati, non in diretta") && ev(`aggiornatiPage()`).includes("Football data provided by the Football-Data.org API") && ev(`aggiornatiPage()`).includes("Serie A") && ev(`aggiornatiPage()`).includes("Champions League"));
+t("aggiornati 12 competizioni", ev(`fdCompetitions.length`)===12);
+t("fd partite markup", ev(`fdMatchesMarkup({matches:[{utcDate:"2026-12-20T20:45:00Z",status:"FINISHED",matchday:16,homeTeam:"A",awayTeam:"B",score:{fullTime:{home:2,away:1},halfTime:{home:1,away:0}}},{utcDate:"2999-01-01T20:45:00Z",status:"TIMED",homeTeam:"C",awayTeam:"D",score:{fullTime:{home:null,away:null}}}]})`).includes("2 : 1") && ev(`fdMatchesMarkup({matches:[{utcDate:"2999-01-01T20:45:00Z",status:"TIMED",homeTeam:"C",awayTeam:"D",score:{}}]})`).includes("Prossime partite"));
+t("fd classifica markup scope", ev(`fdStandingsMarkup({standings:[{type:"TOTAL",table:[{position:1,team:"A",played:10,won:8,draw:1,lost:1,points:25,goalsFor:20,goalsAgainst:5,goalDifference:15,form:"W,W"}]}]})`).includes('scope="col"') && ev(`fdStandingsMarkup({standings:[{type:"TOTAL",table:[{position:1,team:"A",played:10,won:8,draw:1,lost:1,points:25,goalsFor:20,goalsAgainst:5,goalDifference:15}]}]})`).includes(">25<"));
+t("fd marcatori markup", ev(`fdScorersMarkup({scorers:[{player:"X Y",team:"A",goals:9,assists:2,penalties:1}]})`).includes("X Y"));
+t("fd non configurato elegante", ev(`fdNotConfiguredMarkup()`).includes("FOOTBALL_DATA_TOKEN"));
+t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
+
+// --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
+const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
+const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));
+const req = (qs, method="GET") => new Request("https://piazzasportiva.pages.dev/api/football?" + qs, {method});
+const noCache = { match: async()=>undefined, put: async()=>{} };
+let r = await fn.handleFootballRequest(req("competition=SA&resource=matches"), {}, {cache:noCache, fetchImpl:async()=>{throw Error("non deve chiamare upstream")}});
+let body = await r.json();
+t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
+r = await fn.handleFootballRequest(req("competition=XX&resource=matches"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
+t("fn competizione fuori allowlist 400", r.status===400);
+r = await fn.handleFootballRequest(req("competition=SA&resource=teams"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
+t("fn risorsa fuori allowlist 400", r.status===400);
+r = await fn.handleFootballRequest(req("competition=SA&resource=matches&url=https://evil.example"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
+t("fn parametro extra rifiutato (niente proxy aperto)", r.status===400);
+r = await fn.handleFootballRequest(req("competition=SA&resource=matches","POST"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
+t("fn metodo non GET 405", r.status===405);
+let upstreamUrl="", upstreamHeaders=null;
+const okFetch = async(url,opts)=>{ upstreamUrl=url; upstreamHeaders=opts.headers; return new Response(JSON.stringify({matches:[{id:1,utcDate:"2026-12-20T20:45:00Z",status:"FINISHED",matchday:16,homeTeam:{name:"Squadra A",shortName:"A",crest:"https://example.invalid/a.png"},awayTeam:{name:"Squadra B",crest:"https://example.invalid/b.png"},score:{fullTime:{home:2,away:1},halfTime:{home:1,away:0}}}],competition:{name:"Serie A",emblem:"https://example.invalid/e.png"}}),{status:200,headers:{"Content-Type":"application/json"}}); };
+r = await fn.handleFootballRequest(req("competition=SA&resource=matches"), {FOOTBALL_DATA_TOKEN:"token-di-test"}, {cache:noCache, fetchImpl:okFetch});
+body = await r.json();
+t("fn successo normalizzato senza loghi", r.status===200 && body.ok && body.delayed===true && body.matches[0].homeTeam==="A" && !JSON.stringify(body).includes("crest") && !JSON.stringify(body).includes("emblem") && !JSON.stringify(body).includes("example.invalid"));
+t("fn upstream fisso + header token", upstreamUrl==="https://api.football-data.org/v4/competitions/SA/matches" && upstreamHeaders["X-Auth-Token"]==="token-di-test");
+t("fn cache-control condivisa", (r.headers.get("Cache-Control")||"").includes("s-maxage=600"));
+r = await fn.handleFootballRequest(req("competition=SA&resource=matches"), {FOOTBALL_DATA_TOKEN:"token-di-test"}, {cache:noCache, fetchImpl:async()=>new Response("{}",{status:429,headers:{"Retry-After":"30"}})});
+body = await r.json();
+t("fn 429 onesto con Retry-After", r.status===429 && body.error==="rate_limited" && r.headers.get("Retry-After")==="30");
+r = await fn.handleFootballRequest(req("competition=SA&resource=standings"), {FOOTBALL_DATA_TOKEN:"token-di-test"}, {cache:noCache, fetchImpl:async()=>new Response("{}",{status:403})});
+body = await r.json();
+t("fn errore upstream 502 senza leak token", r.status===502 && !JSON.stringify(body).includes("token-di-test"));
+// cache condivisa: seconda richiesta servita senza nuova chiamata upstream
+const store=new Map(); let calls=0;
+const memCache={match:async(k)=>store.get(k.url)?.clone(), put:async(k,v)=>{store.set(k.url,v)}};
+const countingFetch=async()=>{calls++;return new Response(JSON.stringify({scorers:[{player:{name:"X"},team:{name:"A",crest:"https://example.invalid/c.png"},goals:3,assists:1,penalties:0}]}),{status:200})};
+await fn.handleFootballRequest(req("competition=PL&resource=scorers"), {FOOTBALL_DATA_TOKEN:"t"}, {cache:memCache, fetchImpl:countingFetch});
+r = await fn.handleFootballRequest(req("competition=PL&resource=scorers"), {FOOTBALL_DATA_TOKEN:"t"}, {cache:memCache, fetchImpl:countingFetch});
+body = await r.json();
+t("fn cache condivisa evita seconda chiamata", calls===1 && body.scorers[0].goals===3 && !JSON.stringify(body).includes("crest"));
 console.log("unit done");
+

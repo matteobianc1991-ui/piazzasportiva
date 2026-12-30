@@ -390,6 +390,97 @@ document.addEventListener("click",e=>{
 });
 
 
+
+/* ---------- Risultati aggiornati (football-data.org, piano gratuito) ----------
+ * Dati RITARDATI, mai in diretta. La chiave API sta solo lato server nella
+ * Pages Function /api/football (secret FOOTBALL_DATA_TOKEN): qui non c'è
+ * nessuna chiave e nessun logo di club. Attribuzione obbligatoria in pagina. */
+const fdCompetitions=[["SA","Serie A"],["PL","Premier League"],["PD","La Liga"],["BL1","Bundesliga"],["FL1","Ligue 1"],["CL","Champions League"],["ELC","Championship"],["DED","Eredivisie"],["PPL","Primeira Liga"],["BSA","Brasileirão Série A"],["WC","Coppa del Mondo"],["EC","Campionato Europeo"]];
+const fdState={competition:"SA",tab:"partite"};
+const fdCache=new Map();
+const FD_ATTRIBUTION="Football data provided by the Football-Data.org API";
+function aggiornatiPage(){
+  return heading("Risultati aggiornati","Partite, classifica e marcatori di 12 competizioni da football-data.org. Attenzione: nel piano gratuito i punteggi sono ritardati, non in diretta.")
+  +'<div class="panel"><div class="notice mini"><strong>Punteggi ritardati, non in diretta.</strong> Il piano gratuito di football-data.org aggiorna risultati e calendari con ritardo; per il live servirebbe un piano a pagamento. Nessun logo di club viene mostrato.</div>'
+  +'<div class="controls"><label>Competizione<select id="fd-competition">'+fdCompetitions.map(([code,name])=>'<option value="'+code+'" '+(code===fdState.competition?"selected":"")+'>'+esc(name)+'</option>').join("")+'</select></label>'
+  +'<div class="row wrap" role="group" aria-label="Vista">'+[["partite","Partite"],["classifica","Classifica"],["marcatori","Marcatori"]].map(([id,label])=>'<button type="button" class="'+(fdState.tab===id?"primary":"ghost")+'" data-fd-tab="'+id+'" aria-pressed="'+(fdState.tab===id)+'">'+label+'</button>').join("")+'</div></div>'
+  +'<div id="fd-feed"><p class="muted" role="status">Caricamento…</p></div>'
+  +'<p class="muted mini">'+FD_ATTRIBUTION+'. Dati ritardati (piano gratuito), cache condivisa di 10 minuti. <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">football-data.org ↗</a> · <a href="#fonti">Fonti e licenze</a></p></div>';
+}
+function fdDateTime(iso){
+  const d=new Date(iso);if(isNaN(d))return "Data non indicata";
+  return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"})+" · "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+}
+const fdStatusLabels={FINISHED:"Terminata",TIMED:"In programma",SCHEDULED:"In programma",IN_PLAY:"In corso (dato ritardato)",PAUSED:"Intervallo (dato ritardato)",POSTPONED:"Rinviata",SUSPENDED:"Sospesa",CANCELLED:"Annullata",AWARDED:"Assegnata a tavolino"};
+function fdMatchRow(m){
+  const ft=m.score?.fullTime||{},ht=m.score?.halfTime||{};
+  const played=Number.isInteger(ft.home)&&Number.isInteger(ft.away);
+  const half=Number.isInteger(ht.home)&&Number.isInteger(ht.away)?" ("+ht.home+"-"+ht.away+" p.t.)":"";
+  return '<div class="listrow"><div><strong>'+esc(m.homeTeam)+' – '+esc(m.awayTeam)+'</strong><small>'+esc(fdDateTime(m.utcDate))+(m.matchday?" · Giornata "+m.matchday:"")+" · "+esc(fdStatusLabels[m.status]||m.status||"Stato non indicato")+'</small></div><strong>'+(played?ft.home+" : "+ft.away+half:"—")+'</strong></div>';
+}
+function fdMatchesMarkup(data){
+  const matches=Array.isArray(data?.matches)?data.matches:[];
+  if(!matches.length)return empty("Nessuna partita","La fonte non riporta partite per questa competizione in questo momento (stagione non iniziata o conclusa).");
+  const finished=matches.filter(m=>m.status==="FINISHED"||Number.isInteger(m.score?.fullTime?.home));
+  const upcoming=matches.filter(m=>!finished.includes(m));
+  let html="";
+  if(finished.length)html+=section("Ultimi risultati registrati")+'<div>'+finished.slice(-10).reverse().map(fdMatchRow).join("")+'</div>';
+  if(upcoming.length)html+=section("Prossime partite")+'<div>'+upcoming.slice(0,10).map(fdMatchRow).join("")+'</div>';
+  return html||empty("Nessuna partita","La fonte non riporta partite per questa competizione.");
+}
+function fdStandingsMarkup(data){
+  const groups=(Array.isArray(data?.standings)?data.standings:[]).filter(g=>Array.isArray(g.table)&&g.table.length);
+  if(!groups.length)return empty("Classifica non disponibile","La fonte non riporta una classifica per questa competizione (torneo a eliminazione o stagione non iniziata).");
+  return groups.map(g=>{
+    const title=g.group?esc(g.group):(g.type==="TOTAL"?"Classifica":esc(g.type||"Classifica"));
+    const rows=g.table.map(r=>'<tr><td>'+(r.position??"—")+'</td><td>'+esc(r.team)+'</td>'+[r.played,r.won,r.draw,r.lost,r.goalsFor,r.goalsAgainst,r.goalDifference,r.points].map(v=>'<td>'+(v??"—")+'</td>').join("")+'<td>'+esc(r.form||"—")+'</td></tr>').join("");
+    return section(title)+'<div class="table-scroll"><table class="score-table"><thead><tr>'+["#","Squadra","G","V","N","P","GF","GS","DR","Pt","Forma"].map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }).join("");
+}
+function fdScorersMarkup(data){
+  const scorers=Array.isArray(data?.scorers)?data.scorers:[];
+  if(!scorers.length)return empty("Marcatori non disponibili","La fonte non riporta marcatori per questa competizione nel piano gratuito, oppure la stagione non è iniziata.");
+  const rows=scorers.slice(0,20).map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.player)+'</td><td>'+esc(s.team)+'</td><td>'+(s.goals??"—")+'</td><td>'+(s.assists??"—")+'</td><td>'+(s.penalties??"—")+'</td></tr>').join("");
+  return section("Classifica marcatori")+'<div class="table-scroll"><table class="score-table"><thead><tr>'+["#","Giocatore","Squadra","Gol","Assist","Rigori"].map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function fdNotConfiguredMarkup(){
+  return empty("Attivazione in attesa","Questa sezione è pronta, ma la chiave gratuita football-data.org non è ancora stata impostata lato server su Cloudflare Pages (secret FOOTBALL_DATA_TOKEN). Appena il gestore la attiva, qui compariranno partite, classifica e marcatori con punteggi ritardati.")
+  +'<p class="muted mini">Nel frattempo puoi consultare gli archivi OpenFootball e OpenLigaDB nelle altre sezioni. '+FD_ATTRIBUTION+'.</p>';
+}
+async function fdFetch(resource){
+  const key=fdState.competition+"/"+resource;
+  const cached=fdCache.get(key);
+  if(cached&&Date.now()-cached.at<600000)return cached.data;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  let response,data;
+  try{
+    response=await fetch("/api/football?competition="+encodeURIComponent(fdState.competition)+"&resource="+resource,{signal:controller.signal,credentials:"same-origin"});
+    data=await response.json().catch(()=>null);
+  }finally{clearTimeout(timer)}
+  if(!data||typeof data!=="object")throw Error("Risposta non valida dal server.");
+  if(response.ok&&data.ok)fdCache.set(key,{at:Date.now(),data});
+  return {...data,_status:response.status};
+}
+async function loadAggiornati(){
+  const el=$("#fd-feed");if(!el)return;
+  const competition=fdState.competition,tab=fdState.tab;
+  const resource=tab==="classifica"?"standings":tab==="marcatori"?"scorers":"matches";
+  el.innerHTML='<p class="muted" role="status">Caricamento dati ritardati…</p>';
+  try{
+    const data=await fdFetch(resource);
+    if($("#fd-feed")!==el||fdState.competition!==competition||fdState.tab!==tab)return;
+    if(data.error==="not_configured"){el.innerHTML=fdNotConfiguredMarkup();return}
+    if(!data.ok){
+      el.innerHTML=empty("Dati non disponibili",data.message||"La fonte non ha risposto.")+'<p><button type="button" data-retry-fd>Riprova</button></p>';
+      return;
+    }
+    const updated=data.fetchedAt?'<p class="muted mini">Ultimo aggiornamento dalla fonte: '+esc(fdDateTime(data.fetchedAt))+' · punteggi ritardati, non in diretta.</p>':"";
+    el.innerHTML=updated+(resource==="matches"?fdMatchesMarkup(data):resource==="standings"?fdStandingsMarkup(data):fdScorersMarkup(data));
+  }catch{
+    if($("#fd-feed")===el)el.innerHTML=empty("Fonte non raggiungibile","Non è stato possibile contattare il servizio risultati aggiornati. Riprova più tardi.")+'<p><button type="button" data-retry-fd>Riprova</button></p>';
+  }
+}
+
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
 render();
