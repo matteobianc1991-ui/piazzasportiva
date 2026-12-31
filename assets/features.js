@@ -63,7 +63,8 @@ function confrontoPage(){
   return heading("Confronto squadre","Testa a testa, medie stagionali e classifica marcatori calcolati sui soli dati registrati da OpenFootball (CC0). Frequenze storiche, non previsioni.")
   +'<div class="panel"><div class="controls"><label>Competizione<select id="compare-league">'+choices.map(x=>'<option '+(x===compareState.league?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label>'
   +'<label>Stagione<select id="compare-season">'+italySeasons().map(x=>'<option '+(x===compareState.season?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label>'
-  +'<button data-copy-compare>Copia link a questa vista</button></div><div id="compare-content"><p class="muted">Caricamento archivio…</p></div></div>';
+  +'<button data-copy-compare>Copia link a questa vista</button></div><div id="compare-content"><p class="muted">Caricamento archivio…</p></div></div>'
+  +'<div class="panel"><h3>Come leggere il confronto</h3><ul><li><strong>Solo archivio:</strong> testa a testa, medie e marcatori usano unicamente le partite registrate da OpenFootball (CC0) nella stagione scelta.</li><li><strong>Copertura variabile:</strong> marcatori e dettagli possono mancare in alcune stagioni: l\u2019assenza non è uno zero.</li><li><strong>Non è una previsione:</strong> le frequenze storiche descrivono il passato, non dicono chi vincerà.</li></ul></div>';
 }
 function topScorers(matches,limit=20){
   const map=new Map();

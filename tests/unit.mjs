@@ -105,6 +105,9 @@ t("europa guida openligadb round14", ev(`europePage()`).includes("Come leggere i
 t("squadre indice in numeri round15", ev(`squadre()`).includes("Indice in numeri") && ev(`squadre()`).includes("non un censimento ufficiale"));
 t("locale prima di iscriverti round15", ev(`locale()`).includes("Prima di iscriverti") && ev(`locale()`).includes("safeguarding"));
 t("scheda squadra percorso round15", ev(`(()=>{const id=teams()[0].id;return teamPage(id).includes("Percorso nella piazza")})()`));
+t("quiz come funziona progresso round16", ev(`quiz()`).includes("Come funziona il quiz") && ev(`quiz()`).includes("quiz-progress"));
+t("analisi glossario indicatori round16", ev(`analysisPage()`).includes("Glossario degli indicatori") && ev(`analysisPage()`).includes("Clean sheet"));
+t("confronto come leggere round16", ev(`confrontoPage()`).includes("Come leggere il confronto") && ev(`confrontoPage()`).includes("Non è una previsione"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

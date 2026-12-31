@@ -324,3 +324,13 @@ approvazione esplicita di Matteo.
 - Scheda squadra: "Percorso nella piazza" verso Confronto, Analisi,
   Pagelle e Calcio italiano.
 - Cache bump `piazzasportiva-v2.1.15`, asset `?v=2.1.15`.
+
+## Round 16 (01/01/2027, solo anteprima)
+
+- Quiz: pannello "Come funziona il quiz" e contatore risposte date in tempo
+  reale (solo locale, nessun premio/classifica pubblica).
+- Analisi: glossario originale degli indicatori (Over/Under, BTTS, clean
+  sheet, punti per partita) e avvertenza 18+ non consigli di scommessa.
+- Confronto: guida "Come leggere il confronto" (solo archivio CC0,
+  copertura variabile, non è una previsione).
+- Cache bump `piazzasportiva-v2.1.16`, asset `?v=2.1.16`.
