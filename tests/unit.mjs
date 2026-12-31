@@ -153,6 +153,9 @@ t("Sport di squadra e individuali round26", ev(`extraPanels("multisport")`).incl
 t("Coppe europee: cosa serve round27", ev(`extraPanels("europa")`).includes("Coppe europee: cosa serve"));
 t("Classifiche: parità e scontri diretti round27", ev(`extraPanels("risultati")`).includes("Classifiche: parità e scontri diretti"));
 t("Casa e trasferta nel confronto round27", ev(`extraPanels("confronto")`).includes("Casa e trasferta nel confronto"));
+t("Podcast sportivi: scegliere bene round28", ev(`extraPanels("media")`).includes("Podcast sportivi: scegliere bene"));
+t("Titoli e clickbait round28", ev(`extraPanels("notizie")`).includes("Titoli e clickbait"));
+t("Almanacchi e archivi aperti round28", ev(`extraPanels("storia")`).includes("Almanacchi e archivi aperti"));
 t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
 r = await fn.handleFootballRequest(req("competition=XX&resource=matches"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
 t("fn competizione fuori allowlist 400", r.status===400);

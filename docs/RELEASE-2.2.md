@@ -13,3 +13,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Classifiche: parità e scontri diretti (#risultati)
 - Casa e trasferta nel confronto (#confronto)
 - Cache piazzasportiva-v2.2.27; test validate/unit.
+
+## Round 28
+- Podcast sportivi: scegliere bene (#media)
+- Titoli e clickbait (#notizie)
+- Almanacchi e archivi aperti (#storia)
+- Cache piazzasportiva-v2.2.28; test validate/unit.
