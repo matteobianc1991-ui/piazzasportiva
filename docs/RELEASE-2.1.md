@@ -361,3 +361,10 @@ approvazione esplicita di Matteo.
 - Calcio italiano: glossario originale delle categorie (promozione, playoff, girone, comunicato ufficiale).
 - Pannelli extra per pagina introdotti in modo centralizzato e testato.
 - Cache bump `piazzasportiva-v2.1.19`, asset `?v=2.1.19`.
+
+## Round 20 (01/01/2027, solo anteprima)
+
+- Squadre: "Come verificare una squadra" (nome ufficiale, affiliazione, categoria da dataset, omonimie).
+- Confronto: errori da evitare (stagioni, campioni, contesto, previsioni).
+- Analisi: limiti dell'analisi storica e uso corretto, con avvertenza 18+.
+- Cache bump `piazzasportiva-v2.1.20`, asset `?v=2.1.20`.
