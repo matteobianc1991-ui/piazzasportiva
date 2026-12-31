@@ -481,6 +481,61 @@ async function loadAggiornati(){
   }
 }
 
+/* ---------- Le mie giocate (registro personale del gestore) ----------
+ * Dati forniti dal gestore (registro dicembre 2026). La voce "storico
+ * precedente" è stata rimossa su sua richiesta: le statistiche riguardano
+ * solo questo registro. Nessun collegamento a bookmaker, nessuna garanzia. */
+const giocateRegistro=[
+["2026-12-15","Man City–Bradford 5-0: Over 2,5 City (1,53); Omonia Aradippou–Omonia Nicosia 2-2: MG 2-5 ospite (1,44)",24,54.45,"Vinta"],
+["2026-12-16","PSG–Mamelodi Sundowns 2-0: Over 2,5 PSG (1,44); Al Feiha–Al Nassr 2-4: MG 2-5 ospite (1,40)",28,0,"Persa"],
+["2026-12-16","PSV–Vitesse 3-0: Over 2,5 PSV (1,44); Arosa–Atletico Madrid 0-5: Over 2,5 Atletico (1,53)",26,58.99,"Vinta"],
+["2026-12-17","Real Avila–Real Madrid 1-3: Over 2,5 Real (1,40); Benfica–Tondela 3-1: Over 2,5 Benfica (1,57)",32,72.14,"Vinta"],
+["2026-12-17","Atalanta–Mjällby 4-0: MG 2-5 casa (1,33); Al Hilal–Abha 1-0: Over 2,5 Al Hilal (1,57)",27,0,"Persa"],
+["2026-12-18","Lecce–Inter 1-5: MG 2-5 ospite (1,40); Bayern Monaco–Werder Brema 2-0: MG 2-5 casa (1,33)",33,63.12,"Vinta"],
+["2026-12-19","Ujpest–Ferencvaros 1-1: Over 1,5 (1,30); Asteras Tripolis–PAOK 1-2: Over 1,5 (1,44)",34,65.42,"Vinta"],
+["2026-12-19","Galatasaray–Alanyaspor 1-1: MG 2-5 casa (1,33); Barcellona–Real Sociedad 3-0: Over 2,5 Barcellona (1,40)",33,0,"Persa"],
+["2026-12-20","Panathinaikos–Iraklis 3-1: MG 2-5 casa (1,36); Olympiakos–Panetolikos 4-0: MG 2-5 casa (1,33)",35,65.18,"Vinta"],
+["2026-12-21","Imisli–Sabah 0-5: MG 2-5 ospite (1,44); Al Riyadh–Al Hilal 0-4: MG 2-5 ospite (1,33)",31,61.16,"Vinta"],
+["2026-12-21","Craiova–Otelul Galati 6-0: MG 2-5 casa (1,40); Rio Ave–Benfica 2-5: MG 2-5 ospite (1,33)",33,0,"Persa"],
+["2026-12-22","Fenerbahce–24 Erzincanspor 6-1: Over 4,5 casa (1,44); Sporting–Estoril 3-1: MG 2-5 casa (1,33)",31,61.16,"Vinta"],
+["2026-12-23","PAOK Salonicco–Larissa 4-0: Over 4,5 (2,10)",28,0,"Persa"],
+["2026-12-24","Trabzonspor–Sebat Genclikspor 4-1: Over 3,5 casa (1,44); Besiktas–Eskisehirspor 5-0: MG 2-6 casa (1,30)",34,65.42,"Vinta"],
+["2026-12-26","Celtic–Motherwell 1-1: MG 2-5 casa (1,33); Kilmarnock–Rangers 1-4: MG 2-5 ospite (1,40)",33,0,"Persa"],
+["2026-12-27","Manchester Utd–Nottingham Forest 2-0: MG 1-3 casa (1,30); Crystal Palace–Arsenal 1-1: MG 2-5 ospite (1,50)",25,0,"Persa"],
+["2026-12-28","Al Jandal–Al-Ula 0-1: Over 1,5 (1,90); Porto–Nacional 3-1: MG 2-5 casa (1,30)",28,0,"Persa"],
+["2026-12-28","Porto–Nacional 3-1: MG 2-5 casa (1,30); AFC Fylde–Gateshead 2-1: Over 1,5 casa (1,61)",28,60.25,"Vinta"],
+["2026-12-29","Al Nasr SC–Samail SC 2-0: MG 2-5 casa (1,66); Al-Wehda–Jeddah 2-0: MG 2-5 casa (1,40)",23,53.45,"Vinta"],
+["2026-12-30","Al Jazira–Baniyas 4-1: MG 2-5 casa (1,53); Rangers–Dundee 3-0: MG 2-5 casa (1,33)",28,58.64,"Vinta"],
+["2026-12-31","The New Saints–Holywell Town 4-1: MG 2-6 casa (1,36); Al Ittihad–Al Taawon 2-2: MG 2-5 casa (1,53)",27,57.82,"Vinta"]
+];
+const euro=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+function giocatePage(){
+  const puntato=giocateRegistro.reduce((s,g)=>s+g[2],0),incassato=giocateRegistro.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
+  const vinte=giocateRegistro.filter(g=>g[4]==="Vinta").length,perse=giocateRegistro.length-vinte;
+  const roi=puntato?utile/puntato*100:0;
+  const stats=[["Giocate",giocateRegistro.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
+  return heading("Le mie giocate","Il registro personale di dicembre 2026: ogni giocata è copiabile con un tocco. 18+.")
+  +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
+  +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
+  +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
+  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
+  +section("Registro dicembre 2026 ("+giocateRegistro.length+" giocate)")
+  +'<div class="panel">'+giocateRegistro.slice().reverse().map(g=>{
+      const i=giocateRegistro.indexOf(g),bilancio=g[3]-g[2];
+      return '<div class="listrow"><div><strong>'+esc(g[0].split("-").reverse().join("/"))+' · '+esc(g[4])+'</strong><small>'+esc(g[1])+'</small><small>Puntata '+euro(g[2])+' · Incasso '+euro(g[3])+' · Bilancio '+euro(bilancio)+'</small></div>'
+      +'<button type="button" data-copy-giocata="'+i+'">Copia</button></div>'}).join("")+'</div>';
+}
+document.addEventListener("click",async e=>{
+  const one=e.target.closest("[data-copy-giocata]"),all=e.target.closest("[data-copy-giocate-tutte]");
+  if(!one&&!all)return;
+  const fmt=g=>g[0].split("-").reverse().join("/")+" — "+g[1]+" — Puntata "+euro(g[2])+" — "+g[4];
+  const text=all?"Le mie giocate · PiazzaSportiva (dicembre 2026)\n"+giocateRegistro.map(fmt).join("\n"):fmt(giocateRegistro[Number(one.dataset.copyGiocata)]);
+  const msg=$("#giocate-copy-msg");
+  try{await navigator.clipboard.writeText(text);if(msg)msg.textContent="Copiato negli appunti ✓"}
+  catch{if(msg)msg.textContent="Copia non riuscita: seleziona il testo manualmente."}
+});
+
+
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
 render();

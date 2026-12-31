@@ -41,7 +41,7 @@ try { new Function(sw); check("sintassi sw.js", true); } catch (e) { check("sint
 // Route: ogni sezione in navigazione deve essere gestita dal render
 const navIds = [...html.matchAll(/\["([a-z-]+)","[^"]*","[^"]*"\]/g)].map(m => m[1]);
 const planned = ["pagelle","media","storia","inclusione"];
-const handled = new Set(["home","risultati","aggiornati","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti",...planned]);
+const handled = new Set(["home","risultati","aggiornati","giocate","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti",...planned]);
 const missing = [...new Set(navIds)].filter(id => id.length > 2 && !handled.has(id) && !["true","false"].includes(id));
 check("tutte le route di navigazione gestite", missing.length === 0, missing.join(","));
 

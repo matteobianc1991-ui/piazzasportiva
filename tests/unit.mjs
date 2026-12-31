@@ -62,6 +62,7 @@ t("fd partite markup", ev(`fdMatchesMarkup({matches:[{utcDate:"2026-12-20T20:45:
 t("fd classifica markup scope", ev(`fdStandingsMarkup({standings:[{type:"TOTAL",table:[{position:1,team:"A",played:10,won:8,draw:1,lost:1,points:25,goalsFor:20,goalsAgainst:5,goalDifference:15,form:"W,W"}]}]})`).includes('scope="col"') && ev(`fdStandingsMarkup({standings:[{type:"TOTAL",table:[{position:1,team:"A",played:10,won:8,draw:1,lost:1,points:25,goalsFor:20,goalsAgainst:5,goalDifference:15}]}]})`).includes(">25<"));
 t("fd marcatori markup", ev(`fdScorersMarkup({scorers:[{player:"X Y",team:"A",goals:9,assists:2,penalties:1}]})`).includes("X Y"));
 t("fd non configurato elegante", ev(`fdNotConfiguredMarkup()`).includes("FOOTBALL_DATA_TOKEN"));
+t("giocate render senza storico precedente", ev(`giocatePage()`).includes("Le mie giocate") && ev(`giocatePage()`).includes("18+") && ev(`giocatePage()`).includes("Copia tutte le giocate") && !ev(`giocatePage()`).includes("134,32"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
