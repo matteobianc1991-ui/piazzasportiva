@@ -19,3 +19,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Titoli e clickbait (#notizie)
 - Almanacchi e archivi aperti (#storia)
 - Cache piazzasportiva-v2.2.28; test validate/unit.
+
+## Round 29
+- Gestione cambi e infortuni (#fanta)
+- Pagelle di squadra (#pagelle)
+- Allenarsi con il quiz (#quiz)
+- Cache piazzasportiva-v2.2.29; test validate/unit.
