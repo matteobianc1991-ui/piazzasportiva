@@ -383,3 +383,10 @@ approvazione esplicita di Matteo.
 - Storia: archivi aperti da consultare (CC0 e fonti primarie) con citazione corretta.
 - Notizie: come leggere le voci di mercato, tutela minori inclusa.
 - Cache bump `piazzasportiva-v2.1.22`, asset `?v=2.1.22`.
+
+## Round 23 (01/01/2027, solo anteprima)
+
+- Fantacalcio: regole di lega da fissare prima dell'asta.
+- Pagelle: votare i giovani con misura, tutela inclusa.
+- Community: cosa succede a una segnalazione, oggi locale e domani moderata.
+- Cache bump `piazzasportiva-v2.1.23`, asset `?v=2.1.23`.
