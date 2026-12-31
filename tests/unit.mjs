@@ -134,6 +134,9 @@ t("notizie mercato round22", ev(`extraPanels("notizie")`).includes("come leggere
 t("fanta regole lega round23", ev(`extraPanels("fanta")`).includes("Regole di lega"));
 t("pagelle giovani round23", ev(`extraPanels("pagelle")`).includes("Votare i giovani con misura"));
 t("community segnalazione round23", ev(`extraPanels("community")`).includes("Cosa succede a una segnalazione"));
+t("profilo dati locali round24", ev(`extraPanels("profilo")`).includes("restano sul dispositivo"));
+t("fonti decidiamo round24", ev(`extraPanels("fonti")`).includes("Come decidiamo una fonte"));
+t("progetto roadmap round24", ev(`extraPanels("progetto")`).includes("Roadmap in sintesi"));
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
 const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
 const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));

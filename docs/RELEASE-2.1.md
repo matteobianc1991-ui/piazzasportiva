@@ -390,3 +390,10 @@ approvazione esplicita di Matteo.
 - Pagelle: votare i giovani con misura, tutela inclusa.
 - Community: cosa succede a una segnalazione, oggi locale e domani moderata.
 - Cache bump `piazzasportiva-v2.1.23`, asset `?v=2.1.23`.
+
+## Round 24 (01/01/2027, solo anteprima)
+
+- Profilo: i dati locali restano sul dispositivo, backup e cancellazione.
+- Fonti: criteri di scelta (licenza, attribuzione, niente scraping, verifica).
+- Progetto: roadmap in sintesi senza date promesse.
+- Cache bump `piazzasportiva-v2.1.24`, asset `?v=2.1.24`.
