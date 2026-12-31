@@ -75,6 +75,12 @@ t("home personalizzabile", ev(`(()=>{saved.homePins=["giocate","quiz"];return ho
 t("quiz a tempo", ev(`quiz()`).includes("Avvia cronometro") && ev(`fmtTime(125)`)==="2:05");
 t("analisi indicatori nuovi", ev(`(()=>{const r=analyseMatches([{date:"2020-01-01",team1:"A",team2:"B",score:{ft:[2,0]}}],"A");return r.clean===1&&r.over15===1&&r.pts===3})()`));
 t("quote educative 18+", ev(`simulations(true)`).includes("Come leggere una quota") && ev(`simulations(true)`).includes("senza collegamenti a bookmaker"));
+t("notizie fonti ufficiali e verifica", ev(`news()`).includes("Lega Serie A") && ev(`news()`).includes("Come verificare una notizia") && ev(`newsSources.length`)===18);
+t("community regole piazza", ev(`community()`).includes("Regole della piazza") && ev(`community()`).includes("Minori"));
+t("piramide calcio italiano", ev(`italyPyramid()`).includes("Lega Pro") && ev(`italyPyramid()`).includes("Quadro Gare LND"));
+t("talenti storie Bevilacqua e altre", ev(`boardPage("talenti")`).includes("Thomas Bevilacqua") && ev(`boardPage("talenti")`).includes("10 gol in 8 gare") && ev(`talentiStorie.length`)>=8 && ev(`boardPage("talenti")`).includes("nessun pronostico") || ev(`boardPage("talenti")`).includes("senza pronostici"));
+t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
+
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 

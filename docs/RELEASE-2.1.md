@@ -193,3 +193,26 @@ approvazione esplicita di Matteo.
 - Analisi dei risultati (OpenFootball CC0): porta inviolata, senza segnare, over 1,5/3,5, punti a partita, differenza gol media. Indicatori descrittivi, non previsioni.
 - Osservatorio quote: guida educativa originale 18+ (quota equa, margine, multiple, gestione budget), nessun bookmaker.
 - Sport locale: guida originale per trovare società e collegamenti ai registri ufficiali CONI e Sport e Salute e alla LND.
+
+## Round 6 (01/01/2027, solo anteprima)
+
+- Notizie: directory aggiornata a 18 fonti con siti ufficiali Lega Serie A,
+  Lega B e Lega Pro/Serie C (verificati 01/01/2027) e guida originale
+  "Come verificare una notizia". Solo collegamenti, nessuna ripubblicazione.
+- Community: "Regole della piazza" originali (rispetto, tutela minori,
+  fonti, anti-spam, privacy).
+- Calcio italiano: sezione "La piramide del calcio italiano" con siti
+  ufficiali di leghe e FIGC e nota su Comitati Regionali/Quadro Gare LND.
+- Scheda squadra: collegamenti rapidi (notizie, sito ufficiale via ricerca,
+  confronto, analisi, pagelle).
+- Talenti: sezione "Storie di talenti" con 9 storie originali da fonti
+  pubbliche linkate e verificate: Thomas Bevilacqua (Sassuolo Under 15,
+  ex Virtus Francavilla), Christian Lupo e Giuseppe Cafasso (Lecce),
+  Francesca Mininni (pesistica, Bari), Rebecca Mangano (lotta, Corato),
+  Azzurra Giuliani (basket, Fasano/Campobasso), Davide Sorressa (marcia,
+  Acquaviva), Achille Giuliani (karate, Bari), Martina Cantanna (ju jitsu).
+  Solo fatti sportivi pubblici, nessuna foto, nessun dato personale,
+  tutela dei minorenni, nessun pronostico sul futuro.
+- Accessibilità: contrasto del testo secondario migliorato e etichette
+  laterali più leggibili.
+- Test: validate 59/59, unit 64/64.

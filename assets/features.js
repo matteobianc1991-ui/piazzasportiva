@@ -190,11 +190,42 @@ async function wikidataSearch(term,node){
   }catch{node.innerHTML=empty("Wikidata non raggiungibile","Riprova più tardi.");}
 }
 
+
+/* ---------- Talenti: storie originali da fonti pubbliche ----------
+ * Solo fatti sportivi pubblici, testo riassuntivo originale, nessuna foto,
+ * nessun dato personale o contatto. Molti protagonisti sono minorenni:
+ * tono rispettoso, nessuna pressione e nessun pronostico sul futuro. */
+const talentiStorie=[
+["Thomas Bevilacqua","Calcio · Sassuolo Under 15","Attaccante classe 2012 cresciuto nella Virtus Francavilla, dove ha giocato tre stagioni prima del trasferimento definitivo al Sassuolo nell'estate 2026. Nel percorso giovanile ha vinto il premio di miglior attaccante al Trofeo Caroli Hotels Under 13 nel 2024 e il titolo di capocannoniere Under 14 nel febbraio 2026, ha partecipato a due allenamenti con l'Atalanta (3-4 febbraio 2026), alla rappresentativa pugliese Under 15 al Torneo delle Regioni 2026 e a un raduno della Nazionale Under 14. A novembre 2026, con il Sassuolo Under 15, contava 10 gol in 8 gare, nessuno su rigore.",
+ [["Sprint e Sport","https://www.sprintesport.it/nazionali/2026/11/19/news/10-gol-in-8-gare-e-neanche-un-rigore-il-sassuolo-scopre-un-bomber-che-ha-soltanto-14-anni-765353/"],["Tutto Serie D","https://www.tuttoseried.com/2026/07/18/serie-d-girone-h/virtus-francavilla-tra-addii-e-nuovi-arrivi/"]]],
+["Christian Lupo","Calcio · Lecce, portiere classe 2009","Portiere cresciuto nel settore giovanile del Lecce, protagonista con l'Italia Under 17 campione d'Europa nel 2026 e poi campione del mondo di categoria in Qatar. Nel suo 2026 anche il ritiro con la prima squadra giallorossa, i Giochi del Mediterraneo giocati sotto età e il primo contratto da professionista firmato a settembre.",
+ [["Calcio Lecce","https://www.calciolecce.it/2026/12/14/italia-campione-del-mondo-under-17-il-2026-doro-del-giallorosso-lupo/"]]],
+["Giuseppe Cafasso","Calcio · Lecce, difensore classe 2010","Difensore del settore giovanile giallorosso convocato dall'Italia Under 17 per il torneo internazionale di Telki, in Ungheria, nell'agosto 2026, con gare contro Turchia, Arabia Saudita e Ungheria: un altro segnale del lavoro del vivaio salentino.",
+ [["Calcio Lecce","https://www.calciolecce.it/2026/08/20/non-solo-lupo-ai-giochi-un-altro-giovane-giallorosso-in-nazionale/"]]],
+["Francesca Mininni","Pesistica · Angiulli Bari","Cresciuta nella società ginnastica Angiulli di Bari, ha conquistato i titoli italiani Under 15 e Under 17 e nel 2026 il bronzo di slancio (72 kg) ai Campionati europei youth di Pristina, nella categoria 45 kg, chiudendo quarta nel totale con 125 kg.",
+ [["Federpesistica","https://www.federpesistica.it/europei-youth-e-u15-doppio-podio-azzurro-nella-45-kg-youth-argento-nello-strappo-per-zola-e-bronzo-nello-slancio-per-mininni/"]]],
+["Rebecca Mangano","Lotta · Athlon Judo Corato","Campionessa europea Under 15 a Samokov, in Bulgaria, nei 54 kg, e campionessa italiana in due classi di età (Under 15 e Under 17): un oro continentale costruito con il lavoro quotidiano nella sua società di Corato.",
+ [["FIJLKAM","https://www.fijlkam.it/puglia/lotta/news-lotta/935-mangano-un-oro-continentale-dal-profumo-di-puglia.html"]]],
+["Azzurra Giuliani","Basket · da Fasano a Campobasso, classe 2010","Cresciuta nel vivaio del Basket Fasano, ha esordito in Serie A1 con la Magnolia Campobasso e nel novembre 2026 ha segnato i primi punti in EuroCup Women, raccogliendo le congratulazioni del Comitato Regionale FIP Puglia.",
+ [["Vivere Fasano","https://www.viverefasano.it/2026/11/26/basket-azzurra-giuliani-segna-i-suoi-primi-punti-in-eurocup-women-con-la-magnolia-campobasso/218629/"]]],
+["Davide Sorressa","Atletica · marcia, Amatori Acquaviva","Campione italiano Under 18 dei 5000 metri di marcia (21:09.78 a Grosseto) e vicecampione europeo Under 18 a Rieti con il personale di 20:40.16: la marcia pugliese continua a produrre talenti, con l'Amatori Acquaviva in testa al campionato di società giovanile.",
+ [["PassalaParola","https://passalaparola.net/articolo/atletica-pugliese-nel-weekend-tricolore-gli-allievi-a-imola-per-il-titolo-di-marcia-e-la-difesa-del-trofeo-delle-regioni-i-cadetti-a-casalmaggiore-per-le-prove-multiple_43"]]],
+["Achille Giuliani","Karate · Fudoshin Bari","Argento ai Campionati europei e bronzo ai Campionati mondiali giovanili, risultati che lo hanno portato al vertice del ranking mondiale di categoria e al premio di Atleta dell'Anno al Gran Galà FIJLKAM Puglia 2026.",
+ [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]],
+["Martina Cantanna","Ju jitsu · Wushu Club","Un oro e un argento ai Campionati mondiali 2026, oltre all'oro europeo assoluto e a quello Under 16: una stagione da incorniciare, celebrata tra le eccellenze dello sport pugliese al Gran Galà FIJLKAM.",
+ [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]]
+];
+function talentiStorieMarkup(){
+ return section("Storie di talenti")
+ +'<div class="notice">Storie originali riassunte da fonti pubbliche linkate, verificate il 01/01/2027. Solo fatti sportivi: nessuna foto, nessun dato personale. Molti protagonisti sono minorenni: li raccontiamo con rispetto, senza pressioni e senza pronostici sul futuro.</div>'
+ +'<div class="grid">'+talentiStorie.map(([name,tag,text,sources])=>'<article class="panel"><div class="row wrap"><strong>'+esc(name)+'</strong>'+status(tag,true)+'</div><p>'+esc(text)+'</p><p class="mini">Fonti: '+sources.map(([label,url])=>externalLink(url,label)).join(" · ")+'</p></article>').join("")+'</div>';
+}
+
 /* ---------- Bacheche locali (annunci/eventi/talenti/...) ---------- */
 const boardMeta={
  annunci:["Annunci e provini","Bozze locali di annunci e provini: restano sul tuo dispositivo, non vengono pubblicate."],
  eventi:["Eventi e tornei","Segna tornei e manifestazioni che segui: elenco personale locale."],
- talenti:["Talenti e profili","Appunti locali su atleti e profili da seguire. Nessun dato di minori, nessun contatto personale."],
+ talenti:["Talenti e profili","Storie originali di giovani sportivi da fonti pubbliche, più i tuoi appunti locali. Nessun dato personale, nessun contatto."],
  mercato:["Mercato sportivo","Appunti locali di mercato. Le notizie ufficiali restano nelle fonti collegate."],
  lavoro:["Lavoro e sponsor","Opportunità e collaborazioni da ricordare: elenco personale locale."],
  impianti:["Impianti e amatori","Strutture e gruppi amatoriali che conosci: elenco personale locale."]
@@ -205,7 +236,8 @@ function boardPage(kind){
   const [title,desc]=boardMeta[kind],all=saved.boards[kind]||[];
   const q=boardState.q.toLowerCase();
   const items=all.filter(x=>(!q||(x.title+" "+x.place+" "+x.desc).toLowerCase().includes(q))&&(!boardState.hideExpired||!boardExpired(x)));
-  return heading(title,desc)
+  return heading(title,desc)+(kind==="talenti"?talentiStorieMarkup():"")
+  +section(kind==="talenti"?"I tuoi appunti locali":"Bacheca locale")
   +'<div class="notice">Modalità locale: niente viene inviato o pubblicato. Non inserire dati personali, documenti, recapiti di minori o informazioni di terzi senza consenso. La bacheca pubblica richiederà account, moderazione e informative dedicate.</div>'
   +'<div class="panel"><h3>Nuova scheda</h3><form class="board-form" data-board="'+kind+'"><div class="form-grid">'
   +'<label>Titolo<input name="title" required maxlength="100"></label><label>Luogo<input name="place" maxlength="80"></label>'
