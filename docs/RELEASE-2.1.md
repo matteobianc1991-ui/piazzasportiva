@@ -368,3 +368,11 @@ approvazione esplicita di Matteo.
 - Confronto: errori da evitare (stagioni, campioni, contesto, previsioni).
 - Analisi: limiti dell'analisi storica e uso corretto, con avvertenza 18+.
 - Cache bump `piazzasportiva-v2.1.20`, asset `?v=2.1.20`.
+
+## Round 21 (01/01/2027, solo anteprima)
+
+- Multisport: "Scegliere una disciplina" (prova, federazione, età, sicurezza).
+- Talenti: regole per segnalare una storia, con tutela dei minori.
+- Inclusione: sport per tutte le età, indicazioni generali non mediche.
+- Fix test round20 (apostrofo codificato nel titolo).
+- Cache bump `piazzasportiva-v2.1.21`, asset `?v=2.1.21`.

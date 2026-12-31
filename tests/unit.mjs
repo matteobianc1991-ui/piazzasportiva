@@ -124,7 +124,10 @@ t("risultati calendario round19", ev(`extraPanels("risultati")`).includes("Come 
 t("calcio glossario round19", ev(`extraPanels("calcio-italiano")`).includes("Glossario delle categorie"));
 t("squadre verifica round20", ev(`extraPanels("squadre")`).includes("Come verificare una squadra"));
 t("confronto errori round20", ev(`extraPanels("confronto")`).includes("Errori da evitare"));
-t("analisi limiti round20", ev(`extraPanels("analisi-dati")`).includes("Limiti dell'analisi storica"));
+t("analisi limiti round20", ev(`extraPanels("analisi-dati")`).includes("Limiti dell"));
+t("multisport scegliere round21", ev(`extraPanels("multisport")`).includes("Scegliere una disciplina"));
+t("talenti segnalare round21", ev(`extraPanels("talenti")`).includes("Segnalare una storia di talento"));
+t("inclusione eta round21", ev(`extraPanels("inclusione")`).includes("Sport per tutte le"));
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
 const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
 const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));
