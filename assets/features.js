@@ -393,7 +393,7 @@ document.addEventListener("click",async e=>{
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",async()=>{
     try{
-      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.10",{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.11",{updateViaCache:"none"});
       reg.update().catch(()=>{});
       let reloading=false;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
@@ -411,16 +411,19 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 
 /* ---------- v2.1: pagelle, media, storia, inclusione (contenuti originali, dati solo locali o collegamenti ufficiali) ---------- */
 let pagelleTeamFilter="";
+let pagelleQuery="";
 function pagellePage(){
   const allItems=Array.isArray(saved.pagelle)?saved.pagelle:[];
   const teams=[...new Set(allItems.map(x=>x.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
   if(pagelleTeamFilter&&!teams.includes(pagelleTeamFilter))pagelleTeamFilter="";
-  const items=pagelleTeamFilter?allItems.filter(x=>x.team===pagelleTeamFilter):allItems;
+  const items=allItems.filter(x=>(!pagelleTeamFilter||x.team===pagelleTeamFilter)&&(!pagelleQuery||(x.player+" "+(x.team||"")+" "+(x.match||"")).toLocaleLowerCase("it").includes(pagelleQuery.toLocaleLowerCase("it"))));
   const byPlayer=new Map();
   for(const x of items){const k=x.player.toLocaleLowerCase("it");const cur=byPlayer.get(k)||{player:x.player,team:x.team,n:0,sum:0,best:0};cur.n++;cur.sum+=x.vote;cur.best=Math.max(cur.best,x.vote);byPlayer.set(k,cur)}
   const averages=[...byPlayer.values()].sort((a,b)=>(b.sum/b.n)-(a.sum/a.n)||b.n-a.n);
   return heading("Pagelle dei tifosi","Dai i tuoi voti ai protagonisti delle partite che segui e costruisci le tue medie personali. Tutto resta su questo dispositivo: nessuna classifica pubblica, nessun voto di altri utenti.")
   +'<div class="notice">Regole della piazza: vota le prestazioni sportive di atleti maggiorenni e personaggi pubblici, senza insulti, discriminazioni o dati personali. I voti sono opinioni tue, non valutazioni ufficiali.</div>'
+  +(allItems.length?'<div class="grid tiles">'+[["Pagelle salvate",allItems.length],["Media dei tuoi voti",fmt(allItems.reduce((a,x)=>a+x.vote,0)/allItems.length)],["Voto più alto",fmt(Math.max(...allItems.map(x=>x.vote)))],["Squadre seguite nelle pagelle",teams.length]].map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>':"")
+  +'<div class="panel"><label>Cerca nelle pagelle<input id="pagelle-search" type="search" value="'+esc(pagelleQuery)+'" placeholder="Atleta, squadra o evento" aria-label="Cerca nelle pagelle"></label><p class="muted mini" role="status">'+items.length+' pagelle mostrate su '+allItems.length+'</p></div>'
   +'<div class="panel"><h3>Nuova pagella</h3><form id="pagelle-form"><div class="form-grid">'
   +'<label>Giocatore o atleta<input name="player" required maxlength="60" placeholder="Es. Nome Cognome"></label>'
   +'<label>Squadra (facoltativa)<input name="team" maxlength="60"></label>'
@@ -746,6 +749,7 @@ document.addEventListener("keydown",e=>{
     else if(k==="q"){e.preventDefault();navigate("quiz")}}
 });
 
+document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelleQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#pagelle-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}

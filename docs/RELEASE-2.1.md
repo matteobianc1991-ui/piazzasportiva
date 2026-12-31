@@ -275,3 +275,11 @@ approvazione esplicita di Matteo.
 - Talenti: ricerca nelle 13 storie per nome, sport o luogo, con conteggio
   risultati e stato vuoto; tutela minori e fonti linkate invariate.
 - Cache bump `piazzasportiva-v2.1.10`, asset `?v=2.1.10`.
+
+## Round 11 (01/01/2027, solo anteprima)
+
+- Pagelle: riepilogo personale (pagelle salvate, media voti, voto più alto,
+  squadre) e ricerca per atleta/squadra/evento con conteggio; dati solo locali.
+- Community: guida originale "Come partecipare bene" (angolo giusto, fonte,
+  fatti vs opinioni, tutela minori, segnalazioni).
+- Cache bump `piazzasportiva-v2.1.11`, asset `?v=2.1.11`.

@@ -92,6 +92,8 @@ t("bundesliga marcatori openligadb", ev(`europeScorersMarkup([{date:"2020-01-01"
 t("segnalazioni filtro checklist", ev(`reportPage()`).includes("report-filter") && ev(`reportPage()`).includes("Checklist di revisione") && ev(`reportPage()`).includes("Da verificare"));
 t("quiz 30 domande round10", ev(`quizQuestions.length`)===30 && ev(`quiz()`).includes("30 domande"));
 t("talenti ricerca round10", ev(`(()=>{talentiQuery="Bevilacqua";const h=talentiStorieMarkup();talentiQuery="zzzinesistente";const e=talentiStorieMarkup();talentiQuery="";return h.includes("1 di 13")&&h.includes("Thomas Bevilacqua")&&e.includes("Nessuna storia trovata")})()`));
+t("pagelle riepilogo e ricerca round11", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:8,note:"",date:""},{player:"C D",team:"Y",match:"N",vote:6,note:"",date:""}];pagelleQuery="A B";const h=pagellePage();pagelleQuery="";return h.includes("Pagelle salvate")&&h.includes("Media dei tuoi voti")&&h.includes("pagelle-search")&&h.includes("1 pagelle mostrate su 2")})()`));
+t("community guida partecipare round11", ev(`community()`).includes("Come partecipare bene") && ev(`community()`).includes("Distingui fatti e opinioni"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
