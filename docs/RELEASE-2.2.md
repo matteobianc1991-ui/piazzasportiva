@@ -1,0 +1,9 @@
+# PiazzaSportiva 2.2 — anteprima (non pubblicata)
+
+Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo anteprima: nessuna pubblicazione senza nuovo esplicito di Matteo. Token football-data Production ancora HTTP 400, intoccato.
+
+## Round 26
+- Seguire una squadra piccola (#squadre)
+- Tifare i giovani senza pressioni (#talenti)
+- Sport di squadra e individuali (#multisport)
+- Cache piazzasportiva-v2.2.26; test validate/unit.

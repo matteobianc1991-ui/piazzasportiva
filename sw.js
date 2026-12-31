@@ -1,6 +1,6 @@
 /* PiazzaSportiva service worker — struttura offline, dati sempre dalla rete quando possibile */
-const CACHE = "piazzasportiva-v2.1.25";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest","./assets/app.css?v=2.1.25","./assets/app.js?v=2.1.25","./assets/features.js?v=2.1.25", "./icons/favicon.svg", ];
+const CACHE = "piazzasportiva-v2.2.26";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest","./assets/app.css?v=2.2.26","./assets/app.js?v=2.2.26","./assets/features.js?v=2.2.26", "./icons/favicon.svg", ];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

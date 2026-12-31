@@ -45,7 +45,7 @@ t("fanta roster render", ev(`fantaRoster()`).includes("Portieri"));
 t("backup panel render", ev(`backupPanel()`).includes("Esporta backup"));
 t("sources registry", ev(`sources()`).includes("Registro fonti verificate"));
 t("legal regole", ev(`legal()`).includes("Regole della piazza"));
-t("project v2.1", ev(`project()`).includes("Versione 2.1"));
+t("project v2.2", ev(`project()`).includes("Versione 2.2"));
 t("quiz ampliato", ev(`quizQuestions.length`)>=20);
 t("pagelle render", ev(`pagellePage()`).includes("Nuova pagella") && ev(`pagellePage()`).includes("medie personali"));
 t("pagelle medie", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:7,note:"",date:""},{player:"A B",team:"X",match:"N",vote:5,note:"",date:""}];return pagellePage().includes(">6<")||pagellePage().includes("6")})()`));
@@ -147,6 +147,9 @@ const req = (qs, method="GET") => new Request("https://piazzasportiva.pages.dev/
 const noCache = { match: async()=>undefined, put: async()=>{} };
 let r = await fn.handleFootballRequest(req("competition=SA&resource=matches"), {}, {cache:noCache, fetchImpl:async()=>{throw Error("non deve chiamare upstream")}});
 let body = await r.json();
+t("Seguire una squadra piccola round26", ev(`extraPanels("squadre")`).includes("Seguire una squadra piccola"));
+t("Tifare i giovani senza pressioni round26", ev(`extraPanels("talenti")`).includes("Tifare i giovani senza pressioni"));
+t("Sport di squadra e individuali round26", ev(`extraPanels("multisport")`).includes("Sport di squadra e individuali"));
 t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
 r = await fn.handleFootballRequest(req("competition=XX&resource=matches"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
 t("fn competizione fuori allowlist 400", r.status===400);
