@@ -292,3 +292,14 @@ approvazione esplicita di Matteo.
   Squadre, Community, Fantacalcio ed Europa.
 - Audit link interno: 122 URL HTTPS unici, nessun http:// insicuro.
 - Cache bump `piazzasportiva-v2.1.12`, asset `?v=2.1.12`.
+
+## Round 13 (01/01/2027, solo anteprima)
+
+- Media: ricerca e filtro per tipo (streaming, TV e streaming, istituzioni)
+  sulle 7 fonti ufficiali, con conteggio e guida originale "Come scegliere
+  dove guardare" (diritti, stream non autorizzati, giovanili/minori).
+- Storia: "Percorso di verifica storica" in 4 passi (fonte primaria,
+  copertura, omonimie, fonte e data).
+- Inclusione: "Domande da fare a una società" (accessibilità, percorsi,
+  costi, referente segnalazioni).
+- Cache bump `piazzasportiva-v2.1.13`, asset `?v=2.1.13`.

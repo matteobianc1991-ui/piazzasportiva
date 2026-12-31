@@ -448,19 +448,24 @@ function pagellePage(){
     +'<div class="row wrap"><button data-pagelle-export>Esporta pagelle JSON</button><button data-pagelle-clear>Svuota tutte le pagelle</button></div>'
     :'<p class="muted">Le pagelle salvate appariranno qui, dalla più recente.</p>');
 }
+let mediaQuery="",mediaType="Tutti";
 function mediaPage(){
   const channels=[
-    ["RaiPlay Sport","https://www.raiplay.it/sport","Sezione sportiva ufficiale RaiPlay: dirette, repliche e raccolte secondo i diritti Rai."],
-    ["Rai Sport","https://www.raisport.rai.it/","TV e streaming del servizio pubblico: eventi, dirette e approfondimenti secondo i diritti Rai."],
-    ["Sky Sport","https://sport.sky.it/","Canali e piattaforma Sky: calcio, motori, tennis e altri sport secondo i diritti acquistati."],
-    ["SportMediaset","https://www.sportmediaset.mediaset.it/","Sport in chiaro e su Infinity: notizie, video e dirette secondo palinsesto Mediaset."],
-    ["Sportitalia","https://www.sportitalia.it/","Canale sportivo in chiaro: calcio e discipline varie secondo palinsesto."],
-    ["CONI","https://www.coni.it/","Comunicati, eventi e iniziative dello sport italiano e delle federazioni."],
-    ["Dipartimento per lo Sport","https://www.sport.governo.it/","Istituzioni: politiche sportive, bandi e iniziative pubbliche."]];
+    ["RaiPlay Sport","https://www.raiplay.it/sport","Sezione sportiva ufficiale RaiPlay: dirette, repliche e raccolte secondo i diritti Rai.", "Streaming"],
+    ["Rai Sport","https://www.raisport.rai.it/","TV e streaming del servizio pubblico: eventi, dirette e approfondimenti secondo i diritti Rai.", "TV e streaming"],
+    ["Sky Sport","https://sport.sky.it/","Canali e piattaforma Sky: calcio, motori, tennis e altri sport secondo i diritti acquistati.", "TV e streaming"],
+    ["SportMediaset","https://www.sportmediaset.mediaset.it/","Sport in chiaro e su Infinity: notizie, video e dirette secondo palinsesto Mediaset.", "TV e streaming"],
+    ["Sportitalia","https://www.sportitalia.it/","Canale sportivo in chiaro: calcio e discipline varie secondo palinsesto.", "TV e streaming"],
+    ["CONI","https://www.coni.it/","Comunicati, eventi e iniziative dello sport italiano e delle federazioni.", "Istituzioni"],
+    ["Dipartimento per lo Sport","https://www.sport.governo.it/","Istituzioni: politiche sportive, bandi e iniziative pubbliche.", "Istituzioni"]];
+  const mq=mediaQuery.toLowerCase(),shownChannels=channels.filter(([n,u,d,t])=>(mediaType==="Tutti"||t===mediaType)&&(!mq||(n+" "+d+" "+t).toLowerCase().includes(mq)));
   return heading("TV, video e podcast","Dove guardare e ascoltare lo sport in modo ufficiale. PiazzaSportiva non incorpora stream né ripubblica contenuti: ti colleghiamo alle fonti che detengono i diritti.")
   +'<div class="notice">I diritti TV cambiano per competizione e stagione: prima di un evento verifica sempre palinsesto e piattaforma ufficiale. Nessun collegamento a stream non autorizzati.</div>'
   +section("Canali e piattaforme ufficiali")
-  +'<div class="grid">'+channels.map(([n,u,d])=>'<article class="panel"><div class="row wrap"><strong>'+externalLink(u,n)+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">'+esc(d)+'</p></article>').join("")+'</div>'
+  +'<div class="panel"><div class="controls"><label>Cerca un canale<input id="media-search" type="search" value="'+esc(mediaQuery)+'" placeholder="Es. Rai, streaming, istituzioni" aria-label="Cerca un canale ufficiale"></label><label>Tipo<select id="media-type">'+["Tutti","Streaming","TV e streaming","Istituzioni"].map(t=>'<option '+(t===mediaType?"selected":"")+'>'+t+'</option>').join("")+'</select></label></div><p class="muted mini" role="status">'+shownChannels.length+' fonti ufficiali su '+channels.length+'</p></div>'
+  +(shownChannels.length?'<div class="grid">'+shownChannels.map(([n,u,d,t])=>'<article class="panel"><div class="row wrap"><strong>'+externalLink(u,n)+'</strong>'+status(t,true)+'</div><p class="muted mini">'+esc(d)+'</p></article>').join("")+'</div>':empty("Nessuna fonte trovata","Prova un altro termine o azzera il filtro tipo: restano solo fonti ufficiali."))
+  +section("Come scegliere dove guardare")
+  +'<div class="grid"><article class="panel"><h3>Controlla i diritti</h3><p class="muted mini">La stessa competizione può cambiare piattaforma a ogni stagione: verifica sul sito ufficiale della lega o della federazione chi detiene i diritti.</p></article><article class="panel"><h3>Diffida degli stream gratuiti non ufficiali</h3><p class="muted mini">Se un sito promette tutto gratis senza essere il detentore dei diritti, rischi malware e violazioni: PiazzaSportiva collega solo fonti autorizzate.</p></article><article class="panel"><h3>Giovanili e minori</h3><p class="muted mini">Per campionati giovanili e dilettantistici cerca i canali ufficiali di federazioni e società, rispettando le regole di tutela dei minori.</p></article></div>'
   +section("Cerca cosa c’è in onda")
   +'<div class="panel"><p class="muted mini">La ricerca si apre sul motore esterno solo al clic: nessun dato viene scaricato o ripubblicato da PiazzaSportiva.</p><div class="row wrap">'
   +externalLink(newsQuery("sport in tv oggi palinsesto"),"Palinsesto sportivo di oggi")
@@ -486,6 +491,8 @@ function storiaPage(){
   +externalLink("https://www.olympics.com/","Olympics.com — Comitato Olimpico Internazionale")
   +externalLink("https://www.coni.it/","CONI — sport italiano")
   +'</div></div>'
+  +section("Percorso di verifica storica")
+  +'<div class="panel"><ol><li><strong>Parti dalla fonte primaria:</strong> archivio della lega, federazione o dataset aperto con licenza dichiarata.</li><li><strong>Controlla stagione e copertura:</strong> un archivio parziale non va presentato come completo.</li><li><strong>Confronta le omonimie:</strong> squadre e atleti con nomi simili vanno distinti prima di citare un dato.</li><li><strong>Riporta fonte e data:</strong> ogni record pubblicato deve poter essere riverificato da chi legge.</li></ol></div>'
   +section("Come leggiamo i record")
   +'<div class="grid">'
   +'<article class="panel"><h3>Fonti prima dei numeri</h3><p class="muted mini">Un record senza fonte e data di verifica non viene pubblicato. Albi d’oro e primati ufficiali restano competenza di federazioni e leghe: li colleghiamo, non li copiamo.</p></article>'
@@ -510,6 +517,8 @@ function inclusionePage(){
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://specialolympics.it/","Special Olympics Italia")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport e inclusione per atlete e atleti con disabilità intellettiva: team locali, scuola e volontariato.</p></article>'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.figc.it/","FIGC")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Calcio femminile, giovanile e attività di base della federazione calcistica.</p></article>'
   +'</div>'
+  +section("Domande da fare a una società")
+  +'<div class="panel"><ul><li>L\u2019impianto e gli spogliatoi sono accessibili? A chi posso chiedere prima di venire?</li><li>Esistono percorsi per principianti, sport femminile, giovanile o paralimpico?</li><li>Quali sono costi, agevolazioni e regole di tutela dei minori?</li><li>Chi è il referente per segnalazioni su discriminazioni o barriere?</li></ul><p class="muted mini">Domande originali di PiazzaSportiva per orientarsi: le risposte ufficiali spettano a società e federazioni.</p></div>'
   +section("Checklist inclusiva per società e organizzatori")
   +'<div class="panel"><ul>'
   +'<li>Impianto raggiungibile senza barriere e spogliatoi accessibili, dichiarati in anticipo.</li>'
@@ -753,6 +762,8 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelleQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#pagelle-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("input",e=>{if(e.target.id==="media-search"){mediaQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#media-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("change",e=>{if(e.target.id==="media-type"){mediaType=e.target.value;render()}});
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
 render();

@@ -96,6 +96,9 @@ t("pagelle riepilogo e ricerca round11", ev(`(()=>{saved.pagelle=[{player:"A B",
 t("community guida partecipare round11", ev(`community()`).includes("Come partecipare bene") && ev(`community()`).includes("Distingui fatti e opinioni"));
 t("fanta budget ruolo round12", ev(`(()=>{saved.fanta=[{name:"A",role:"Portiere",cost:10},{name:"B",role:"Attaccante",cost:30}];const h=fantaRoster();saved.fanta=[];return h.includes("Budget per ruolo")&&h.includes("Costo medio")&&h.includes("75%")})()`));
 t("meta sezioni round12", html.includes("Storie di talenti su PiazzaSportiva") && html.includes("dalla Serie A alla Terza Categoria, piramide") && html.includes("Budget per ruolo")===false || html.includes("fantacalcio locale"));
+t("media ricerca filtro guida round13", ev(`(()=>{mediaQuery="Rai";mediaType="Tutti";const h=mediaPage();mediaQuery="";mediaType="Istituzioni";const i=mediaPage();mediaType="Tutti";return h.includes("media-search")&&h.includes("Come scegliere dove guardare")&&h.includes("Diffida degli stream")&&i.includes("2 fonti ufficiali su 7")})()`));
+t("storia percorso verifica round13", ev(`storiaPage()`).includes("Percorso di verifica storica") && ev(`storiaPage()`).includes("fonte primaria"));
+t("inclusione domande societa round13", ev(`inclusionePage()`).includes("Domande da fare a una società") && ev(`inclusionePage()`).includes("referente per segnalazioni"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
