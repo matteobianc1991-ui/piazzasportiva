@@ -43,7 +43,16 @@ function renderEurope(el,matches){
   el.innerHTML='<div class="notice mini">'+finals.length+' risultati registrati su '+matches.length+' incontri. Ultimo punteggio: '+(finals.length?esc(dateLabel(finals.at(-1).date)):"nessuno")+'. Non in diretta.</div>'
   +'<label>Giornata<select id="europe-round">'+italyOptions(rounds,europeState.round)+'</select></label>'
   +(shown.length?shown.map(m=>matchCard(m,"Bundesliga "+europeState.season+"/"+String(europeState.season+1).slice(-2))).join(""):empty("Nessun incontro","La fonte non contiene incontri per questa giornata."))
-  +standingsMarkup(finals,localDate(new Date()));
+  +standingsMarkup(finals,localDate(new Date()))
+  +europeScorersMarkup(matches);
+}
+function europeScorersMarkup(matches){
+  const scorers=topScorers(matches,15);
+  if(!scorers.length)return section("Marcatori Bundesliga")+'<p class="muted mini">La fonte OpenLigaDB non riporta marcatori per questa stagione: nessuna classifica stimata.</p>';
+  return section("Marcatori Bundesliga (dati OpenLigaDB)")
+  +'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Giocatore</th><th scope="col">Squadra</th><th scope="col">Gol</th><th scope="col">di cui rigori</th></tr></thead><tbody>'
+  +scorers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.team)+'</td><td>'+x.goals+'</td><td>'+x.pen+'</td></tr>').join("")
+  +'</tbody></table></div><p class="muted mini">Calcolata dai gol registrati nella fonte (ODbL); copertura parziale possibile, autogol esclusi, dati non in diretta.</p>';
 }
 
 /* ---------- Confronto squadre + marcatori (OpenFootball) ---------- */
@@ -166,15 +175,48 @@ const federationLinks={
  "eSport":[["FIES · Federazione Italiana E-Sports (scheda CONI)","https://www.coni.it/it/associazioni-benemerite.html"],["Global Esports Federation","https://www.globalesports.org/about"],["IESF · International Esports Federation","https://iesf.org/"]],
  "Altri sport":[["CONI","https://www.coni.it/"],["Dipartimento per lo Sport","https://www.sport.governo.it/"]]
 };
+const disciplineInfo={
+ "Calcio":"Il gioco più seguito in Italia: dalla Serie A al calcio di paese, con la piramide completa nella sezione Calcio italiano.",
+ "Tennis":"Singolare e doppio, terra, cemento ed erba: tornei ATP/WTA e il movimento FITP dai circoli giovanili.",
+ "Basket":"Serie A, coppe europee e vivai: il basket italiano tra tradizione e nuove generazioni.",
+ "Pallavolo":"SuperLega e Serie A1 femminile, nazionali ai vertici mondiali e tanta pallavolo giovanile.",
+ "Formula 1":"Gran Premi, qualifiche e strategie: il Mondiale seguito con fonti ufficiali FIA e Formula 1.",
+ "Motociclismo":"MotoGP, Moto2 e Moto3: piloti italiani e circuiti storici del motomondiale.",
+ "Rugby":"Sei Nazioni, United Rugby Championship e movimento FIR dalle scuole di rugby.",
+ "Ciclismo":"Giro d'Italia, classiche e corse a tappe: la bici tra professionisti e granfondo.",
+ "Atletica":"Pista, strada e marcia: FIDAL e World Athletics per calendari, record e nazionali.",
+ "Nuoto":"Vasca, acque libere e tuffi: la FIN e World Aquatics per risultati e convocazioni.",
+ "Sport paralimpici":"Discipline paralimpiche, classificazioni e atleti azzurri con CIP e IPC.",
+ "Hockey":"Hockey su ghiaccio e su prato: federazioni FISG e FIH, campionati e nazionali.",
+ "Baseball":"Baseball e softball FIBS: Serie A, coppe e movimento giovanile.",
+ "Football americano":"FIDAF: campionato italiano, flag football e nazionali.",
+ "Pallamano":"FIGH: Serie A, coppe e nazionali azzurre di pallamano.",
+ "Pallanuoto":"Settebello e Setterosa: campionati FIN e coppe europee.",
+ "Cricket":"FCrI: il cricket italiano tra campionati nazionali e nazionali azzurre.",
+ "Tennis tavolo":"FITeT: campionati a squadre, tornei giovanili e nazionali.",
+ "Badminton":"FIBa: volano, campionati italiani e circuito internazionale BWF tramite federazione.",
+ "Golf":"FIG: tornei, ranking e movimento dilettantistico italiano.",
+ "Boxe":"FPI: dilettanti, professionisti e nazionali azzurre di pugilato.",
+ "MMA":"FEDERKOMBAT: kickboxing, muay thai e MMA con regole e calendari ufficiali.",
+ "Snooker":"FIBiS: biliardo sportivo e snooker, campionati e ranking italiani.",
+ "Freccette":"FIGF: freccette steel e soft, campionati e nazionali.",
+ "eSport":"Competizioni videoludiche organizzate: FIES in Italia, GEF e IESF a livello mondiale.",
+ "Altri sport":"CONI e Dipartimento per lo Sport: l'elenco completo delle federazioni riconosciute."
+};
+let multisportQuery="";
 function multisportPage(){
-  const cards=sports.map(([icon,name])=>{
+  const q=multisportQuery.toLowerCase();
+  const shown=sports.filter(([icon,name])=>!q||name.toLowerCase().includes(q)||(disciplineInfo[name]||"").toLowerCase().includes(q));
+  const cards=shown.map(([icon,name])=>{
     const links=federationLinks[name];
-    return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div>'
+    return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div><p class="muted mini">'+esc(disciplineInfo[name]||"")+'</p>'
     +(links?links.map(([n,u])=>external(u,n)).join(""):'<p class="muted mini">Collegamenti ufficiali in verifica: pubblichiamo solo fonti istituzionali e dataset con licenza chiara.</p>')
     +'<div class="row wrap"><button data-room="'+esc(name)+'">Angolo community</button>'+externalLink(newsQuery(name+" sport"),"Notizie")+'</div></article>';
   }).join("");
   return heading("Multisport","Ogni disciplina con le sue fonti ufficiali. I risultati automatici arrivano solo da fonti con licenza verificata: per gli altri sport, per ora, collegamenti diretti a federazioni e leghe.")
-  +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div><div class="grid">'+cards+'</div>';
+  +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div>'
+  +'<div class="panel"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+'</p></div>'
+  +(shown.length?'<div class="grid">'+cards+'</div>':empty("Nessuna disciplina trovata","Prova un altro termine: l'elenco completo resta a un clic cancellando la ricerca."));
 }
 
 /* ---------- Wikidata (CC0) entity lookup ---------- */
@@ -212,6 +254,14 @@ const talentiStorie=[
  [["PassalaParola","https://passalaparola.net/articolo/atletica-pugliese-nel-weekend-tricolore-gli-allievi-a-imola-per-il-titolo-di-marcia-e-la-difesa-del-trofeo-delle-regioni-i-cadetti-a-casalmaggiore-per-le-prove-multiple_43"]]],
 ["Achille Giuliani","Karate · Fudoshin Bari","Argento ai Campionati europei e bronzo ai Campionati mondiali giovanili, risultati che lo hanno portato al vertice del ranking mondiale di categoria e al premio di Atleta dell'Anno al Gran Galà FIJLKAM Puglia 2026.",
  [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]],
+["Marco Reale","Taekwondo · Taras Taekwondo, Taranto","Atleta tarantino della Taras Taekwondo, nel dicembre 2026 ha vinto l'oro alla Olympic Dream Cup – Coppa Italia nella categoria Senior -58 kg cinture nere con i colori della rappresentativa Puglia, dopo il bronzo ai Campionati Italiani e il quinto posto agli Assoluti: un titolo costruito in palestra, seguito dal maestro Lorenzo Reale.",
+ [["Giornale RossoBlu","https://giornalerossoblu.it/taras-taekwondo-sul-tetto-ditalia-marco-reale-conquista-la-dream-cup-e-si-laurea-campione-ditalia/"],["Taranto Netweek","https://tarantonetweek.it/taranto/taranto-marco-reale-conquista-il-titolo-nazionale-di-taekwondo/"]]],
+["Benedetta Pilato","Nuoto · Taranto","La ranista tarantina che ha fatto conoscere Taranto al mondo del nuoto nel 2026 ha vinto l'oro nei 100 rana ai Giochi del Mediterraneo di casa, oltre all'argento nei 50 e al bronzo nei 100 agli Europei di Parigi: la sua storia resta il simbolo dello sport ionico che arriva ai vertici mondiali.",
+ [["Corriere di Taranto","https://www.corriereditaranto.it/2026/12/31/sport-tarantino-2026-bilancio-giochi-mediterraneo/"]]],
+["Andrea Sirena","Ju jitsu · Polisportiva Yawara, Taranto","Protagonista con l'Italia agli Europei 2026 di Heraklion, chiusi al secondo posto nella classifica generale: doppio bronzo Under 21 (maschile e Mix) e argento Under 18, a conferma della scuola tarantina della Polisportiva Yawara e della Dojo Arashi.",
+ [["Studio 100","https://www.studio100.it/2026/03/26/ju-jitsu-taranto-protagonista-in-europa-a-heraklion-il-team-italia-si-colora-di-rossoblu/"]]],
+["Vittoria Paganetti e Ludovica Casalino","Tennis · Puglia","Tra le azzurre premiate dal Comitato FITP Puglia a dicembre 2026: Paganetti oro nel doppio misto ai Giochi del Mediterraneo, Casalino vincitrice del doppio femminile agli Europei Under 16. Due percorsi diversi, stessa radice nei circoli pugliesi.",
+ [["FITP Puglia","https://www.fitp.it/Siti-regionali/Puglia/News/News/La-Puglia-premia-i-suoi-campioni"]]],
 ["Martina Cantanna","Ju jitsu · Wushu Club","Un oro e un argento ai Campionati mondiali 2026, oltre all'oro europeo assoluto e a quello Under 16: una stagione da incorniciare, celebrata tra le eccellenze dello sport pugliese al Gran Galà FIJLKAM.",
  [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]]
 ];
@@ -339,7 +389,7 @@ document.addEventListener("click",async e=>{
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",async()=>{
     try{
-      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.7",{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.9",{updateViaCache:"none"});
       reg.update().catch(()=>{});
       let reloading=false;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
@@ -692,6 +742,7 @@ document.addEventListener("keydown",e=>{
     else if(k==="q"){e.preventDefault();navigate("quiz")}}
 });
 
+document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
 render();

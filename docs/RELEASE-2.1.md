@@ -253,3 +253,17 @@ approvazione esplicita di Matteo.
   dopo il caricamento automatico dell'indice.
 - Scheda Talenti Bevilacqua verificata: Sassuolo Under 15, attaccante
   classe 2012.
+
+## Round 9 (01/01/2027, solo anteprima)
+
+- Talenti: 4 nuove storie originali verificate (Marco Reale taekwondo
+  Taranto, Benedetta Pilato nuoto, Andrea Sirena ju jitsu, Paganetti/
+  Casalino tennis FITP Puglia), totale 13 storie con fonti linkate.
+- Multisport: schede disciplina con descrizioni originali per le 26
+  discipline e ricerca/filtro con conteggio.
+- Bundesliga OpenLigaDB: classifica marcatori calcolata dai gol registrati
+  nella fonte (ODbL, copertura parziale dichiarata).
+- Segnalazioni locali: filtro archivio (tutte/da verificare/revisionate/
+  senza fonte), contatori e checklist di revisione in pagina.
+- Cache bump `piazzasportiva-v2.1.9`, asset `?v=2.1.9`.
+- Test: validate 59/59, unit 75/75.

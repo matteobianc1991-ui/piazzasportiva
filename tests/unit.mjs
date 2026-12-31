@@ -86,6 +86,10 @@ t("serie a 2026-27 openfootball italy", ev(`feedUrl("2026-27","Serie A")`)==="ht
 t("serie b c 2026-27 attesa fonte licenziata", ev(`(()=>{italyState.category="Serie C";italyState.season="2026-27";const a=italySource();italyState.category="Serie B";const b=italySource();return a===null&&b===null&&italyPyramid().includes("in attesa di fonte licenziata")})()`));
 t("import locale serie c valido", ev(`!!validateReport({category:"Serie C",date:"2026-09-06",region:"",area:"",group:"C",team1:"A",team2:"B",score:[2,1],sourceUrl:"https://example.org/x"})&&!validateReport({category:"Serie C",date:"2026-09-06",region:"Puglia",area:"",group:"C",team1:"A",team2:"B",score:[2,1],sourceUrl:"https://example.org/x"})`));
 t("filtro categoria squadre si popola da dataset", ev(`refreshTeamList.toString().includes("team-category")&&refreshTeamList.toString().includes("Tutte le categorie da dataset")&&squadre().includes("Serie A 2026/27")`));
+t("talenti nuove storie round9", ev(`talentiStorie.length`)>=13 && ev(`boardPage("talenti")`).includes("Marco Reale") && ev(`boardPage("talenti")`).includes("Benedetta Pilato") && ev(`boardPage("talenti")`).includes("Andrea Sirena"));
+t("multisport schede e ricerca", ev(`multisportPage()`).includes("multisport-search") && ev(`multisportPage()`).includes("Sei Nazioni") && ev(`Object.keys(disciplineInfo).length`)>=26);
+t("bundesliga marcatori openligadb", ev(`europeScorersMarkup([{date:"2020-01-01",team1:"A",team2:"B",goals1:[{name:"X"}],goals2:[]}])`).includes("Marcatori Bundesliga") && ev(`europeScorersMarkup([])`).includes("nessuna classifica stimata"));
+t("segnalazioni filtro checklist", ev(`reportPage()`).includes("report-filter") && ev(`reportPage()`).includes("Checklist di revisione") && ev(`reportPage()`).includes("Da verificare"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
