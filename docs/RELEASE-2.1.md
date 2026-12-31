@@ -353,3 +353,11 @@ approvazione esplicita di Matteo.
 - Inclusione: guida "Navigazione da tastiera" (ricerca /, Alt+H/G/Q,
   Tab, salta al contenuto).
 - Cache bump `piazzasportiva-v2.1.18`, asset `?v=2.1.18`.
+
+## Round 19 (01/01/2027, solo anteprima)
+
+- Home: guida "Orientarsi nella piazza" con percorsi per risultati, squadre, partecipazione e fonti.
+- Risultati: "Come leggere un calendario" (stagione, punteggi assenti, ritardi, verifica ufficiale).
+- Calcio italiano: glossario originale delle categorie (promozione, playoff, girone, comunicato ufficiale).
+- Pannelli extra per pagina introdotti in modo centralizzato e testato.
+- Cache bump `piazzasportiva-v2.1.19`, asset `?v=2.1.19`.

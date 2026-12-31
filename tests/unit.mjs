@@ -119,6 +119,9 @@ t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 
+t("home orientarsi round19", ev(`extraPanels("home")`).includes("Orientarsi nella piazza"));
+t("risultati calendario round19", ev(`extraPanels("risultati")`).includes("Come leggere un calendario"));
+t("calcio glossario round19", ev(`extraPanels("calcio-italiano")`).includes("Glossario delle categorie"));
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
 const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
 const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));
