@@ -137,6 +137,9 @@ t("community segnalazione round23", ev(`extraPanels("community")`).includes("Cos
 t("profilo dati locali round24", ev(`extraPanels("profilo")`).includes("restano sul dispositivo"));
 t("fonti decidiamo round24", ev(`extraPanels("fonti")`).includes("Come decidiamo una fonte"));
 t("progetto roadmap round24", ev(`extraPanels("progetto")`).includes("Roadmap in sintesi"));
+t("Il fine settimana in piazza round25", ev(`extraPanels("home")`).includes("Il fine settimana in piazza"));
+t("Rinvii, recuperi e gare da definire round25", ev(`extraPanels("risultati")`).includes("Rinvii, recuperi e gare da definire"));
+t("Dalla Serie A ai dilettanti round25", ev(`extraPanels("calcio-italiano")`).includes("Dalla Serie A ai dilettanti"));
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
 const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
 const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));

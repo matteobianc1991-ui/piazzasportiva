@@ -397,3 +397,11 @@ approvazione esplicita di Matteo.
 - Fonti: criteri di scelta (licenza, attribuzione, niente scraping, verifica).
 - Progetto: roadmap in sintesi senza date promesse.
 - Cache bump `piazzasportiva-v2.1.24`, asset `?v=2.1.24`.
+
+## Round 25 (01/01/2027, solo anteprima)
+
+- home: pannello originale "Il fine settimana in piazza".
+- risultati: pannello originale "Rinvii, recuperi e gare da definire".
+- calcio-italiano: pannello originale "Dalla Serie A ai dilettanti: chi organizza".
+- Pannelli extra multipli per pagina (addExtraPanel), compatibili con i precedenti.
+- Cache bump `piazzasportiva-v2.1.25`, asset `?v=2.1.25`.
