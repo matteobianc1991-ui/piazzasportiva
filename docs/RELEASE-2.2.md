@@ -31,3 +31,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Volontariato sportivo (#sport-locale)
 - Foto e privacy in piazza (#community)
 - Cache piazzasportiva-v2.2.30; test validate/unit.
+
+## Round 31
+- Come nasce una funzione (#progetto)
+- Licenze aperte in parole semplici (#fonti)
+- Preferiti e dati locali (#profilo)
+- Cache piazzasportiva-v2.2.31; test validate/unit.
