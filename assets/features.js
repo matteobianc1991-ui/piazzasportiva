@@ -339,7 +339,7 @@ document.addEventListener("click",async e=>{
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",async()=>{
     try{
-      const reg=await navigator.serviceWorker.register("sw.js");
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.7",{updateViaCache:"none"});
       reg.update().catch(()=>{});
       let reloading=false;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{

@@ -79,6 +79,8 @@ t("notizie fonti ufficiali e verifica", ev(`news()`).includes("Lega Serie A") &&
 t("community regole piazza", ev(`community()`).includes("Regole della piazza") && ev(`community()`).includes("Minori"));
 t("piramide calcio italiano", ev(`italyPyramid()`).includes("Lega Pro") && ev(`italyPyramid()`).includes("Quadro Gare LND"));
 t("talenti storie Bevilacqua e altre", ev(`boardPage("talenti")`).includes("Thomas Bevilacqua") && ev(`boardPage("talenti")`).includes("10 gol in 8 gare") && ev(`talentiStorie.length`)>=8 && ev(`boardPage("talenti")`).includes("nessun pronostico") || ev(`boardPage("talenti")`).includes("senza pronostici"));
+t("piramide 9 categorie e regioni", ev(`italyLevelsInfo.length`)===9 && ev(`italyPyramid()`).includes("Terza Categoria") && ev(`italyPyramid()`).includes("Le 20 regioni") && ev(`Object.keys(italianAreas).length`)===20);
+t("indice squadre categoria da dataset", ev(`squadre()`).includes("team-category") && ev(`squadre()`).includes("OpenFootball CC0"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

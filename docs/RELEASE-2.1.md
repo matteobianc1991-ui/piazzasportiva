@@ -216,3 +216,23 @@ approvazione esplicita di Matteo.
 - Accessibilità: contrasto del testo secondario migliorato e etichette
   laterali più leggibili.
 - Test: validate 59/59, unit 64/64.
+
+## Round 7 (01/01/2027, solo anteprima)
+
+- Cache: service worker `piazzasportiva-v2.1.7`, asset versionati
+  `?v=2.1.7`, registrazione con `updateViaCache:"none"` e header
+  `Cache-Control: no-cache` su `/assets/*`, per forzare il rinnovo dopo i
+  deploy (le storie Talenti erano già nel codice ma non visibili per cache).
+- Calcio italiano: piramide completa delle 9 categorie (Serie A, B, C tre
+  gironi, D, Eccellenza, Promozione, Prima, Seconda, Terza Categoria) con
+  descrizione originale, organizzatore, sito ufficiale e copertura onesta:
+  dati OpenFootball CC0 per Serie A/B e Serie C 2024/25; da Serie D in giù
+  solo collegamenti ufficiali LND/Quadro Gare e archivio locale, nessun
+  dataset licenziato e nessun dato inventato.
+- Indice 20 regioni con aree territoriali, squadre indicizzate per regione e
+  collegamenti ufficiali LND.
+- Squadre: indice espanso automaticamente dai dataset OpenFootball già
+  collegati (Serie A 2025/26, Serie B 2025/26, Serie C 2024/25 A/B/C),
+  filtro per categoria da dataset e per regione, scheda per ogni squadra.
+  Categoria mostrata solo se presente nel dataset, con stagione.
+- Test aggiornati (piramide/regioni/indice/cache).
