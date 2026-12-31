@@ -1,8 +1,10 @@
 # Roadmap a costo zero
 
-## Fase 1 — Statico solido (in corso, v2.0)
+## Fase 1 — Statico solido (v2.0 online; v2.1 bozza locale)
 Fonti aperte verificate, trasparenza copertura, PWA, accessibilità, test,
-header di sicurezza, backup locali.
+header di sicurezza, backup locali. v2.1: pagine pagelle/media/storia/
+inclusione, multisport completo, migliorie accessibilità/SEO (vedi
+`docs/RELEASE-2.1.md`).
 
 ## Fase 2 — Dati più ricchi senza backend
 - football-data.org free tramite funzione edge Cloudflare con chiave segreta

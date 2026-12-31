@@ -12,7 +12,7 @@ const check = (name, ok, extra = "") => {
 };
 
 const required = ["index.html","assets/app.css","assets/app.js","assets/features.js","risultati-locali.json","manifest.webmanifest","sw.js","_headers","robots.txt","sitemap.xml","404.html",
-  "icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png"];
+  "functions/api/football.js","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png"];
 for (const f of required) check("esiste " + f, existsSync(join(root, f)));
 
 const html = ["index.html","assets/app.css","assets/app.js","assets/features.js"].map(f=>readFileSync(join(root,f),"utf8")).join("\n");
@@ -41,7 +41,7 @@ try { new Function(sw); check("sintassi sw.js", true); } catch (e) { check("sint
 // Route: ogni sezione in navigazione deve essere gestita dal render
 const navIds = [...html.matchAll(/\["([a-z-]+)","[^"]*","[^"]*"\]/g)].map(m => m[1]);
 const planned = ["pagelle","media","storia","inclusione"];
-const handled = new Set(["home","risultati","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti",...planned]);
+const handled = new Set(["home","risultati","aggiornati","giocate","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti",...planned]);
 const missing = [...new Set(navIds)].filter(id => id.length > 2 && !handled.has(id) && !["true","false"].includes(id));
 check("tutte le route di navigazione gestite", missing.length === 0, missing.join(","));
 
@@ -61,6 +61,11 @@ check("fonti archivio locale solo HTTPS", !badUrl);
 // Manifest valido
 const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
 check("manifest nome/icone", manifest.name === "PiazzaSportiva" && Array.isArray(manifest.icons) && manifest.icons.length >= 1);
+check("manifest icone PNG 192/512/maskable", ["icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"].every(src => manifest.icons.some(i => i.src === src)));
+check("versione 2.1 coerente", html.includes("BETA 2.1") && html.includes("Versione 2.1"));
+check("service worker cache v2.1.25 asset versionati", sw.includes("piazzasportiva-v2.1.25") && html.includes("assets/features.js?v=2.1.25"));
+check("preconnect fonti dati", html.includes('rel="preconnect" href="https://api.openligadb.de"'));
+check("nessuna pagina segnaposto pagelle/media/storia/inclusione", ["pagellePage","mediaPage","storiaPage","inclusionePage"].every(f => html.includes("function " + f)));
 
 // Headers di sicurezza
 const headers = readFileSync(join(root, "_headers"), "utf8");
@@ -68,6 +73,25 @@ for (const h of ["Content-Security-Policy","X-Content-Type-Options","Referrer-Po
   check("header " + h, headers.includes(h));
 check("CSP consente solo fonti dati approvate",
   headers.includes("api.openligadb.de") && headers.includes("www.wikidata.org") && !headers.includes("connect-src *"));
+
+
+// football-data.org: funzione lato server, chiave mai nel codice pubblico
+const fn = readFileSync(join(root, "functions/api/football.js"), "utf8");
+check("funzione football-data presente con allowlist 12 competizioni",
+  ["CL","PL","ELC","BL1","SA","PD","FL1","DED","PPL","BSA","WC","EC"].every(c => fn.includes(c + ":")) &&
+  fn.includes('"matches"') && fn.includes('"standings"') && fn.includes('"scorers"'));
+check("chiave solo da secret lato server", fn.includes("env?.FOOTBALL_DATA_TOKEN") && fn.includes('"X-Auth-Token": token'));
+check("nessun token football-data nel codice pubblico",
+  !/FOOTBALL_DATA_TOKEN\s*[:=]\s*["'][A-Za-z0-9_-]{8,}/.test(html + fn) &&
+  !html.includes("api.football-data.org"));
+check("attribuzione football-data obbligatoria", html.includes("Football data provided by the Football-Data.org API") && fn.includes("Football data provided by the Football-Data.org API"));
+check("etichetta punteggi ritardati non live", html.includes("Punteggi ritardati, non in diretta") && fn.includes("delayed: true"));
+check("funzione rimuove loghi/creste (normalizzazione testuale)", !/crest|emblem/.test(fn.replace(/creste\/loghi|loghi di club|nessun URL di logo/g, "")));
+check("cache condivisa funzione 10 minuti", fn.includes("s-maxage=") && fn.includes("CACHE_SECONDS = 600"));
+check("token assente gestito (not_configured)", fn.includes("not_configured") && html.includes("Attivazione in attesa"));
+check("429 gestito onestamente", fn.includes("rate_limited"));
+check("service worker non cacha /api/", sw.includes('url.pathname.startsWith("/api/")'));
+check("CSP same-origin copre /api/ senza origini nuove", headers.includes("connect-src 'self'") && !headers.includes("api.football-data.org"));
 
 console.log(failures ? `\n${failures} controlli falliti` : "\nTutti i controlli superati");
 process.exit(failures ? 1 : 0);

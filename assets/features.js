@@ -4,7 +4,8 @@ const europeCache=new Map();
 function europePage(){
   const years=[];for(let y=europeState.season;y>=2002;y--)years.push(y);
   return heading("Bundesliga · OpenLigaDB","Calendario, risultati e marcatori dalla banca dati aperta OpenLigaDB, con attribuzione ODbL. Dati di comunità: possono contenere errori e non sono in diretta.")
-  +'<div class="panel"><div class="controls"><label>Stagione<select id="europe-season">'+years.map(y=>'<option value="'+y+'" '+(y===europeState.season?"selected":"")+'>'+y+"/"+String(y+1).slice(-2)+'</option>').join("")+'</select></label></div><div id="europe-feed" aria-live="polite"><p class="muted">Caricamento…</p></div>'
+  +'<div class="panel"><div class="controls"><label>Stagione<select id="europe-season">'+years.map(y=>'<option value="'+y+'" '+(y===europeState.season?"selected":"")+'>'+y+"/"+String(y+1).slice(-2)+'</option>').join("")+'</select></label></div><div id="europe-feed"><p class="muted">Caricamento…</p></div>'
+  +'<div class="panel"><h3>Come leggere i dati OpenLigaDB</h3><ul><li><strong>Comunità, non ufficiale:</strong> calendari e punteggi sono inseriti dalla comunità OpenLigaDB e possono contenere errori o ritardi.</li><li><strong>Non in diretta:</strong> un punteggio assente non significa partita non giocata; verifica sempre la fonte.</li><li><strong>Marcatori parziali:</strong> la classifica marcatori conta solo i gol registrati nella fonte, autogol esclusi.</li><li><strong>Licenza ODbL 1.0:</strong> dati riutilizzabili con attribuzione; loghi dei club non utilizzati.</li></ul></div>'
   +'<p class="muted mini">Data from OpenLigaDB (www.openligadb.de), licensed under ODbL 1.0. Loghi non utilizzati. <a href="https://www.openligadb.de/lizenz" target="_blank" rel="noopener noreferrer">Licenza ↗</a></p></div>';
 }
 async function loadEurope(){
@@ -43,7 +44,16 @@ function renderEurope(el,matches){
   el.innerHTML='<div class="notice mini">'+finals.length+' risultati registrati su '+matches.length+' incontri. Ultimo punteggio: '+(finals.length?esc(dateLabel(finals.at(-1).date)):"nessuno")+'. Non in diretta.</div>'
   +'<label>Giornata<select id="europe-round">'+italyOptions(rounds,europeState.round)+'</select></label>'
   +(shown.length?shown.map(m=>matchCard(m,"Bundesliga "+europeState.season+"/"+String(europeState.season+1).slice(-2))).join(""):empty("Nessun incontro","La fonte non contiene incontri per questa giornata."))
-  +standingsMarkup(finals,localDate(new Date()));
+  +standingsMarkup(finals,localDate(new Date()))
+  +europeScorersMarkup(matches);
+}
+function europeScorersMarkup(matches){
+  const scorers=topScorers(matches,15);
+  if(!scorers.length)return section("Marcatori Bundesliga")+'<p class="muted mini">La fonte OpenLigaDB non riporta marcatori per questa stagione: nessuna classifica stimata.</p>';
+  return section("Marcatori Bundesliga (dati OpenLigaDB)")
+  +'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Giocatore</th><th scope="col">Squadra</th><th scope="col">Gol</th><th scope="col">di cui rigori</th></tr></thead><tbody>'
+  +scorers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.team)+'</td><td>'+x.goals+'</td><td>'+x.pen+'</td></tr>').join("")
+  +'</tbody></table></div><p class="muted mini">Calcolata dai gol registrati nella fonte (ODbL); copertura parziale possibile, autogol esclusi, dati non in diretta.</p>';
 }
 
 /* ---------- Confronto squadre + marcatori (OpenFootball) ---------- */
@@ -53,7 +63,8 @@ function confrontoPage(){
   return heading("Confronto squadre","Testa a testa, medie stagionali e classifica marcatori calcolati sui soli dati registrati da OpenFootball (CC0). Frequenze storiche, non previsioni.")
   +'<div class="panel"><div class="controls"><label>Competizione<select id="compare-league">'+choices.map(x=>'<option '+(x===compareState.league?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label>'
   +'<label>Stagione<select id="compare-season">'+italySeasons().map(x=>'<option '+(x===compareState.season?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label>'
-  +'<button data-copy-compare>Copia link a questa vista</button></div><div id="compare-content" aria-live="polite"><p class="muted">Caricamento archivio…</p></div></div>';
+  +'<button data-copy-compare>Copia link a questa vista</button></div><div id="compare-content"><p class="muted">Caricamento archivio…</p></div></div>'
+  +'<div class="panel"><h3>Come leggere il confronto</h3><ul><li><strong>Solo archivio:</strong> testa a testa, medie e marcatori usano unicamente le partite registrate da OpenFootball (CC0) nella stagione scelta.</li><li><strong>Copertura variabile:</strong> marcatori e dettagli possono mancare in alcune stagioni: l\u2019assenza non è uno zero.</li><li><strong>Non è una previsione:</strong> le frequenze storiche descrivono il passato, non dicono chi vincerà.</li></ul></div>';
 }
 function topScorers(matches,limit=20){
   const map=new Map();
@@ -101,12 +112,12 @@ async function loadCompare(){
     +bar("Gol subiti / partita",rows[0][1].n?rows[0][1].ga/rows[0][1].n:0,rows[1][1].n?rows[1][1].ga/rows[1][1].n:0,v=>fmt(v))
     +bar("Entrambe a segno %",pct(rows[0][1].btts,rows[0][1].n),pct(rows[1][1].btts,rows[1][1].n),v=>v+"%")
     +bar("Oltre 2,5 gol %",pct(rows[0][1].over,rows[0][1].n),pct(rows[1][1].over,rows[1][1].n),v=>v+"%")
-    +'<div class="table-scroll"><table class="score-table"><thead><tr><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Porta inviolata</th><th>Senza segnare</th><th>Serie utile max</th></tr></thead><tbody>'
+    +'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Squadra</th><th scope="col">G</th><th scope="col">V</th><th scope="col">N</th><th scope="col">P</th><th scope="col">GF</th><th scope="col">GS</th><th scope="col">Porta inviolata</th><th scope="col">Senza segnare</th><th scope="col">Serie utile max</th></tr></thead><tbody>'
     +rows.map(([name,r,st])=>'<tr><td>'+esc(name)+'</td>'+[r.n,r.w,r.d,r.l,r.gf,r.ga,st.cs,st.fts,st.unbeaten].map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")
     +'</tbody></table></div>';
   const scorers=topScorers(feed.matches);
   html+=section("Classifica marcatori (dati fonte)")+(scorers.length
-    ?'<div class="table-scroll"><table class="score-table"><thead><tr><th>Giocatore</th><th>Squadra</th><th>Gol</th><th>di cui rigori</th></tr></thead><tbody>'
+    ?'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Giocatore</th><th scope="col">Squadra</th><th scope="col">Gol</th><th scope="col">di cui rigori</th></tr></thead><tbody>'
       +scorers.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.team)+'</td><td>'+s.goals+'</td><td>'+s.pen+'</td></tr>').join("")+'</tbody></table></div><p class="muted mini">Calcolata dai marcatori presenti nel dataset; se la fonte non li riporta per tutte le gare, la classifica è parziale. Autogol esclusi.</p>'
     :empty("Marcatori non disponibili","Il dataset di questa competizione/stagione non riporta i marcatori."));
   node.innerHTML=html;
@@ -115,7 +126,7 @@ async function loadCompare(){
 /* ---------- Copertura dati (trasparenza) ---------- */
 function coperturaPage(){
   return heading("Copertura dei dati","Quanto è completo, oggi, ogni archivio collegato: incontri, punteggi, marcatori e formazioni realmente presenti nella fonte. Nessuna copertura dichiarata senza verifica.")
-  +'<div class="panel"><div class="row wrap"><h3>OpenFootball · stagione '+esc(seasonOf(new Date()).replace("-","/"))+'</h3><button data-load-coverage>Verifica ora</button></div><div id="coverage-content" aria-live="polite"><p class="muted mini">La verifica interroga i file pubblici OpenFootball (CC0) delle competizioni collegate. Può richiedere qualche secondo.</p></div></div>'
+  +'<div class="panel"><div class="row wrap"><h3>OpenFootball · stagione '+esc(seasonOf(new Date()).replace("-","/"))+'</h3><button data-load-coverage>Verifica ora</button></div><div id="coverage-content"><p class="muted mini">La verifica interroga i file pubblici OpenFootball (CC0) delle competizioni collegate. Può richiedere qualche secondo.</p></div></div>'
   +'<div class="panel" style="margin-top:12px"><h3>Altre fonti</h3><p class="muted mini">Bundesliga via OpenLigaDB (ODbL): sezione dedicata. Calcio dilettantistico italiano: nessun feed automatico autorizzato; archivio locale revisionato manualmente e collegamenti ufficiali LND. Altri sport: nessuna API gratuita con licenza compatibile verificata per risultati; collegamenti alle federazioni nella sezione Multisport.</p></div>';
 }
 async function loadCoverage(){
@@ -131,7 +142,7 @@ async function loadCoverage(){
     return {l,total:f.matches.length,elapsed:elapsed.length,scored:scored.length,last:scored.at(-1)?.date||"",withScorers,withLineups};
   }));
   if($("#coverage-content")!==node)return;
-  node.innerHTML='<div class="table-scroll"><table class="score-table"><thead><tr><th>Competizione</th><th>Incontri</th><th>Disputati*</th><th>Con punteggio</th><th>Ultimo punteggio</th><th>Marcatori</th><th>Formazioni</th></tr></thead><tbody>'
+  node.innerHTML='<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Competizione</th><th scope="col">Incontri</th><th scope="col">Disputati*</th><th scope="col">Con punteggio</th><th scope="col">Ultimo punteggio</th><th scope="col">Marcatori</th><th scope="col">Formazioni</th></tr></thead><tbody>'
   +results.map(r=>r.error?'<tr><td>'+esc(r.l)+'</td><td colspan="6">'+esc(r.error)+'</td></tr>'
     :'<tr><td>'+esc(r.l)+'</td><td>'+r.total+'</td><td>'+r.elapsed+'</td><td>'+r.scored+(r.elapsed?" ("+Math.round(r.scored/r.elapsed*100)+"%)":"")+'</td><td>'+(r.last?esc(dateLabel(r.last)):"—")+'</td><td>'+r.withScorers+'</td><td>'+r.withLineups+'</td></tr>').join("")
   +'</tbody></table></div><p class="muted mini">* Data uguale o precedente a oggi secondo il calendario della fonte. Verifica del '+esc(new Date().toLocaleString("it-IT"))+'. I dataset si aggiornano al massimo una volta al giorno e possono restare indietro: non sono dati in diretta.</p>';
@@ -149,17 +160,67 @@ const federationLinks={
  "Ciclismo":[["FCI","https://www.federciclismo.it/"],["UCI","https://www.uci.org/"],["Giro d'Italia","https://www.giroditalia.it/"]],
  "Atletica":[["FIDAL","https://www.fidal.it/"],["World Athletics","https://worldathletics.org/"]],
  "Nuoto":[["FIN","https://www.federnuoto.it/"],["World Aquatics","https://www.worldaquatics.com/"]],
- "Sport paralimpici":[["Comitato Italiano Paralimpico","https://www.comitatoparalimpico.it/"],["International Paralympic Committee","https://www.paralympic.org/"]]
+ "Sport paralimpici":[["Comitato Italiano Paralimpico","https://www.comitatoparalimpico.it/"],["International Paralympic Committee","https://www.paralympic.org/"]],
+ "Hockey":[["FISG · hockey su ghiaccio","https://www.fisg.it/"],["FIH · hockey su prato","https://www.federhockey.it/"]],
+ "Baseball":[["FIBS · baseball e softball","https://www.fibs.it/"]],
+ "Football americano":[["FIDAF","https://www.fidaf.org/"]],
+ "Pallamano":[["FIGH · Federazione Italiana Giuoco Handball","https://www.federhandball.it/"]],
+ "Pallanuoto":[["FIN · Federazione Italiana Nuoto","https://www.federnuoto.it/"],["World Aquatics","https://www.worldaquatics.com/"]],
+ "Cricket":[["FCrI · Federazione Cricket Italiana","https://www.cricketitalia.org/"]],
+ "Tennis tavolo":[["FITeT · Federazione Italiana Tennistavolo","https://www.fitet.org/"]],
+ "Badminton":[["FIBa · Federazione Italiana Badminton","https://www.badmintonitalia.it/"]],
+ "Golf":[["FIG · Federazione Italiana Golf","https://www.federgolf.it/"]],
+ "Boxe":[["FPI · Federazione Pugilistica Italiana","https://www.fpi.it/"]],
+ "MMA":[["FEDERKOMBAT · kickboxing, muay thai e MMA","https://www.federkombat.it/"]],
+ "Snooker":[["FIBiS · biliardo sportivo e snooker","https://www.fibis.it/"]],
+ "Freccette":[["FIGF · Federazione Italiana Gioco Freccette","https://www.figf-italia.it/"]],
+ "eSport":[["FIES · Federazione Italiana E-Sports (scheda CONI)","https://www.coni.it/it/associazioni-benemerite.html"],["Global Esports Federation","https://www.globalesports.org/about"],["IESF · International Esports Federation","https://iesf.org/"]],
+ "Altri sport":[["CONI","https://www.coni.it/"],["Dipartimento per lo Sport","https://www.sport.governo.it/"]]
 };
+const disciplineInfo={
+ "Calcio":"Il gioco più seguito in Italia: dalla Serie A al calcio di paese, con la piramide completa nella sezione Calcio italiano.",
+ "Tennis":"Singolare e doppio, terra, cemento ed erba: tornei ATP/WTA e il movimento FITP dai circoli giovanili.",
+ "Basket":"Serie A, coppe europee e vivai: il basket italiano tra tradizione e nuove generazioni.",
+ "Pallavolo":"SuperLega e Serie A1 femminile, nazionali ai vertici mondiali e tanta pallavolo giovanile.",
+ "Formula 1":"Gran Premi, qualifiche e strategie: il Mondiale seguito con fonti ufficiali FIA e Formula 1.",
+ "Motociclismo":"MotoGP, Moto2 e Moto3: piloti italiani e circuiti storici del motomondiale.",
+ "Rugby":"Sei Nazioni, United Rugby Championship e movimento FIR dalle scuole di rugby.",
+ "Ciclismo":"Giro d'Italia, classiche e corse a tappe: la bici tra professionisti e granfondo.",
+ "Atletica":"Pista, strada e marcia: FIDAL e World Athletics per calendari, record e nazionali.",
+ "Nuoto":"Vasca, acque libere e tuffi: la FIN e World Aquatics per risultati e convocazioni.",
+ "Sport paralimpici":"Discipline paralimpiche, classificazioni e atleti azzurri con CIP e IPC.",
+ "Hockey":"Hockey su ghiaccio e su prato: federazioni FISG e FIH, campionati e nazionali.",
+ "Baseball":"Baseball e softball FIBS: Serie A, coppe e movimento giovanile.",
+ "Football americano":"FIDAF: campionato italiano, flag football e nazionali.",
+ "Pallamano":"FIGH: Serie A, coppe e nazionali azzurre di pallamano.",
+ "Pallanuoto":"Settebello e Setterosa: campionati FIN e coppe europee.",
+ "Cricket":"FCrI: il cricket italiano tra campionati nazionali e nazionali azzurre.",
+ "Tennis tavolo":"FITeT: campionati a squadre, tornei giovanili e nazionali.",
+ "Badminton":"FIBa: volano, campionati italiani e circuito internazionale BWF tramite federazione.",
+ "Golf":"FIG: tornei, ranking e movimento dilettantistico italiano.",
+ "Boxe":"FPI: dilettanti, professionisti e nazionali azzurre di pugilato.",
+ "MMA":"FEDERKOMBAT: kickboxing, muay thai e MMA con regole e calendari ufficiali.",
+ "Snooker":"FIBiS: biliardo sportivo e snooker, campionati e ranking italiani.",
+ "Freccette":"FIGF: freccette steel e soft, campionati e nazionali.",
+ "eSport":"Competizioni videoludiche organizzate: FIES in Italia, GEF e IESF a livello mondiale.",
+ "Altri sport":"CONI e Dipartimento per lo Sport: l'elenco completo delle federazioni riconosciute."
+};
+let multisportQuery="",multisportSort="piazza";
 function multisportPage(){
-  const cards=sports.map(([icon,name])=>{
+  const q=multisportQuery.toLowerCase();
+  const shown=sports.filter(([icon,name])=>!q||name.toLowerCase().includes(q)||(disciplineInfo[name]||"").toLowerCase().includes(q));
+  if(multisportSort==="az")shown.sort((a,b)=>a[1].localeCompare(b[1],"it"));
+  const fontiTotali=Object.values(federationLinks).flat().length;
+  const cards=shown.map(([icon,name])=>{
     const links=federationLinks[name];
-    return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div>'
-    +(links?links.map(([n,u])=>external(u,n)).join(""):'<p class="muted mini">Nessuna fonte dati gratuita e autorizzata ancora verificata per questa disciplina. Cerchiamo solo API o dataset con licenza chiara.</p>')
+    return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div><p class="muted mini">'+esc(disciplineInfo[name]||"")+'</p>'
+    +(links?links.map(([n,u])=>external(u,n)).join(""):'<p class="muted mini">Collegamenti ufficiali in verifica: pubblichiamo solo fonti istituzionali e dataset con licenza chiara.</p>')
     +'<div class="row wrap"><button data-room="'+esc(name)+'">Angolo community</button>'+externalLink(newsQuery(name+" sport"),"Notizie")+'</div></article>';
   }).join("");
   return heading("Multisport","Ogni disciplina con le sue fonti ufficiali. I risultati automatici arrivano solo da fonti con licenza verificata: per gli altri sport, per ora, collegamenti diretti a federazioni e leghe.")
-  +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div><div class="grid">'+cards+'</div>';
+  +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div>'
+  +'<div class="panel"><div class="controls"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><label>Ordina<select id="multisport-sort">'+[["piazza","Ordine della piazza"],["az","Nome A-Z"]].map(([v,l])=>'<option value="'+v+'" '+(multisportSort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+' · '+fontiTotali+' collegamenti ufficiali verificati in directory</p></div>'
+  +(shown.length?'<div class="grid">'+cards+'</div>':empty("Nessuna disciplina trovata","Prova un altro termine: l'elenco completo resta a un clic cancellando la ricerca."));
 }
 
 /* ---------- Wikidata (CC0) entity lookup ---------- */
@@ -175,41 +236,116 @@ async function wikidataSearch(term,node){
   }catch{node.innerHTML=empty("Wikidata non raggiungibile","Riprova più tardi.");}
 }
 
+
+/* ---------- Talenti: storie originali da fonti pubbliche ----------
+ * Solo fatti sportivi pubblici, testo riassuntivo originale, nessuna foto,
+ * nessun dato personale o contatto. Molti protagonisti sono minorenni:
+ * tono rispettoso, nessuna pressione e nessun pronostico sul futuro. */
+const talentiStorie=[
+["Thomas Bevilacqua","Calcio · Sassuolo Under 15","Attaccante classe 2012 cresciuto nella Virtus Francavilla, dove ha giocato tre stagioni prima del trasferimento definitivo al Sassuolo nell'estate 2026. Nel percorso giovanile ha vinto il premio di miglior attaccante al Trofeo Caroli Hotels Under 13 nel 2024 e il titolo di capocannoniere Under 14 nel febbraio 2026, ha partecipato a due allenamenti con l'Atalanta (3-4 febbraio 2026), alla rappresentativa pugliese Under 15 al Torneo delle Regioni 2026 e a un raduno della Nazionale Under 14. A novembre 2026, con il Sassuolo Under 15, contava 10 gol in 8 gare, nessuno su rigore.",
+ [["Sprint e Sport","https://www.sprintesport.it/nazionali/2026/11/19/news/10-gol-in-8-gare-e-neanche-un-rigore-il-sassuolo-scopre-un-bomber-che-ha-soltanto-14-anni-765353/"],["Tutto Serie D","https://www.tuttoseried.com/2026/07/18/serie-d-girone-h/virtus-francavilla-tra-addii-e-nuovi-arrivi/"]]],
+["Christian Lupo","Calcio · Lecce, portiere classe 2009","Portiere cresciuto nel settore giovanile del Lecce, protagonista con l'Italia Under 17 campione d'Europa nel 2026 e poi campione del mondo di categoria in Qatar. Nel suo 2026 anche il ritiro con la prima squadra giallorossa, i Giochi del Mediterraneo giocati sotto età e il primo contratto da professionista firmato a settembre.",
+ [["Calcio Lecce","https://www.calciolecce.it/2026/12/14/italia-campione-del-mondo-under-17-il-2026-doro-del-giallorosso-lupo/"]]],
+["Giuseppe Cafasso","Calcio · Lecce, difensore classe 2010","Difensore del settore giovanile giallorosso convocato dall'Italia Under 17 per il torneo internazionale di Telki, in Ungheria, nell'agosto 2026, con gare contro Turchia, Arabia Saudita e Ungheria: un altro segnale del lavoro del vivaio salentino.",
+ [["Calcio Lecce","https://www.calciolecce.it/2026/08/20/non-solo-lupo-ai-giochi-un-altro-giovane-giallorosso-in-nazionale/"]]],
+["Francesca Mininni","Pesistica · Angiulli Bari","Cresciuta nella società ginnastica Angiulli di Bari, ha conquistato i titoli italiani Under 15 e Under 17 e nel 2026 il bronzo di slancio (72 kg) ai Campionati europei youth di Pristina, nella categoria 45 kg, chiudendo quarta nel totale con 125 kg.",
+ [["Federpesistica","https://www.federpesistica.it/europei-youth-e-u15-doppio-podio-azzurro-nella-45-kg-youth-argento-nello-strappo-per-zola-e-bronzo-nello-slancio-per-mininni/"]]],
+["Rebecca Mangano","Lotta · Athlon Judo Corato","Campionessa europea Under 15 a Samokov, in Bulgaria, nei 54 kg, e campionessa italiana in due classi di età (Under 15 e Under 17): un oro continentale costruito con il lavoro quotidiano nella sua società di Corato.",
+ [["FIJLKAM","https://www.fijlkam.it/puglia/lotta/news-lotta/935-mangano-un-oro-continentale-dal-profumo-di-puglia.html"]]],
+["Azzurra Giuliani","Basket · da Fasano a Campobasso, classe 2010","Cresciuta nel vivaio del Basket Fasano, ha esordito in Serie A1 con la Magnolia Campobasso e nel novembre 2026 ha segnato i primi punti in EuroCup Women, raccogliendo le congratulazioni del Comitato Regionale FIP Puglia.",
+ [["Vivere Fasano","https://www.viverefasano.it/2026/11/26/basket-azzurra-giuliani-segna-i-suoi-primi-punti-in-eurocup-women-con-la-magnolia-campobasso/218629/"]]],
+["Davide Sorressa","Atletica · marcia, Amatori Acquaviva","Campione italiano Under 18 dei 5000 metri di marcia (21:09.78 a Grosseto) e vicecampione europeo Under 18 a Rieti con il personale di 20:40.16: la marcia pugliese continua a produrre talenti, con l'Amatori Acquaviva in testa al campionato di società giovanile.",
+ [["PassalaParola","https://passalaparola.net/articolo/atletica-pugliese-nel-weekend-tricolore-gli-allievi-a-imola-per-il-titolo-di-marcia-e-la-difesa-del-trofeo-delle-regioni-i-cadetti-a-casalmaggiore-per-le-prove-multiple_43"]]],
+["Achille Giuliani","Karate · Fudoshin Bari","Argento ai Campionati europei e bronzo ai Campionati mondiali giovanili, risultati che lo hanno portato al vertice del ranking mondiale di categoria e al premio di Atleta dell'Anno al Gran Galà FIJLKAM Puglia 2026.",
+ [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]],
+["Marco Reale","Taekwondo · Taras Taekwondo, Taranto","Atleta tarantino della Taras Taekwondo, nel dicembre 2026 ha vinto l'oro alla Olympic Dream Cup – Coppa Italia nella categoria Senior -58 kg cinture nere con i colori della rappresentativa Puglia, dopo il bronzo ai Campionati Italiani e il quinto posto agli Assoluti: un titolo costruito in palestra, seguito dal maestro Lorenzo Reale.",
+ [["Giornale RossoBlu","https://giornalerossoblu.it/taras-taekwondo-sul-tetto-ditalia-marco-reale-conquista-la-dream-cup-e-si-laurea-campione-ditalia/"],["Taranto Netweek","https://tarantonetweek.it/taranto/taranto-marco-reale-conquista-il-titolo-nazionale-di-taekwondo/"]]],
+["Benedetta Pilato","Nuoto · Taranto","La ranista tarantina che ha fatto conoscere Taranto al mondo del nuoto nel 2026 ha vinto l'oro nei 100 rana ai Giochi del Mediterraneo di casa, oltre all'argento nei 50 e al bronzo nei 100 agli Europei di Parigi: la sua storia resta il simbolo dello sport ionico che arriva ai vertici mondiali.",
+ [["Corriere di Taranto","https://www.corriereditaranto.it/2026/12/31/sport-tarantino-2026-bilancio-giochi-mediterraneo/"]]],
+["Andrea Sirena","Ju jitsu · Polisportiva Yawara, Taranto","Protagonista con l'Italia agli Europei 2026 di Heraklion, chiusi al secondo posto nella classifica generale: doppio bronzo Under 21 (maschile e Mix) e argento Under 18, a conferma della scuola tarantina della Polisportiva Yawara e della Dojo Arashi.",
+ [["Studio 100","https://www.studio100.it/2026/03/26/ju-jitsu-taranto-protagonista-in-europa-a-heraklion-il-team-italia-si-colora-di-rossoblu/"]]],
+["Vittoria Paganetti e Ludovica Casalino","Tennis · Puglia","Tra le azzurre premiate dal Comitato FITP Puglia a dicembre 2026: Paganetti oro nel doppio misto ai Giochi del Mediterraneo, Casalino vincitrice del doppio femminile agli Europei Under 16. Due percorsi diversi, stessa radice nei circoli pugliesi.",
+ [["FITP Puglia","https://www.fitp.it/Siti-regionali/Puglia/News/News/La-Puglia-premia-i-suoi-campioni"]]],
+["Martina Cantanna","Ju jitsu · Wushu Club","Un oro e un argento ai Campionati mondiali 2026, oltre all'oro europeo assoluto e a quello Under 16: una stagione da incorniciare, celebrata tra le eccellenze dello sport pugliese al Gran Galà FIJLKAM.",
+ [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]]
+];
+let talentiQuery="";
+function talentiStorieMarkup(){
+ const q=talentiQuery.toLocaleLowerCase("it");
+ const shown=talentiStorie.filter(([name,tag,text])=>!q||(name+" "+tag+" "+text).toLocaleLowerCase("it").includes(q));
+ return section("Storie di talenti ("+shown.length+" di "+talentiStorie.length+")")
+ +'<div class="notice">Storie originali riassunte da fonti pubbliche linkate, verificate il 01/01/2027. Solo fatti sportivi: nessuna foto, nessun dato personale. Molti protagonisti sono minorenni: li raccontiamo con rispetto, senza pressioni e senza pronostici sul futuro.</div>'
+ +'<div class="panel"><label>Cerca una storia<input id="talenti-search" type="search" value="'+esc(talentiQuery)+'" placeholder="Nome, sport o luogo" aria-label="Cerca nelle storie di talenti"></label><p class="muted mini" role="status">'+shown.length+' storie su '+talentiStorie.length+'</p></div>'
+ +(shown.length?'<div class="grid">'+shown.map(([name,tag,text,sources])=>'<article class="panel"><div class="row wrap"><strong>'+esc(name)+'</strong>'+status(tag,true)+'</div><p>'+esc(text)+'</p><p class="mini">Fonti: '+sources.map(([label,url])=>externalLink(url,label)).join(" · ")+'</p></article>').join("")+'</div>':empty("Nessuna storia trovata","Prova un altro nome, sport o luogo: cancella la ricerca per rivedere tutte le storie."));
+}
+
 /* ---------- Bacheche locali (annunci/eventi/talenti/...) ---------- */
 const boardMeta={
  annunci:["Annunci e provini","Bozze locali di annunci e provini: restano sul tuo dispositivo, non vengono pubblicate."],
  eventi:["Eventi e tornei","Segna tornei e manifestazioni che segui: elenco personale locale."],
- talenti:["Talenti e profili","Appunti locali su atleti e profili da seguire. Nessun dato di minori, nessun contatto personale."],
+ talenti:["Talenti e profili","Storie originali di giovani sportivi da fonti pubbliche, più i tuoi appunti locali. Nessun dato personale, nessun contatto."],
  mercato:["Mercato sportivo","Appunti locali di mercato. Le notizie ufficiali restano nelle fonti collegate."],
  lavoro:["Lavoro e sponsor","Opportunità e collaborazioni da ricordare: elenco personale locale."],
  impianti:["Impianti e amatori","Strutture e gruppi amatoriali che conosci: elenco personale locale."]
 };
+const boardState={q:"",hideExpired:false,sort:"recenti"};
+function boardExpired(x){return x.expires&&x.expires<new Date().toISOString().slice(0,10)}
 function boardPage(kind){
-  const [title,desc]=boardMeta[kind],items=saved.boards[kind]||[];
-  return heading(title,desc)
+  const [title,desc]=boardMeta[kind],all=saved.boards[kind]||[];
+  const q=boardState.q.toLowerCase();
+  const items=all.filter(x=>(!q||(x.title+" "+x.place+" "+x.desc).toLowerCase().includes(q))&&(!boardState.hideExpired||!boardExpired(x)));
+  if(boardState.sort==="titolo")items.sort((a,b)=>a.title.localeCompare(b.title,"it"));
+  else if(boardState.sort==="scadenza")items.sort((a,b)=>(a.expires||"9999").localeCompare(b.expires||"9999"));
+  const expiredCount=all.filter(boardExpired).length;
+  return heading(title,desc)+(kind==="talenti"?talentiStorieMarkup():"")
+  +section(kind==="talenti"?"I tuoi appunti locali":"Bacheca locale")
   +'<div class="notice">Modalità locale: niente viene inviato o pubblicato. Non inserire dati personali, documenti, recapiti di minori o informazioni di terzi senza consenso. La bacheca pubblica richiederà account, moderazione e informative dedicate.</div>'
   +'<div class="panel"><h3>Nuova scheda</h3><form class="board-form" data-board="'+kind+'"><div class="form-grid">'
   +'<label>Titolo<input name="title" required maxlength="100"></label><label>Luogo<input name="place" maxlength="80"></label>'
-  +'<label>Quando / scadenza<input name="when" maxlength="40" placeholder="Es. 12/01/2027"></label><span></span>'
+  +'<label>Quando<input name="when" maxlength="40" placeholder="Es. sabato ore 15"></label><label>Scadenza scheda<input name="expires" type="date"></label>'
   +'<label class="full">Descrizione<textarea name="desc" rows="3" maxlength="600"></textarea></label></div>'
   +'<button class="primary">Salva sul dispositivo</button></form></div>'
-  +section("Le tue schede ("+items.length+")")
-  +(items.length?items.map((x,i)=>'<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong><button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>').join("")
+  +section("Le tue schede ("+items.length+(items.length!==all.length?" di "+all.length:"")+")")
+  +'<div class="row wrap"><label>Cerca nelle schede<input data-board-filter value="'+esc(boardState.q)+'" placeholder="Parola chiave"></label>'
+  +'<label><input type="checkbox" data-board-hide-expired '+(boardState.hideExpired?"checked":"")+'> Nascondi scadute</label>'
+  +'<label>Ordina<select data-board-sort>'+[["recenti","Più recenti"],["titolo","Titolo A-Z"],["scadenza","Scadenza più vicina"]].map(([v,l])=>'<option value="'+v+'" '+(boardState.sort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div>'
+  +'<p class="muted mini" role="status">'+all.length+' schede locali · '+(all.length-expiredCount)+' attive · '+expiredCount+' scadute. Dati solo su questo dispositivo.</p>'
+  +(items.length?items.map(x=>{const i=all.indexOf(x);return '<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong>'+(boardExpired(x)?status("SCADUTA"):x.expires?status("Scade "+x.expires.split("-").reverse().join("/"),true):"")+'<button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>'}).join("")
     :empty("Nessuna scheda","Aggiungi la prima scheda con il modulo qui sopra."))
-  +(items.length?'<button data-board-export="'+kind+'">Esporta schede JSON</button>':"");
+  +'<div class="row wrap">'+(all.length?'<button data-board-export="'+kind+'">Esporta schede JSON</button>':"")
+  +'<label class="report-file">Importa schede JSON<input type="file" data-board-import="'+kind+'" accept=".json,application/json"></label></div>';
 }
 
 /* ---------- Fantacalcio: rosa locale ---------- */
+function fantaFormationPanel(){
+  const f=saved.fantaFormation||{module:"4-3-3",captain:"",starters:[]};
+  const need=f.module.split("-").map(Number),roles=["Difensore","Centrocampista","Attaccante"];
+  const starters=saved.fanta.filter(x=>f.starters.includes(x.name));
+  const counts=roles.map(r=>starters.filter(x=>x.role===r).length);
+  const gk=starters.filter(x=>x.role==="Portiere").length;
+  return section("Formazione salvata (locale)")
+  +'<div class="panel"><div class="row wrap"><label>Modulo<select data-fanta-module>'
+  +["3-4-3","3-5-2","4-3-3","4-4-2","4-5-1","5-3-2"].map(m=>'<option '+(m===f.module?"selected":"")+'>'+m+'</option>').join("")
+  +'</select></label><span class="muted mini">Titolari '+starters.length+'/11 · Portiere '+gk+'/1 · Difesa '+counts[0]+'/'+need[0]+' · Centrocampo '+counts[1]+'/'+need[1]+' · Attacco '+counts[2]+'/'+need[2]+(f.captain?' · Capitano: <strong>'+esc(f.captain)+'</strong>':"")+'</span></div>'
+  +(saved.fanta.length?saved.fanta.map(x=>{const st=f.starters.includes(x.name);
+      return '<div class="listrow"><div><b>'+esc(x.name)+(f.captain===x.name?" ©":"")+'</b><small>'+esc(x.role)+' · '+(st?"Titolare":"Riserva")+'</small></div>'
+      +'<span class="row wrap"><button type="button" data-fanta-starter="'+esc(x.name)+'">'+(st?"In panchina":"Titolare")+'</button>'
+      +'<button type="button" data-fanta-captain="'+esc(x.name)+'">Capitano</button></span></div>'}).join("")
+    :'<p class="muted mini">Aggiungi giocatori alla rosa per schierare la formazione.</p>')
+  +(saved.fanta.length?'<div class="row wrap"><button type="button" data-fanta-formation-export>Esporta formazione JSON</button></div>':"")
+  +'</div>';
+}
 function fantaRoster(){
   const items=saved.fanta,total=items.reduce((a,x)=>a+x.cost,0);
   const byRole=r=>items.filter(x=>x.role===r);
-  return section("La mia rosa (locale)")
+  return fantaFormationPanel()+section("La mia rosa (locale)")
   +'<div class="panel"><form id="fanta-player-form"><div class="form-grid"><label>Giocatore<input name="name" required maxlength="60"></label>'
   +'<label>Ruolo<select name="role">'+["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>'<option>'+r+'</option>').join("")+'</select></label>'
   +'<label>Costo in crediti<input name="cost" type="number" min="0" max="100000" step="1" value="1" required></label><span></span></div>'
   +'<button class="primary">Aggiungi alla rosa</button></form>'
   +'<p class="muted mini">Inserisci tu nomi e costi della tua lega: nessun listino viene copiato da fonti terze. Dati solo sul dispositivo.</p>'
-  +'<div class="kpi-grid"><div class="kpi"><strong>'+items.length+'</strong><span>Giocatori in rosa</span></div><div class="kpi"><strong>'+total+'</strong><span>Crediti spesi</span></div></div>'
+  +'<div class="kpi-grid"><div class="kpi"><strong>'+items.length+'</strong><span>Giocatori in rosa</span></div><div class="kpi"><strong>'+total+'</strong><span>Crediti spesi</span></div><div class="kpi"><strong>'+(items.length?Math.round(total/items.length*10)/10:0)+'</strong><span>Costo medio</span></div></div>'
+  +(items.length?section("Budget per ruolo")+'<div class="panel" role="img" aria-label="Grafico dei crediti spesi per ruolo">'+["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>{const c=byRole(r).reduce((a,x)=>a+x.cost,0);return '<div class="listrow"><div><strong>'+r+'</strong><small>'+byRole(r).length+' giocatori · '+c+' crediti</small><div style="height:10px;background:#333;border-radius:5px;margin-top:6px"><div style="height:10px;border-radius:5px;background:var(--yellow);width:'+(total?Math.round(c/total*100):0)+'%"></div></div></div><span class="result">'+(total?Math.round(c/total*100):0)+'%</span></div>'}).join("")+'<p class="muted mini">Percentuali calcolate solo dai costi inseriti da te: nessun listino esterno copiato.</p></div>':"")
   +["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>'<h3>'+({Portiere:"Portieri",Difensore:"Difensori",Centrocampista:"Centrocampisti",Attaccante:"Attaccanti"}[r])+' ('+byRole(r).length+')</h3>'+(byRole(r).length?byRole(r).map(x=>'<div class="listrow"><div><b>'+esc(x.name)+'</b><small>'+x.cost+' crediti</small></div><button data-fanta-del="'+esc(x.name)+'">Rimuovi</button></div>').join(""):'<p class="muted mini">Nessuno</p>')).join("")
   +(items.length?'<div class="row wrap"><button data-fanta-export>Esporta rosa CSV</button><button data-fanta-clear>Svuota rosa</button></div>':"")
   +'</div>';
@@ -217,8 +353,13 @@ function fantaRoster(){
 
 /* ---------- Backup / preferenze / accessibilità ---------- */
 function backupPanel(){
+  const boardsTotal=Object.values(saved.boards||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
+  const notesTotal=Object.values(saved.notes||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
+  const summary=[["Squadre preferite",(saved.favorites||[]).length],["Sport preferiti",(saved.sports||[]).length],["Pagelle",(saved.pagelle||[]).length],["Schede bacheche",boardsTotal],["Giocatori fantacalcio",(saved.fanta||[]).length],["Note locali",notesTotal],["Segnalazioni in bozza",typeof reportList!=="undefined"?reportList.length:0]];
   return section("Backup e preferenze")
   +'<div class="panel"><h3>I tuoi dati locali</h3><p class="muted mini">Preferiti, note, squadre aggiunte, rosa fantacalcio, schede e segnalazioni in bozza vivono solo in questo browser. Esporta un backup prima di cambiare dispositivo o cancellare i dati del browser.</p>'
+  +'<div class="grid tiles">'+summary.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+v+'</strong></div>').join("")+'</div>'
+  +'<p class="muted mini">Ripristino guidato: 1) esporta il backup JSON qui sotto; 2) sul nuovo dispositivo apri PiazzaSportiva e torna in questa pagina; 3) importa lo stesso file e conferma: i dati locali attuali verranno sostituiti. Il file resta tuo: non viene inviato a nessun server.</p>'
   +'<div class="row wrap"><button data-backup-export>Esporta backup JSON</button><label class="report-file">Importa backup<input type="file" id="backup-import" accept=".json,application/json"></label></div>'
   +'<h3 style="margin-top:16px">Accessibilità</h3><div class="row wrap"><button data-pref="contrast" aria-pressed="'+saved.prefs.contrast+'">'+(saved.prefs.contrast?"✓ ":"")+'Contrasto elevato</button>'
   +'<button data-pref="largeText" aria-pressed="'+saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button></div>'
@@ -260,9 +401,408 @@ document.addEventListener("click",async e=>{
   if(e.target.id==="install-btn"&&deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;e.target.hidden=true}
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  window.addEventListener("load",async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.12",{updateViaCache:"none"});
+      reg.update().catch(()=>{});
+      let reloading=false;
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{
+        if(reloading||!navigator.serviceWorker.controller)return;
+        reloading=true;
+        const bar=document.createElement("div");
+        bar.className="notice";bar.setAttribute("role","status");
+        bar.innerHTML='Nuova versione di PiazzaSportiva disponibile. <button type="button" id="sw-reload">Aggiorna ora</button>';
+        document.body.prepend(bar);
+        bar.querySelector("#sw-reload").addEventListener("click",()=>location.reload());
+      });
+    }catch{}
+  });
 }
 
+/* ---------- v2.1: pagelle, media, storia, inclusione (contenuti originali, dati solo locali o collegamenti ufficiali) ---------- */
+let pagelleTeamFilter="";
+let pagelleQuery="";
+function pagellePage(){
+  const allItems=Array.isArray(saved.pagelle)?saved.pagelle:[];
+  const teams=[...new Set(allItems.map(x=>x.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
+  if(pagelleTeamFilter&&!teams.includes(pagelleTeamFilter))pagelleTeamFilter="";
+  const items=allItems.filter(x=>(!pagelleTeamFilter||x.team===pagelleTeamFilter)&&(!pagelleQuery||(x.player+" "+(x.team||"")+" "+(x.match||"")).toLocaleLowerCase("it").includes(pagelleQuery.toLocaleLowerCase("it"))));
+  const byPlayer=new Map();
+  for(const x of items){const k=x.player.toLocaleLowerCase("it");const cur=byPlayer.get(k)||{player:x.player,team:x.team,n:0,sum:0,best:0};cur.n++;cur.sum+=x.vote;cur.best=Math.max(cur.best,x.vote);byPlayer.set(k,cur)}
+  const averages=[...byPlayer.values()].sort((a,b)=>(b.sum/b.n)-(a.sum/a.n)||b.n-a.n);
+  return heading("Pagelle dei tifosi","Dai i tuoi voti ai protagonisti delle partite che segui e costruisci le tue medie personali. Tutto resta su questo dispositivo: nessuna classifica pubblica, nessun voto di altri utenti.")
+  +'<div class="panel"><h3>Scala dei voti consigliata</h3><p class="muted mini"><strong>10</strong> prestazione storica · <strong>8–9</strong> eccellente · <strong>7</strong> molto buona · <strong>6</strong> sufficiente · <strong>5</strong> sotto tono · <strong>4 o meno</strong> molto negativa. Mezzi voti ammessi. Scala originale orientativa: il voto resta una tua opinione sulla prestazione, mai sulla persona.</p></div>'
+  +'<div class="notice">Regole della piazza: vota le prestazioni sportive di atleti maggiorenni e personaggi pubblici, senza insulti, discriminazioni o dati personali. I voti sono opinioni tue, non valutazioni ufficiali.</div>'
+  +(allItems.length?'<div class="grid tiles">'+[["Pagelle salvate",allItems.length],["Media dei tuoi voti",fmt(allItems.reduce((a,x)=>a+x.vote,0)/allItems.length)],["Voto più alto",fmt(Math.max(...allItems.map(x=>x.vote)))],["Squadre seguite nelle pagelle",teams.length]].map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>':"")
+  +'<div class="panel"><label>Cerca nelle pagelle<input id="pagelle-search" type="search" value="'+esc(pagelleQuery)+'" placeholder="Atleta, squadra o evento" aria-label="Cerca nelle pagelle"></label><p class="muted mini" role="status">'+items.length+' pagelle mostrate su '+allItems.length+'</p></div>'
+  +'<div class="panel"><h3>Nuova pagella</h3><form id="pagelle-form"><div class="form-grid">'
+  +'<label>Giocatore o atleta<input name="player" required maxlength="60" placeholder="Es. Nome Cognome"></label>'
+  +'<label>Squadra (facoltativa)<input name="team" maxlength="60"></label>'
+  +'<label>Partita o evento<input name="match" maxlength="80" placeholder="Es. Casa – Ospiti, 12/01/2027"></label>'
+  +'<label>Voto (0–10, mezzi voti ammessi)<input name="vote" type="number" min="0" max="10" step="0.5" value="6" required></label>'
+  +'<label class="full">Nota breve (facoltativa)<input name="note" maxlength="200" placeholder="Cosa ti ha colpito della prestazione?"></label></div>'
+  +'<button class="primary">Salva pagella sul dispositivo</button></form></div>'
+  +(teams.length?'<div class="panel" style="margin-top:12px"><label>Filtra per squadra<select id="pagelle-team-filter"><option value="">Tutte le squadre</option>'+teams.map(t=>'<option value="'+esc(t)+'"'+(t===pagelleTeamFilter?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label></div>':"")
+  +section("Classifica personale per media ("+averages.length+" atleti)")
+  +(averages.length?'<div class="panel" role="img" aria-label="Grafico delle medie personali dei primi '+Math.min(10,averages.length)+' atleti">'+averages.slice(0,10).map((a,i)=>'<div class="listrow"><div><strong>'+(i+1)+'. '+esc(a.player)+'</strong><small>'+esc(a.team||"Squadra non indicata")+' · '+a.n+' voti</small><div style="height:10px;background:#333;border-radius:5px;margin-top:6px"><div style="height:10px;border-radius:5px;background:var(--yellow);width:'+Math.round(a.sum/a.n*10)+'%"></div></div></div><span class="result">'+fmt(a.sum/a.n)+'</span></div>').join("")+'</div>':"")
+  +(averages.length?'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Atleta</th><th scope="col">Squadra</th><th scope="col">Voti</th><th scope="col">Media</th><th scope="col">Voto migliore</th></tr></thead><tbody>'
+    +averages.map(a=>'<tr><td>'+esc(a.player)+'</td><td>'+esc(a.team||"—")+'</td><td>'+a.n+'</td><td>'+fmt(a.sum/a.n)+'</td><td>'+fmt(a.best)+'</td></tr>').join("")
+    +'</tbody></table></div><p class="muted mini">Medie calcolate solo dai tuoi voti salvati in locale.</p>'
+    :empty("Nessuna pagella ancora","Salva la prima pagella con il modulo qui sopra: qui vedrai le medie personali per atleta.","★"))
+  +section("Ultime pagelle ("+items.length+")")
+  +(items.length?items.slice(0,50).map((x,i)=>'<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.player)+(x.team?' · '+esc(x.team):"")+'</strong><span class="result" aria-label="Voto '+esc(fmt(x.vote))+' su 10">'+esc(fmt(x.vote))+'</span></div>'
+    +'<p class="muted mini">'+esc(x.match||"Evento non indicato")+(x.date?' · salvata il '+esc(x.date):"")+'</p>'
+    +(x.note?'<p>'+esc(x.note)+'</p>':"")
+    +'<button data-pagella-del="'+i+'">Elimina</button></article>').join("")
+    +(items.length>50?'<p class="muted mini">Mostrate le 50 pagelle più recenti su '+items.length+'.</p>':"")
+    +'<div class="row wrap"><button data-pagelle-export>Esporta pagelle JSON</button><button data-pagelle-clear>Svuota tutte le pagelle</button></div>'
+    :'<p class="muted">Le pagelle salvate appariranno qui, dalla più recente.</p>');
+}
+let mediaQuery="",mediaType="Tutti";
+function mediaPage(){
+  const channels=[
+    ["RaiPlay Sport","https://www.raiplay.it/sport","Sezione sportiva ufficiale RaiPlay: dirette, repliche e raccolte secondo i diritti Rai.", "Streaming"],
+    ["Rai Sport","https://www.raisport.rai.it/","TV e streaming del servizio pubblico: eventi, dirette e approfondimenti secondo i diritti Rai.", "TV e streaming"],
+    ["Sky Sport","https://sport.sky.it/","Canali e piattaforma Sky: calcio, motori, tennis e altri sport secondo i diritti acquistati.", "TV e streaming"],
+    ["SportMediaset","https://www.sportmediaset.mediaset.it/","Sport in chiaro e su Infinity: notizie, video e dirette secondo palinsesto Mediaset.", "TV e streaming"],
+    ["Sportitalia","https://www.sportitalia.it/","Canale sportivo in chiaro: calcio e discipline varie secondo palinsesto.", "TV e streaming"],
+    ["CONI","https://www.coni.it/","Comunicati, eventi e iniziative dello sport italiano e delle federazioni.", "Istituzioni"],
+    ["Dipartimento per lo Sport","https://www.sport.governo.it/","Istituzioni: politiche sportive, bandi e iniziative pubbliche.", "Istituzioni"]];
+  const mq=mediaQuery.toLowerCase(),shownChannels=channels.filter(([n,u,d,t])=>(mediaType==="Tutti"||t===mediaType)&&(!mq||(n+" "+d+" "+t).toLowerCase().includes(mq)));
+  return heading("TV, video e podcast","Dove guardare e ascoltare lo sport in modo ufficiale. PiazzaSportiva non incorpora stream né ripubblica contenuti: ti colleghiamo alle fonti che detengono i diritti.")
+  +'<div class="notice">I diritti TV cambiano per competizione e stagione: prima di un evento verifica sempre palinsesto e piattaforma ufficiale. Nessun collegamento a stream non autorizzati.</div>'
+  +section("Canali e piattaforme ufficiali")
+  +'<div class="panel"><div class="controls"><label>Cerca un canale<input id="media-search" type="search" value="'+esc(mediaQuery)+'" placeholder="Es. Rai, streaming, istituzioni" aria-label="Cerca un canale ufficiale"></label><label>Tipo<select id="media-type">'+["Tutti","Streaming","TV e streaming","Istituzioni"].map(t=>'<option '+(t===mediaType?"selected":"")+'>'+t+'</option>').join("")+'</select></label></div><p class="muted mini" role="status">'+shownChannels.length+' fonti ufficiali su '+channels.length+'</p></div>'
+  +(shownChannels.length?'<div class="grid">'+shownChannels.map(([n,u,d,t])=>'<article class="panel"><div class="row wrap"><strong>'+externalLink(u,n)+'</strong>'+status(t,true)+'</div><p class="muted mini">'+esc(d)+'</p></article>').join("")+'</div>':empty("Nessuna fonte trovata","Prova un altro termine o azzera il filtro tipo: restano solo fonti ufficiali."))
+  +section("Come scegliere dove guardare")
+  +'<div class="grid"><article class="panel"><h3>Controlla i diritti</h3><p class="muted mini">La stessa competizione può cambiare piattaforma a ogni stagione: verifica sul sito ufficiale della lega o della federazione chi detiene i diritti.</p></article><article class="panel"><h3>Diffida degli stream gratuiti non ufficiali</h3><p class="muted mini">Se un sito promette tutto gratis senza essere il detentore dei diritti, rischi malware e violazioni: PiazzaSportiva collega solo fonti autorizzate.</p></article><article class="panel"><h3>Giovanili e minori</h3><p class="muted mini">Per campionati giovanili e dilettantistici cerca i canali ufficiali di federazioni e società, rispettando le regole di tutela dei minori.</p></article></div>'
+  +section("Cerca cosa c’è in onda")
+  +'<div class="panel"><p class="muted mini">La ricerca si apre sul motore esterno solo al clic: nessun dato viene scaricato o ripubblicato da PiazzaSportiva.</p><div class="row wrap">'
+  +externalLink(newsQuery("sport in tv oggi palinsesto"),"Palinsesto sportivo di oggi")
+  +externalLink(newsQuery("podcast sport italiano"),"Podcast sportivi italiani")
+  +externalLink(newsQuery("diretta streaming ufficiale federazione sport"),"Streaming ufficiali delle federazioni")
+  +'</div></div>'
+  +section("Video delle federazioni")
+  +'<p class="muted">Molte federazioni trasmettono in diretta campionati minori e giovanili sui propri canali ufficiali: parti dalla directory Multisport e segui i collegamenti della disciplina che ti interessa.</p>'
+  +'<div class="grid tiles">'+tile("multisport","Multisport","Federazioni e fonti ufficiali","◎")+tile("notizie","Notizie","Testate e fonti da consultare","▤")+tile("community","Community","Angoli tematici per disciplina","☏")+'</div>';
+}
+function storiaPage(){
+  const seasons=italySeasons().slice(0,8);
+  return heading("Storia e record","La memoria dello sport si costruisce su archivi verificabili: qui trovi le stagioni già consultabili da fonti aperte e le schede enciclopediche libere, senza record inventati.")
+  +section("Archivi stagionali consultabili")
+  +'<div class="panel"><p class="muted mini">Calendari, risultati, classifiche calcolate e marcatori dagli archivi OpenFootball (CC0), dove la copertura lo consente. La completezza di ogni archivio è dichiarata nella pagina Copertura dati.</p><div class="row wrap">'
+  +seasons.map(s=>'<a class="badge" href="#calcio-italiano?cat=Serie%20A&amp;stagione='+esc(s)+'&amp;vista=Risultati">Serie A '+esc(s.replace("-","/"))+'</a>').join("")
+  +'</div><div class="row wrap" style="margin-top:10px"><a href="#confronto">Testa a testa e marcatori →</a><a href="#copertura">Copertura degli archivi →</a><a href="#europa">Bundesliga storica OpenLigaDB →</a></div></div>'
+  +section("Schede enciclopediche libere (Wikidata, CC0)")
+  +'<div class="panel"><form id="storia-wikidata-form"><div class="controls"><label>Cerca squadra, atleta o competizione<input name="term" required maxlength="80" placeholder="Es. nome di una squadra storica"></label><button class="primary">Cerca su Wikidata</button></div></form>'
+  +'<div id="storia-wikidata-result"><p class="muted mini">La ricerca parte solo al clic, su dati strutturati con licenza CC0. Possibili omonimie: verifica sempre l’entità prima di citare un dato.</p></div></div>'
+  +section("Musei e archivi ufficiali")
+  +'<div class="panel"><p class="muted mini">Per la storia olimpica e i record ufficiali rimandiamo alle istituzioni che li custodiscono, senza copiarne contenuti.</p><div class="row wrap">'
+  +externalLink("https://www.olympics.com/","Olympics.com — Comitato Olimpico Internazionale")
+  +externalLink("https://www.coni.it/","CONI — sport italiano")
+  +'</div></div>'
+  +section("Percorso di verifica storica")
+  +'<div class="panel"><ol><li><strong>Parti dalla fonte primaria:</strong> archivio della lega, federazione o dataset aperto con licenza dichiarata.</li><li><strong>Controlla stagione e copertura:</strong> un archivio parziale non va presentato come completo.</li><li><strong>Confronta le omonimie:</strong> squadre e atleti con nomi simili vanno distinti prima di citare un dato.</li><li><strong>Riporta fonte e data:</strong> ogni record pubblicato deve poter essere riverificato da chi legge.</li></ol></div>'
+  +section("Come leggiamo i record")
+  +'<div class="grid">'
+  +'<article class="panel"><h3>Fonti prima dei numeri</h3><p class="muted mini">Un record senza fonte e data di verifica non viene pubblicato. Albi d’oro e primati ufficiali restano competenza di federazioni e leghe: li colleghiamo, non li copiamo.</p></article>'
+  +'<article class="panel"><h3>Derby e rivalità</h3><p class="muted mini">Per i confronti tra due squadre usiamo solo le partite presenti negli archivi aperti: il testa a testa stagionale è nella sezione Confronto, con copertura dichiarata.</p></article>'
+  +'<article class="panel"><h3>Regolamenti</h3><p class="muted mini">Regole di gioco e regolamenti federali si consultano sui siti ufficiali delle federazioni, sempre aggiornati: li trovi nella directory Multisport.</p></article>'
+  +'<article class="panel"><h3>Memoria locale</h3><p class="muted mini">La storia del calcio di paese vive nei comunicati dei comitati e negli archivi delle società: le segnalazioni revisionate alimentano l’archivio locale di PiazzaSportiva.</p></article>'
+  +'</div>'
+  +'<div class="grid tiles">'+tile("quiz","Quiz sportivi","Metti alla prova la memoria","?")+tile("segnalazioni","Segnala risultato","Contribuisci all’archivio locale","✎")+tile("fonti","Fonti dei dati","Licenze e trasparenza","≡")+'</div>';
+}
+function inclusionePage(){
+  return heading("Sport inclusivo","Lo sport è di tutti, nessuno escluso: discipline paralimpiche, sport femminile e giovanile, e un sito accessibile. Qui trovi i collegamenti ufficiali e gli strumenti per personalizzare la lettura.")
+  +section("Accessibilità di PiazzaSportiva")
+  +'<div class="panel"><p class="muted mini">Preferenze salvate solo sul tuo dispositivo. Il sito rispetta anche l’impostazione di sistema per la riduzione delle animazioni ed è navigabile da tastiera.</p><div class="row wrap">'
+  +'<button data-pref="contrast" aria-pressed="'+saved.prefs.contrast+'">'+(saved.prefs.contrast?"✓ ":"")+'Contrasto elevato</button>'
+  +'<button data-pref="largeText" aria-pressed="'+saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button>'
+  +'</div><p class="muted mini">Hai trovato una barriera di accessibilità? Annotala qui sotto in locale: prima del lancio pubblico raccoglieremo le segnalazioni con un contatto dedicato.</p></div>'
+  +section("Navigazione da tastiera")
+  +'<div class="panel"><ul><li><strong>/</strong> — vai alla ricerca globale.</li><li><strong>Alt+H</strong> — Home · <strong>Alt+G</strong> — Le mie giocate · <strong>Alt+Q</strong> — Quiz.</li><li><strong>Tab / Maiusc+Tab</strong> — scorri collegamenti e controlli; il focus è sempre visibile.</li><li><strong>Salta al contenuto</strong> — primo collegamento a inizio pagina per saltare la navigazione.</li></ul><p class="muted mini">Le scorciatoie non si attivano mentre scrivi in un campo di testo.</p></div>'
+  +section("Collegamenti ufficiali")
+  +'<div class="grid">'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.comitatoparalimpico.it/","Comitato Italiano Paralimpico")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport paralimpico in Italia: federazioni, eventi e iniziative di inclusione.</p></article>'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.paralympic.org/","International Paralympic Committee")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Giochi Paralimpici, classificazioni e discipline a livello mondiale.</p></article>'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.coni.it/","CONI")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Federazioni sportive nazionali, sport giovanile e iniziative per la pratica di base.</p></article>'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://specialolympics.it/","Special Olympics Italia")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport e inclusione per atlete e atleti con disabilità intellettiva: team locali, scuola e volontariato.</p></article>'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.figc.it/","FIGC")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Calcio femminile, giovanile e attività di base della federazione calcistica.</p></article>'
+  +'</div>'
+  +section("Domande da fare a una società")
+  +'<div class="panel"><ul><li>L\u2019impianto e gli spogliatoi sono accessibili? A chi posso chiedere prima di venire?</li><li>Esistono percorsi per principianti, sport femminile, giovanile o paralimpico?</li><li>Quali sono costi, agevolazioni e regole di tutela dei minori?</li><li>Chi è il referente per segnalazioni su discriminazioni o barriere?</li></ul><p class="muted mini">Domande originali di PiazzaSportiva per orientarsi: le risposte ufficiali spettano a società e federazioni.</p></div>'
+  +section("Checklist inclusiva per società e organizzatori")
+  +'<div class="panel"><ul>'
+  +'<li>Impianto raggiungibile senza barriere e spogliatoi accessibili, dichiarati in anticipo.</li>'
+  +'<li>Orari e costi trasparenti, con agevolazioni per giovani e famiglie in difficoltà.</li>'
+  +'<li>Comunicazioni leggibili: testo chiaro, contrasto adeguato, alternative testuali alle immagini.</li>'
+  +'<li>Regole contro discriminazioni e molestie, con un referente riconoscibile.</li>'
+  +'<li>Tutela dei minori: adulti formati, consenso dei genitori per foto e dati, niente contatti privati.</li>'
+  +'<li>Accoglienza di atlete e atleti di ogni livello, con percorsi non solo agonistici.</li>'
+  +'</ul><p class="muted mini">Checklist originale di PiazzaSportiva, a carattere orientativo: per gli obblighi ufficiali valgono norme e regolamenti federali.</p></div>'
+  +noteBox("inclusione");
+}
+document.addEventListener("submit",e=>{
+  const f=e.target;
+  if(f.id==="pagelle-form"){e.preventDefault();const fd=new FormData(f);
+    const player=String(fd.get("player")||"").trim().slice(0,60),vote=Number(fd.get("vote"));
+    if(!player||!Number.isFinite(vote)||vote<0||vote>10)return;
+    if(!Array.isArray(saved.pagelle))saved.pagelle=[];
+    saved.pagelle.unshift({player,team:String(fd.get("team")||"").trim().slice(0,60),match:String(fd.get("match")||"").trim().slice(0,80),vote:Math.round(vote*2)/2,note:String(fd.get("note")||"").trim().slice(0,200),date:new Date().toLocaleDateString("it-IT")});
+    saved.pagelle=saved.pagelle.slice(0,500);persist();render();return}
+  if(f.id==="storia-wikidata-form"){e.preventDefault();const term=String(new FormData(f).get("term")||"").trim().slice(0,80);const node=$("#storia-wikidata-result");if(term&&node)wikidataSearch(term,node)}
+});
+document.addEventListener("click",e=>{
+  const del=e.target.closest("[data-pagella-del]"),exp=e.target.closest("[data-pagelle-export]"),clr=e.target.closest("[data-pagelle-clear]");
+  if(del){if(confirm("Eliminare questa pagella locale?")){saved.pagelle.splice(Number(del.dataset.pagellaDel),1);persist();render()}return}
+  if(exp){downloadJson("piazzasportiva-pagelle.json",{format:"piazzasportiva-pagelle-v1",items:saved.pagelle||[]});return}
+  if(clr&&confirm("Svuotare tutte le pagelle locali?")){saved.pagelle=[];persist();render()}
+});
+
+
+
+/* ---------- Risultati aggiornati (football-data.org, piano gratuito) ----------
+ * Dati RITARDATI, mai in diretta. La chiave API sta solo lato server nella
+ * Pages Function /api/football (secret FOOTBALL_DATA_TOKEN): qui non c'è
+ * nessuna chiave e nessun logo di club. Attribuzione obbligatoria in pagina. */
+const fdCompetitions=[["SA","Serie A"],["PL","Premier League"],["PD","La Liga"],["BL1","Bundesliga"],["FL1","Ligue 1"],["CL","Champions League"],["ELC","Championship"],["DED","Eredivisie"],["PPL","Primeira Liga"],["BSA","Brasileirão Série A"],["WC","Coppa del Mondo"],["EC","Campionato Europeo"]];
+const fdState={competition:"SA",tab:"partite"};
+const fdCache=new Map();
+const FD_ATTRIBUTION="Football data provided by the Football-Data.org API";
+function aggiornatiPage(){
+  return heading("Risultati aggiornati","Partite, classifica e marcatori di 12 competizioni da football-data.org. Attenzione: nel piano gratuito i punteggi sono ritardati, non in diretta.")
+  +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
+  +'<div class="panel"><div class="notice mini"><strong>Punteggi ritardati, non in diretta.</strong> Il piano gratuito di football-data.org aggiorna risultati e calendari con ritardo; per il live servirebbe un piano a pagamento. Nessun logo di club viene mostrato.</div>'
+  +'<div class="controls"><label>Competizione<select id="fd-competition">'+fdCompetitions.map(([code,name])=>'<option value="'+code+'" '+(code===fdState.competition?"selected":"")+'>'+esc(name)+'</option>').join("")+'</select></label>'
+  +'<div class="row wrap" role="group" aria-label="Vista">'+[["partite","Partite"],["classifica","Classifica"],["marcatori","Marcatori"]].map(([id,label])=>'<button type="button" class="'+(fdState.tab===id?"primary":"ghost")+'" data-fd-tab="'+id+'" aria-pressed="'+(fdState.tab===id)+'">'+label+'</button>').join("")+'</div></div>'
+  +'<div id="fd-feed"><p class="muted" role="status">Caricamento…</p></div>'
+  +'<p class="muted mini">'+FD_ATTRIBUTION+'. Dati ritardati (piano gratuito), cache condivisa di 10 minuti. <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">football-data.org ↗</a> · <a href="#fonti">Fonti e licenze</a></p></div>';
+}
+function fdDateTime(iso){
+  const d=new Date(iso);if(isNaN(d))return "Data non indicata";
+  return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"})+" · "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+}
+const fdStatusLabels={FINISHED:"Terminata",TIMED:"In programma",SCHEDULED:"In programma",IN_PLAY:"In corso (dato ritardato)",PAUSED:"Intervallo (dato ritardato)",POSTPONED:"Rinviata",SUSPENDED:"Sospesa",CANCELLED:"Annullata",AWARDED:"Assegnata a tavolino"};
+function fdMatchRow(m){
+  const ft=m.score?.fullTime||{},ht=m.score?.halfTime||{};
+  const played=Number.isInteger(ft.home)&&Number.isInteger(ft.away);
+  const half=Number.isInteger(ht.home)&&Number.isInteger(ht.away)?" ("+ht.home+"-"+ht.away+" p.t.)":"";
+  return '<div class="listrow"><div><strong>'+esc(m.homeTeam)+' – '+esc(m.awayTeam)+'</strong><small>'+esc(fdDateTime(m.utcDate))+(m.matchday?" · Giornata "+m.matchday:"")+" · "+esc(fdStatusLabels[m.status]||m.status||"Stato non indicato")+'</small></div><strong>'+(played?ft.home+" : "+ft.away+half:"—")+'</strong></div>';
+}
+function fdMatchesMarkup(data){
+  const matches=Array.isArray(data?.matches)?data.matches:[];
+  if(!matches.length)return empty("Nessuna partita","La fonte non riporta partite per questa competizione in questo momento (stagione non iniziata o conclusa).");
+  const finished=matches.filter(m=>m.status==="FINISHED"||Number.isInteger(m.score?.fullTime?.home));
+  const upcoming=matches.filter(m=>!finished.includes(m));
+  let html="";
+  if(finished.length)html+=section("Ultimi risultati registrati")+'<div>'+finished.slice(-10).reverse().map(fdMatchRow).join("")+'</div>';
+  if(upcoming.length)html+=section("Prossime partite")+'<div>'+upcoming.slice(0,10).map(fdMatchRow).join("")+'</div>';
+  return html||empty("Nessuna partita","La fonte non riporta partite per questa competizione.");
+}
+function fdStandingsMarkup(data){
+  const groups=(Array.isArray(data?.standings)?data.standings:[]).filter(g=>Array.isArray(g.table)&&g.table.length);
+  if(!groups.length)return empty("Classifica non disponibile","La fonte non riporta una classifica per questa competizione (torneo a eliminazione o stagione non iniziata).");
+  return groups.map(g=>{
+    const title=g.group?esc(g.group):(g.type==="TOTAL"?"Classifica":esc(g.type||"Classifica"));
+    const rows=g.table.map(r=>'<tr><td>'+(r.position??"—")+'</td><td>'+esc(r.team)+'</td>'+[r.played,r.won,r.draw,r.lost,r.goalsFor,r.goalsAgainst,r.goalDifference,r.points].map(v=>'<td>'+(v??"—")+'</td>').join("")+'<td>'+esc(r.form||"—")+'</td></tr>').join("");
+    return section(title)+'<div class="table-scroll"><table class="score-table"><thead><tr>'+["#","Squadra","G","V","N","P","GF","GS","DR","Pt","Forma"].map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }).join("");
+}
+function fdScorersMarkup(data){
+  const scorers=Array.isArray(data?.scorers)?data.scorers:[];
+  if(!scorers.length)return empty("Marcatori non disponibili","La fonte non riporta marcatori per questa competizione nel piano gratuito, oppure la stagione non è iniziata.");
+  const rows=scorers.slice(0,20).map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.player)+'</td><td>'+esc(s.team)+'</td><td>'+(s.goals??"—")+'</td><td>'+(s.assists??"—")+'</td><td>'+(s.penalties??"—")+'</td></tr>').join("");
+  return section("Classifica marcatori")+'<div class="table-scroll"><table class="score-table"><thead><tr>'+["#","Giocatore","Squadra","Gol","Assist","Rigori"].map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function fdNotConfiguredMarkup(){
+  return empty("Attivazione in attesa","Questa sezione è pronta, ma la chiave gratuita football-data.org non è ancora stata impostata lato server su Cloudflare Pages (secret FOOTBALL_DATA_TOKEN). Appena il gestore la attiva, qui compariranno partite, classifica e marcatori con punteggi ritardati.")
+  +'<p class="muted mini">Nel frattempo puoi consultare gli archivi OpenFootball e OpenLigaDB nelle altre sezioni. '+FD_ATTRIBUTION+'.</p>';
+}
+async function fdFetch(resource){
+  const key=fdState.competition+"/"+resource;
+  const cached=fdCache.get(key);
+  if(cached&&Date.now()-cached.at<600000)return cached.data;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  let response,data;
+  try{
+    response=await fetch("/api/football?competition="+encodeURIComponent(fdState.competition)+"&resource="+resource,{signal:controller.signal,credentials:"same-origin"});
+    data=await response.json().catch(()=>null);
+  }finally{clearTimeout(timer)}
+  if(!data||typeof data!=="object")throw Error("Risposta non valida dal server.");
+  if(response.ok&&data.ok)fdCache.set(key,{at:Date.now(),data});
+  return {...data,_status:response.status};
+}
+async function loadAggiornati(){
+  const el=$("#fd-feed");if(!el)return;
+  const competition=fdState.competition,tab=fdState.tab;
+  const resource=tab==="classifica"?"standings":tab==="marcatori"?"scorers":"matches";
+  el.innerHTML='<p class="muted" role="status">Caricamento dati ritardati…</p>';
+  try{
+    const data=await fdFetch(resource);
+    if($("#fd-feed")!==el||fdState.competition!==competition||fdState.tab!==tab)return;
+    if(data.error==="not_configured"){el.innerHTML=fdNotConfiguredMarkup();return}
+    if(!data.ok){
+      el.innerHTML=empty("Dati non disponibili",data.message||"La fonte non ha risposto.")+'<p><button type="button" data-retry-fd>Riprova</button></p>';
+      return;
+    }
+    const updated=data.fetchedAt?'<p class="muted mini">Ultimo aggiornamento dalla fonte: '+esc(fdDateTime(data.fetchedAt))+' · punteggi ritardati, non in diretta.</p>':"";
+    el.innerHTML=updated+(resource==="matches"?fdMatchesMarkup(data):resource==="standings"?fdStandingsMarkup(data):fdScorersMarkup(data));
+  }catch{
+    if($("#fd-feed")===el)el.innerHTML=empty("Fonte non raggiungibile","Non è stato possibile contattare il servizio risultati aggiornati. Riprova più tardi.")+'<p><button type="button" data-retry-fd>Riprova</button></p>';
+  }
+}
+
+/* ---------- Le mie giocate (registro personale del gestore) ----------
+ * Dati forniti dal gestore (registro dicembre 2026). La voce "storico
+ * precedente" è stata rimossa su sua richiesta: le statistiche riguardano
+ * solo questo registro. Nessun collegamento a bookmaker, nessuna garanzia. */
+const giocateRegistro=[
+["2026-12-15","Man City–Bradford 5-0: Over 2,5 City (1,53); Omonia Aradippou–Omonia Nicosia 2-2: MG 2-5 ospite (1,44)",24,54.45,"Vinta"],
+["2026-12-16","PSG–Mamelodi Sundowns 2-0: Over 2,5 PSG (1,44); Al Feiha–Al Nassr 2-4: MG 2-5 ospite (1,40)",28,0,"Persa"],
+["2026-12-16","PSV–Vitesse 3-0: Over 2,5 PSV (1,44); Arosa–Atletico Madrid 0-5: Over 2,5 Atletico (1,53)",26,58.99,"Vinta"],
+["2026-12-17","Real Avila–Real Madrid 1-3: Over 2,5 Real (1,40); Benfica–Tondela 3-1: Over 2,5 Benfica (1,57)",32,72.14,"Vinta"],
+["2026-12-17","Atalanta–Mjällby 4-0: MG 2-5 casa (1,33); Al Hilal–Abha 1-0: Over 2,5 Al Hilal (1,57)",27,0,"Persa"],
+["2026-12-18","Lecce–Inter 1-5: MG 2-5 ospite (1,40); Bayern Monaco–Werder Brema 2-0: MG 2-5 casa (1,33)",33,63.12,"Vinta"],
+["2026-12-19","Ujpest–Ferencvaros 1-1: Over 1,5 (1,30); Asteras Tripolis–PAOK 1-2: Over 1,5 (1,44)",34,65.42,"Vinta"],
+["2026-12-19","Galatasaray–Alanyaspor 1-1: MG 2-5 casa (1,33); Barcellona–Real Sociedad 3-0: Over 2,5 Barcellona (1,40)",33,0,"Persa"],
+["2026-12-20","Panathinaikos–Iraklis 3-1: MG 2-5 casa (1,36); Olympiakos–Panetolikos 4-0: MG 2-5 casa (1,33)",35,65.18,"Vinta"],
+["2026-12-21","Imisli–Sabah 0-5: MG 2-5 ospite (1,44); Al Riyadh–Al Hilal 0-4: MG 2-5 ospite (1,33)",31,61.16,"Vinta"],
+["2026-12-21","Craiova–Otelul Galati 6-0: MG 2-5 casa (1,40); Rio Ave–Benfica 2-5: MG 2-5 ospite (1,33)",33,0,"Persa"],
+["2026-12-22","Fenerbahce–24 Erzincanspor 6-1: Over 4,5 casa (1,44); Sporting–Estoril 3-1: MG 2-5 casa (1,33)",31,61.16,"Vinta"],
+["2026-12-23","PAOK Salonicco–Larissa 4-0: Over 4,5 (2,10)",28,0,"Persa"],
+["2026-12-24","Trabzonspor–Sebat Genclikspor 4-1: Over 3,5 casa (1,44); Besiktas–Eskisehirspor 5-0: MG 2-6 casa (1,30)",34,65.42,"Vinta"],
+["2026-12-26","Celtic–Motherwell 1-1: MG 2-5 casa (1,33); Kilmarnock–Rangers 1-4: MG 2-5 ospite (1,40)",33,0,"Persa"],
+["2026-12-27","Manchester Utd–Nottingham Forest 2-0: MG 1-3 casa (1,30); Crystal Palace–Arsenal 1-1: MG 2-5 ospite (1,50)",25,0,"Persa"],
+["2026-12-28","Al Jandal–Al-Ula 0-1: Over 1,5 (1,90); Porto–Nacional 3-1: MG 2-5 casa (1,30)",28,0,"Persa"],
+["2026-12-28","Porto–Nacional 3-1: MG 2-5 casa (1,30); AFC Fylde–Gateshead 2-1: Over 1,5 casa (1,61)",28,60.25,"Vinta"],
+["2026-12-29","Al Nasr SC–Samail SC 2-0: MG 2-5 casa (1,66); Al-Wehda–Jeddah 2-0: MG 2-5 casa (1,40)",23,53.45,"Vinta"],
+["2026-12-30","Al Jazira–Baniyas 4-1: MG 2-5 casa (1,53); Rangers–Dundee 3-0: MG 2-5 casa (1,33)",28,58.64,"Vinta"],
+["2026-12-31","The New Saints–Holywell Town 4-1: MG 2-6 casa (1,36); Al Ittihad–Al Taawon 2-2: MG 2-5 casa (1,53)",27,57.82,"Vinta"]
+];
+const giocateMesi={"2026-12":{label:"Dicembre 2026",items:giocateRegistro},"2027-01":{label:"Gennaio 2027",items:[]}};
+let giocateFiltro="tutte",giocateMese="2026-12";
+function giocateItems(){return (giocateMesi[giocateMese]||giocateMesi["2026-12"]).items}
+function giocateGrafico(){
+  const items=giocateItems();let cum=0;const punti=[0,...items.map(g=>cum+=g[3]-g[2])];
+  const min=Math.min(0,...punti),max=Math.max(0,...punti),W=640,H=180,P=28;
+  const x=i=>P+i*(W-2*P)/(punti.length-1),y=v=>H-P-(v-min)*(H-2*P)/((max-min)||1);
+  const linea=punti.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  return '<figure style="margin:14px 0"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico dell\u2019utile cumulativo del registro: da 0 a '+esc(euro(punti[punti.length-1]))+' in '+items.length+' giocate" style="width:100%;height:auto;background:#191919;border:1px solid var(--line);border-radius:10px">'
+  +'<line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#555" stroke-dasharray="4 4"/>'
+  +'<path d="'+linea+'" fill="none" stroke="#ffdb27" stroke-width="3" stroke-linejoin="round"/>'
+  +punti.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+(v>=0?"#ffdb27":"#ff8c86")+'"><title>Giocata '+i+': '+esc(euro(v))+'</title></circle>').join("")
+  +'<text x="'+P+'" y="16" fill="#a9aaa9" font-size="12">Utile cumulativo · max '+esc(euro(max))+'</text>'
+  +'<text x="'+(W-P)+'" y="'+(H-6)+'" fill="#a9aaa9" font-size="12" text-anchor="end">finale '+esc(euro(punti[punti.length-1]))+'</text></svg>'
+  +'<figcaption class="muted mini">Andamento dell\u2019utile cumulativo giocata dopo giocata ('+esc(giocateMesi[giocateMese].label)+'). Risultati passati, nessuna previsione.</figcaption></figure>';
+}
+const euro=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+function giocatePage(){
+  const items=giocateItems(),meseLabel=giocateMesi[giocateMese].label;const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
+  const vinte=items.filter(g=>g[4]==="Vinta").length,perse=items.length-vinte;
+  const roi=puntato?utile/puntato*100:0;
+  const stats=[["Giocate",items.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
+  return heading("Le mie giocate","Registro personale multi-mese: ogni giocata è copiabile con un tocco. 18+.")
+  +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
+  +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
+  +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
+  +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
+  +(items.length?giocateGrafico():'<p class="muted">Nessuna giocata registrata per '+esc(meseLabel)+': il registro è predisposto e verrà aggiornato con le giocate reali del mese.</p>')
+  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
+  +section("Registro "+meseLabel+" ("+items.length+" giocate)")
+  +'<div class="row wrap" role="group" aria-label="Filtro esito">'+[["tutte","Tutte"],["Vinta","Vinte"],["Persa","Perse"]].map(([v,l])=>'<button type="button" class="'+(giocateFiltro===v?"primary":"ghost")+'" data-giocate-filtro="'+v+'" aria-pressed="'+(giocateFiltro===v)+'">'+l+'</button>').join("")+'</div>'
+  +'<div class="panel">'+items.slice().reverse().filter(g=>giocateFiltro==="tutte"||g[4]===giocateFiltro).map(g=>{
+      const i=items.indexOf(g),bilancio=g[3]-g[2];
+      return '<div class="listrow"><div><strong>'+esc(g[0].split("-").reverse().join("/"))+' · '+esc(g[4])+'</strong><small>'+esc(g[1])+'</small><small>Puntata '+euro(g[2])+' · Incasso '+euro(g[3])+' · Bilancio '+euro(bilancio)+'</small></div>'
+      +'<button type="button" data-copy-giocata="'+i+'">Copia</button></div>'}).join("")+'</div>';
+}
+document.addEventListener("click",async e=>{
+  const mese=e.target.closest("[data-giocate-mese]");
+  if(mese){giocateMese=mese.dataset.giocateMese;giocateFiltro="tutte";render();return}
+  const filtro=e.target.closest("[data-giocate-filtro]");
+  if(filtro){giocateFiltro=filtro.dataset.giocateFiltro;render();return}
+  const share=e.target.closest("[data-share-giocate]");
+  if(share){const testo="Le mie giocate · PiazzaSportiva ("+giocateMesi[giocateMese].label+") — 18+, nessuna garanzia di vincita";const msg=$("#giocate-copy-msg");
+    try{if(navigator.share){await navigator.share({title:"Le mie giocate · PiazzaSportiva",text:testo,url:location.href});if(msg)msg.textContent="Condivisione avviata ✓"}
+    else{await navigator.clipboard.writeText(testo+" "+location.href);if(msg)msg.textContent="Link copiato negli appunti ✓"}}
+    catch{if(msg)msg.textContent="Condivisione annullata o non riuscita."}return}
+  const one=e.target.closest("[data-copy-giocata]"),all=e.target.closest("[data-copy-giocate-tutte]");
+  if(!one&&!all)return;
+  const fmt=g=>g[0].split("-").reverse().join("/")+" — "+g[1]+" — Puntata "+euro(g[2])+" — "+g[4];
+  const text=all?"Le mie giocate · PiazzaSportiva ("+giocateMesi[giocateMese].label+")\n"+giocateItems().map(fmt).join("\n"):fmt(giocateItems()[Number(one.dataset.copyGiocata)]);
+  const msg=$("#giocate-copy-msg");
+  try{await navigator.clipboard.writeText(text);if(msg)msg.textContent="Copiato negli appunti ✓"}
+  catch{if(msg)msg.textContent="Copia non riuscita: seleziona il testo manualmente."}
+});
+
+
+document.addEventListener("input",e=>{
+  if(e.target.matches("[data-board-filter]")){boardState.q=e.target.value;const pos=e.target.selectionStart;render();const el=$("[data-board-filter]");if(el){el.focus();el.setSelectionRange(pos,pos)}}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.matches("[data-board-hide-expired]")){boardState.hideExpired=t.checked;render();return}
+  if(t.matches("[data-board-sort]")){boardState.sort=t.value;render();return}
+  if(t.matches("[data-fanta-module]")){saved.fantaFormation.module=t.value;persist();render();return}
+  const imp=t.closest("[data-board-import]");
+  if(imp&&t.files&&t.files[0]){const kind=imp.dataset.boardImport,file=t.files[0];
+    if(file.size>1000000){alert("File troppo grande.");return}
+    file.text().then(text=>{const j=JSON.parse(text);
+      if(j.format!=="piazzasportiva-board-v1"||!Array.isArray(j.items))throw Error();
+      const clean=j.items.filter(x=>x&&typeof x.title==="string"&&x.title.trim()).slice(0,100).map(x=>({title:x.title.trim().slice(0,100),place:String(x.place||"").slice(0,80),desc:String(x.desc||"").slice(0,600),when:String(x.when||"").slice(0,40),expires:/^\d{4}-\d{2}-\d{2}$/.test(x.expires||"")?x.expires:"",date:String(x.date||"").slice(0,40)}));
+      saved.boards[kind]=[...clean,...(saved.boards[kind]||[])].slice(0,100);persist();render();
+    }).catch(()=>alert("File schede non valido."));}
+});
+document.addEventListener("click",e=>{
+  const st=e.target.closest("[data-fanta-starter]"),cap=e.target.closest("[data-fanta-captain]"),exp=e.target.closest("[data-fanta-formation-export]");
+  if(st){const n=st.dataset.fantaStarter,f=saved.fantaFormation;
+    f.starters=f.starters.includes(n)?f.starters.filter(x=>x!==n):[...f.starters,n].slice(0,11);
+    if(!f.starters.includes(f.captain))f.captain="";persist();render();return}
+  if(cap){saved.fantaFormation.captain=cap.dataset.fantaCaptain;
+    if(!saved.fantaFormation.starters.includes(cap.dataset.fantaCaptain))saved.fantaFormation.starters=[...saved.fantaFormation.starters,cap.dataset.fantaCaptain].slice(0,11);
+    persist();render();return}
+  if(exp){downloadJson("piazzasportiva-formazione.json",{format:"piazzasportiva-fanta-formation-v1",formation:saved.fantaFormation,roster:saved.fanta});return}
+});
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable)return;
+  if(e.key==="/"&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const s=$("#global-search");if(s)s.focus();return}
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){const k=e.key.toLowerCase();
+    if(k==="h"){e.preventDefault();navigate("home")}
+    else if(k==="g"){e.preventDefault();navigate("giocate")}
+    else if(k==="q"){e.preventDefault();navigate("quiz")}}
+});
+
+document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelleQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#pagelle-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("input",e=>{if(e.target.id==="media-search"){mediaQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#media-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("change",e=>{if(e.target.id==="multisport-sort"){multisportSort=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="media-type"){mediaType=e.target.value;render()}});
+const extraPanelsData={};
+function extraPanels(page){const p=extraPanelsData[page];if(!p)return "";const list=typeof p[0]==="string"?[p]:p;return list.map(q=>section(q[0])+'<div class="panel"><ul>'+q[1].map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="muted mini">'+q[2]+'</p></div>').join("")}
+function addExtraPanel(page,panel){const cur=extraPanelsData[page];if(!cur)extraPanelsData[page]=[panel];else if(typeof cur[0]==="string")extraPanelsData[page]=[cur,panel];else cur.push(panel)}
+extraPanelsData["home"]=["Orientarsi nella piazza", ["<strong>Vuoi i risultati:</strong> parti da Risultati e Calcio italiano, con fonte e stagione sempre indicate.", "<strong>Vuoi una squadra:</strong> usa l'indice Squadre e i filtri per regione e categoria da dataset.", "<strong>Vuoi partecipare:</strong> pagelle, quiz e bacheche funzionano in locale, senza account.", "<strong>Vuoi capire i dati:</strong> Fonti e Copertura spiegano cosa è integrato e cosa è solo collegato."], "Guida originale PiazzaSportiva: nessuna sezione richiede registrazione in questa versione."];
+extraPanelsData["risultati"]=["Come leggere un calendario", ["<strong>Stagione:</strong> controlla sempre l'annata: archivi e stagione corrente non vanno mescolati.", "<strong>Punteggio assente:</strong> significa gara non ancora registrata nella fonte, non necessariamente rinviata.", "<strong>Fonte:</strong> i calendari aperti possono aggiornarsi con ritardo rispetto ai comunicati ufficiali.", "<strong>Verifica:</strong> per date e orari ufficiali fanno fede lega e federazione."], "Contenuto originale: PiazzaSportiva non presenta mai dati ritardati come diretta."];
+extraPanelsData["calcio-italiano"]=["Glossario delle categorie", ["<strong>Promozione e retrocessione:</strong> salita o discesa di categoria secondo regolamento della competizione.", "<strong>Playoff e playout:</strong> spareggi finali previsti solo da alcuni regolamenti, non ovunque.", "<strong>Girone:</strong> raggruppamento territoriale o tecnico dentro la stessa categoria.", "<strong>Comunicato ufficiale:</strong> il documento che rende definitivi risultati, classifiche e sanzioni."], "Definizioni generali originali: per la singola stagione vale sempre il regolamento ufficiale."];
+extraPanelsData["squadre"]=["Come verificare una squadra", ["<strong>Nome ufficiale:</strong> denominazioni simili possono indicare società diverse o stagioni diverse.", "<strong>Affiliazione:</strong> per i dilettanti verifica registri CONI/Sport e Salute e comitato di competenza.", "<strong>Categoria:</strong> qui è mostrata solo se presente nel dataset, con la sua stagione.", "<strong>Omonimie:</strong> anche la scheda Wikidata va controllata: città e disciplina devono coincidere."], "Guida originale: l'indice non è un censimento ufficiale delle società italiane."];
+extraPanelsData["confronto"]=["Errori da evitare nel confronto", ["<strong>Stagioni diverse:</strong> confrontare annate lontane senza dirlo rende i numeri fuorvianti.", "<strong>Piccoli campioni:</strong> poche gare producono medie instabili.", "<strong>Contesto:</strong> casa e trasferta, avversari e momento della stagione contano.", "<strong>Previsioni:</strong> lo storico descrive il passato, non garantisce il prossimo risultato."], "Contenuto originale basato solo su dati d'archivio con licenza aperta."];
+extraPanelsData["analisi-dati"]=["Limiti dell'analisi storica", ["<strong>Copertura:</strong> frequenze e medie valgono per le gare registrate nella fonte aperta.", "<strong>Tempi di gioco:</strong> senza dati per frazione non si calcolano statistiche primo/secondo tempo.", "<strong>Formazioni:</strong> assenze e cambi allenatore non sono nel dataset e non vengono stimati.", "<strong>Uso corretto:</strong> descrizione storica, mai consiglio di scommessa. 18+."], "Guida originale PiazzaSportiva sugli indicatori calcolati in pagina."];
+extraPanelsData["multisport"]=["Scegliere una disciplina", ["<strong>Prova prima:</strong> molte società offrono lezioni di prova: chiedi costi e attrezzatura necessaria.", "<strong>Federazione:</strong> la scheda disciplina rimanda al sito ufficiale per regole e tesseramento.", "<strong>Età e livello:</strong> verifica categorie giovanili, master e percorsi inclusivi disponibili.", "<strong>Sicurezza:</strong> certificato medico e istruttori qualificati sono la base, in ogni sport."], "Guida originale: i collegamenti ufficiali restano la fonte per regole e affiliazioni."];
+extraPanelsData["talenti"]=["Segnalare una storia di talento", ["<strong>Fonte pubblica:</strong> servono articoli o comunicati verificabili, mai voci di corridoio.", "<strong>Solo fatti sportivi:</strong> risultati e percorso, senza dati personali o contatti.", "<strong>Minori protetti:</strong> niente foto, scuole, recapiti o previsioni sul futuro.", "<strong>Testo originale:</strong> le storie sono riscritte da noi e rimandano alla fonte."], "Regole originali PiazzaSportiva per le storie di talenti."];
+extraPanelsData["inclusione"]=["Sport per tutte le età", ["<strong>Bambini:</strong> gioco, motricità e niente specializzazione precoce forzata.", "<strong>Adolescenti:</strong> continuità e gruppo contano quanto il risultato.", "<strong>Adulti:</strong> obiettivi realistici e controllo medico prima di carichi intensi.", "<strong>Over:</strong> attività adattata e supervisione qualificata per restare attivi in sicurezza."], "Indicazioni generali originali, non consigli medici personalizzati."];
+extraPanelsData["media"]=["Diritti e finestre televisive", ["<strong>Diritti:</strong> chi trasmette una competizione lo decide chi detiene i diritti per quel territorio.", "<strong>Finestre:</strong> anticipi e posticipi dipendono da calendario ufficiale e scelte televisive.", "<strong>Streaming legale:</strong> usa solo piattaforme ufficiali; gli stream pirata sono illegali e rischiosi.", "<strong>Giovanili:</strong> per minori valgono tutele rafforzate su immagini e trasmissioni."], "Guida originale: qui solo collegamenti ufficiali, nessuno stream incorporato."];
+extraPanelsData["storia"]=["Archivi aperti da consultare", ["<strong>Dataset aperti:</strong> OpenFootball (CC0) per calendari e punteggi storici di calcio.", "<strong>Dati strutturati:</strong> Wikidata (CC0) per schede di squadre e atleti, da verificare.", "<strong>Fonti primarie:</strong> albi d'oro e comunicati di federazioni e leghe.", "<strong>Citazione:</strong> riporta sempre fonte, stagione e data di consultazione."], "Elenco originale di tipologie di archivio con licenza aperta o fonte ufficiale."];
+extraPanelsData["notizie"]=["Mercato: come leggere le voci", ["<strong>Ufficialità:</strong> un trasferimento è certo solo con comunicato di club o lega.", "<strong>Gradi di voce:</strong> interesse, trattativa e accordo sono fasi diverse.", "<strong>Agenti e indiscrezioni:</strong> alcune voci servono a muovere il mercato, non a informare.", "<strong>Minori:</strong> niente voci di mercato su ragazzi: valgono le regole di tutela."], "Guida originale PiazzaSportiva alla lettura delle notizie di mercato."];
+extraPanelsData["fanta"]=["Regole di lega da fissare prima dell'asta", ["<strong>Budget e rosa:</strong> crediti, numero giocatori e moduli vanno decisi prima, per iscritto.", "<strong>Scambi e svincoli:</strong> finestre, limiti e criteri di approvazione chiari per tutti.", "<strong>Formazione mancata:</strong> regola unica su recupero o formazione precedente.", "<strong>Premi:</strong> eventuali quote e premi vanno concordati in trasparenza tra partecipanti."], "Guida originale: il fantacalcio in pagina resta locale e senza denaro reale."];
+extraPanelsData["pagelle"]=["Votare i giovani con misura", ["<strong>Prestazione, non persona:</strong> il voto riguarda la partita, mai il ragazzo.", "<strong>Contesto:</strong> età, categoria ed esperienza pesano nel giudizio.", "<strong>Niente etichette:</strong> evita giudizi definitivi su atleti in formazione.", "<strong>Incoraggiamento:</strong> una pagella può criticare una scelta di gioco senza umiliare."], "Regole originali PiazzaSportiva a tutela dei giovani atleti."];
+extraPanelsData["community"]=["Cosa succede a una segnalazione", ["<strong>Oggi:</strong> note e schede sono locali sul dispositivo, senza pubblicazione.", "<strong>Domani:</strong> con community pubblica serviranno moderazione e tempi di risposta dichiarati.", "<strong>Criteri:</strong> insulti, dati personali, spam e contenuti illegali vengono rimossi.", "<strong>Ricorso:</strong> chi pubblica deve poter chiedere revisione della decisione."], "Impegni originali di progetto per la futura community pubblica."];
+extraPanelsData["profilo"]=["I tuoi dati restano sul dispositivo", ["<strong>Nessun account:</strong> preferiti, note, pagelle e rosa fantacalcio vivono nel browser.", "<strong>Backup:</strong> esporta i dati locali prima di cambiare telefono o browser.", "<strong>Cancellazione:</strong> puoi azzerare tutto dalla sezione dati locali in questa pagina.", "<strong>Condivisione:</strong> i collegamenti condivisi non contengono le tue note private."], "Informazioni originali sul funzionamento locale di PiazzaSportiva."];
+extraPanelsData["fonti"]=["Come decidiamo una fonte", ["<strong>Licenza esplicita:</strong> senza licenza chiara e compatibile, il dato non viene integrato.", "<strong>Attribuzione:</strong> fonte e licenza sono sempre indicate in pagina.", "<strong>Niente scraping:</strong> non raccogliamo dati da siti che non lo autorizzano.", "<strong>Verifica periodica:</strong> copertura e condizioni vengono ricontrollate e documentate."], "Criteri originali del progetto, dettagli nel registro fonti."];
+extraPanelsData["progetto"]=["Roadmap in sintesi", ["<strong>Ora:</strong> anteprima 2.1 con calcio italiano, multisport, talenti e strumenti locali.", "<strong>Prossimo:</strong> verifica completa in anteprima e decisione sulla pubblicazione.", "<strong>Dati:</strong> nuove competizioni solo con fonti licenziate o permessi scritti.", "<strong>Community:</strong> apertura pubblica solo con account, moderazione e informative complete."], "Sintesi originale: nessuna data di lancio viene promessa senza verifiche."];
+addExtraPanel("home",["Il fine settimana in piazza",["<strong>Prima:</strong> controlla calendario e fonte ufficiale per orari e rinvii.", "<strong>Durante:</strong> i punteggi aperti possono essere ritardati: non sono una diretta.", "<strong>Dopo:</strong> pagelle e note restano locali e puoi esportarle in backup.", "<strong>Giovanili:</strong> tifo e commenti sempre rispettosi, soprattutto con minori in campo."],"Checklist originale PiazzaSportiva per seguire lo sport senza confondere ritardo e diretta."]);
+addExtraPanel("risultati",["Rinvii, recuperi e gare da definire",["<strong>Rinvio:</strong> la nuova data la fissa l'organizzatore, non il calendario aperto.", "<strong>Recupero:</strong> la gara resta nella giornata originaria anche se giocata dopo.", "<strong>Da definire:</strong> orario o sede non ancora ufficiali: verifica prima di partire.", "<strong>Classifica:</strong> con recuperi pendenti la posizione è provvisoria."],"Definizioni generali originali: fanno fede comunicati di lega e federazione."]);
+addExtraPanel("calcio-italiano",["Dalla Serie A ai dilettanti: chi organizza",["<strong>Serie A e B:</strong> leghe professionistiche con calendari e comunicati propri.", "<strong>Serie C:</strong> Lega Pro, tre gironi e regole nazionali.", "<strong>Serie D ed Eccellenza in giù:</strong> LND e Comitati Regionali per gironi e gare.", "<strong>Qui:</strong> dati solo da fonti licenziate, altrimenti collegamenti ufficiali dichiarati."],"Mappa originale degli organizzatori, senza dati inventati sulle categorie inferiori."]);
+/*extra-panels-end*/
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
 render();
