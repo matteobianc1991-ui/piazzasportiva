@@ -334,3 +334,12 @@ approvazione esplicita di Matteo.
 - Confronto: guida "Come leggere il confronto" (solo archivio CC0,
   copertura variabile, non è una previsione).
 - Cache bump `piazzasportiva-v2.1.16`, asset `?v=2.1.16`.
+
+## Round 17 (01/01/2027, solo anteprima)
+
+- Notizie: ricerca nella directory delle 18 fonti con conteggio e stato
+  vuoto; restano solo collegamenti, nessun articolo ripubblicato.
+- Community: ricerca degli angoli per sport con conteggio.
+- Pagelle: scala dei voti consigliata originale (10 storico … 4 o meno),
+  voto sulla prestazione, mai sulla persona.
+- Cache bump `piazzasportiva-v2.1.17`, asset `?v=2.1.17`.
