@@ -7,3 +7,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Tifare i giovani senza pressioni (#talenti)
 - Sport di squadra e individuali (#multisport)
 - Cache piazzasportiva-v2.2.26; test validate/unit.
+
+## Round 27
+- Coppe europee: cosa serve (#europa)
+- Classifiche: parità e scontri diretti (#risultati)
+- Casa e trasferta nel confronto (#confronto)
+- Cache piazzasportiva-v2.2.27; test validate/unit.
