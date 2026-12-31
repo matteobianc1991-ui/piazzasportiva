@@ -25,3 +25,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Pagelle di squadra (#pagelle)
 - Allenarsi con il quiz (#quiz)
 - Cache piazzasportiva-v2.2.29; test validate/unit.
+
+## Round 30
+- Impianti accessibili: cosa chiedere (#inclusione)
+- Volontariato sportivo (#sport-locale)
+- Foto e privacy in piazza (#community)
+- Cache piazzasportiva-v2.2.30; test validate/unit.

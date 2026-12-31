@@ -159,6 +159,9 @@ t("Almanacchi e archivi aperti round28", ev(`extraPanels("storia")`).includes("A
 t("Gestione cambi e infortuni round29", ev(`extraPanels("fanta")`).includes("Gestione cambi e infortuni"));
 t("Pagelle di squadra round29", ev(`extraPanels("pagelle")`).includes("Pagelle di squadra"));
 t("Allenarsi con il quiz round29", ev(`extraPanels("quiz")`).includes("Allenarsi con il quiz"));
+t("Impianti accessibili: cosa chiedere round30", ev(`extraPanels("inclusione")`).includes("Impianti accessibili: cosa chiedere"));
+t("Volontariato sportivo round30", ev(`extraPanels("sport-locale")`).includes("Volontariato sportivo"));
+t("Foto e privacy in piazza round30", ev(`extraPanels("community")`).includes("Foto e privacy in piazza"));
 t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
 r = await fn.handleFootballRequest(req("competition=XX&resource=matches"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
 t("fn competizione fuori allowlist 400", r.status===400);
