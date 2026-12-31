@@ -54,3 +54,33 @@ per singolo articolo prima di qualsiasi riuso.
 - Nessun logo di club/federazioni senza diritti verificati.
 - Prima di monetizzare: riverificare licenze, privacy, marchio e normativa
   italiana (inclusa la pubblicità del gioco, se mai si valutassero quote).
+
+## Verifica stagioni 2026/27 — 01/01/2027
+
+- **OpenFootball `italy` (CC0-1.0)**: indice verificato
+  https://openfootball.github.io/italy/index.html — 2026/27 contiene solo
+  `1-seriea` (JSON: https://openfootball.github.io/italy/2026-27_1-seriea.json,
+  calendario completo, punteggi parziali al momento della verifica);
+  2025/26 Serie A+B; Serie C solo 2024/25 gironi A/B/C. **Accettato** per
+  Serie A 2026/27; Serie B/C 2026/27 non esistono in questo dataset.
+- **Football Charts**: dataset aperto CC BY 4.0 (Zenodo DOI
+  10.5281/zenodo.22295583) ma solo stagioni completate fino a luglio 2026,
+  inclusa Serie C storica; API gratuita 2026/27 solo uso personale/ricerca,
+  un sito usato da altri richiede il piano Commerciale a pagamento
+  (termini verificati il 01/01/2027 su football-charts.com/terms).
+  **Scartato** per la pubblicazione gratuita 2026/27; possibile opzione a
+  pagamento futura da valutare.
+- **TheSportsDB free**: sviluppo/test, commerciale a pagamento. Scartato
+  (già noto).
+- **football-data.co.uk**: uso privato, non commerciale. Scartato.
+- **Wikipedia/Wikidata**: testi CC BY-SA (share-alike) e Wikidata CC0 senza
+  feed risultati strutturato per Serie C/D 2026/27 verificabile; solo
+  collegamenti/ricerca al clic, nessuna copia massiva di calendari/classifiche.
+- **Siti risultati (Diretta, Transfermarkt, SoccerStats, ecc.)**: nessuna
+  licenza di riuso; solo collegamenti esterni dove già presenti, mai scraping.
+
+Conclusione 01/01/2027: **2026/27 con dati licenziati solo Serie A**
+(OpenFootball CC0, punteggi parziali/ritardati, mai live). Serie B, Serie C,
+Serie D, Eccellenza, Promozione e categorie inferiori: struttura aggiornata,
+collegamenti ufficiali Lega B/Lega Pro-Serie C/LND/Comitati e import locale
+revisionato (`docs/IMPORT-LOCALE.md`), in attesa di una fonte licenziata.

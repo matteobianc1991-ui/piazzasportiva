@@ -236,3 +236,20 @@ approvazione esplicita di Matteo.
   filtro per categoria da dataset e per regione, scheda per ogni squadra.
   Categoria mostrata solo se presente nel dataset, con stagione.
 - Test aggiornati (piramide/regioni/indice/cache).
+
+## Round 8 (01/01/2027, solo anteprima) — stagioni 2026/27
+
+- Verifica fonti 2026/27 documentata in `docs/FONTI.md`: OpenFootball CC0 ha
+  solo Serie A 2026/27 (calendario, punteggi parziali); Serie B/C 2026/27 non
+  esistono nel dataset. Football Charts API gratuita solo personale (sito
+  pubblico = piano commerciale), dataset CC BY solo stagioni completate.
+- Serie A 2026/27 collegata al JSON OpenFootball `italy`; indice squadre
+  aggiornato a Serie A 2026/27 + Serie B 2025/26 + Serie C 2024/25.
+- Serie B/C 2026/27 e categorie inferiori: struttura aggiornata, collegamenti
+  ufficiali Lega B/Lega Pro-Serie C/LND, stato esplicito "in attesa di fonte
+  licenziata" e import locale revisionato esteso a Serie B/C
+  (`docs/IMPORT-LOCALE.md`), senza dati inventati.
+- Fix filtro Categoria in #squadre: le opzioni da dataset ora si popolano
+  dopo il caricamento automatico dell'indice.
+- Scheda Talenti Bevilacqua verificata: Sassuolo Under 15, attaccante
+  classe 2012.

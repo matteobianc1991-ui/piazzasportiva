@@ -81,6 +81,11 @@ t("piramide calcio italiano", ev(`italyPyramid()`).includes("Lega Pro") && ev(`i
 t("talenti storie Bevilacqua e altre", ev(`boardPage("talenti")`).includes("Thomas Bevilacqua") && ev(`boardPage("talenti")`).includes("10 gol in 8 gare") && ev(`talentiStorie.length`)>=8 && ev(`boardPage("talenti")`).includes("nessun pronostico") || ev(`boardPage("talenti")`).includes("senza pronostici"));
 t("piramide 9 categorie e regioni", ev(`italyLevelsInfo.length`)===9 && ev(`italyPyramid()`).includes("Terza Categoria") && ev(`italyPyramid()`).includes("Le 20 regioni") && ev(`Object.keys(italianAreas).length`)===20);
 t("indice squadre categoria da dataset", ev(`squadre()`).includes("team-category") && ev(`squadre()`).includes("OpenFootball CC0"));
+t("bevilacqua sassuolo under 15 classe 2012", ev(`talentiStorie[0][0]==="Thomas Bevilacqua"&&talentiStorie[0][1].includes("Sassuolo Under 15")&&talentiStorie[0][2].includes("Attaccante classe 2012")`));
+t("serie a 2026-27 openfootball italy", ev(`feedUrl("2026-27","Serie A")`)==="https://openfootball.github.io/italy/2026-27_1-seriea.json");
+t("serie b c 2026-27 attesa fonte licenziata", ev(`(()=>{italyState.category="Serie C";italyState.season="2026-27";const a=italySource();italyState.category="Serie B";const b=italySource();return a===null&&b===null&&italyPyramid().includes("in attesa di fonte licenziata")})()`));
+t("import locale serie c valido", ev(`!!validateReport({category:"Serie C",date:"2026-09-06",region:"",area:"",group:"C",team1:"A",team2:"B",score:[2,1],sourceUrl:"https://example.org/x"})&&!validateReport({category:"Serie C",date:"2026-09-06",region:"Puglia",area:"",group:"C",team1:"A",team2:"B",score:[2,1],sourceUrl:"https://example.org/x"})`));
+t("filtro categoria squadre si popola da dataset", ev(`refreshTeamList.toString().includes("team-category")&&refreshTeamList.toString().includes("Tutte le categorie da dataset")&&squadre().includes("Serie A 2026/27")`));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
