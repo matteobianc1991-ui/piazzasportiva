@@ -166,3 +166,16 @@ approvazione esplicita di Matteo.
 - **Fantacalcio**: formazione salvabile con modulo, titolari (max 11),
   capitano, conteggi per reparto ed export JSON.
 - Test: validate 59/59, unit 50/50. Nessun merge su main in questo round.
+
+## Round 3 autonomo (31/12/2026, solo anteprima)
+
+- **Pagelle**: classifica personale per media con grafico a barre dei primi
+  10 atleti e filtro per squadra.
+- **Media/Storia/Inclusione**: collegamenti ufficiali verificati RaiPlay
+  Sport, Olympics.com/CONI e Special Olympics Italia.
+- **Backup**: riepilogo conteggi dei dati locali e ripristino guidato in
+  tre passi (export/import JSON, nessun server).
+- **Accessibilità mobile**: target touch minimi 44px, navigazione mobile
+  più alta, focus visibile già presente.
+- Test: validate 59/59, unit 53/53. Nessun merge su main: Matteo ha
+  scelto di continuare solo in anteprima.

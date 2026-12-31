@@ -63,3 +63,9 @@ input[type=number]{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 figure{margin:0}figcaption{margin-top:6px}
 @media print{.top,.sport-bar,.side,.rail,.mobile-nav,.footer{display:none!important}.shell{display:block;padding:0}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
+
+/* Round 3: target touch e leggibilità mobile */
+button,input,select,textarea{min-height:44px}
+.mobile-nav a{min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.navlink{min-height:40px}
+@media(max-width:730px){button{padding:11px 14px}.listrow{gap:12px}.result{font-size:24px}}

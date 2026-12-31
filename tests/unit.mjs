@@ -54,6 +54,9 @@ t("storia render", ev(`storiaPage()`).includes("Wikidata") && ev(`storiaPage()`)
 t("inclusione render", ev(`inclusionePage()`).includes("Comitato Italiano Paralimpico") && ev(`inclusionePage()`).includes("Contrasto elevato"));
 t("multisport discipline collegate", ev(`Object.keys(federationLinks).length`)>=25);
 t("multisport completo esport incluso", ev(`sports.every(([i,n])=>federationLinks[n]&&federationLinks[n].length)`) && ev(`federationLinks["eSport"].length`)===3);
+t("pagelle classifica grafico filtro", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:8,note:"",date:""},{player:"C D",team:"Y",match:"M",vote:6,note:"",date:""}];pagelleTeamFilter="";const h=pagellePage();return h.includes("Classifica personale per media")&&h.includes("pagelle-team-filter")&&h.includes("Grafico delle medie")})()`));
+t("backup riepilogo guidato", ev(`backupPanel()`).includes("Ripristino guidato") && ev(`backupPanel()`).includes("Pagelle"));
+t("media inclusione storia link ufficiali", ev(`mediaPage()`).includes("raiplay.it/sport") && ev(`inclusionePage()`).includes("specialolympics.it") && ev(`storiaPage()`).includes("olympics.com"));
 t("nuove pagine senza segnaposto", ["pagellePage()","mediaPage()","storiaPage()","inclusionePage()"].every(f=>!ev(f).includes("Sezione predisposta")));
 
 t("aggiornati render ritardato+attribuzione", ev(`aggiornatiPage()`).includes("Punteggi ritardati, non in diretta") && ev(`aggiornatiPage()`).includes("Football data provided by the Football-Data.org API") && ev(`aggiornatiPage()`).includes("Serie A") && ev(`aggiornatiPage()`).includes("Champions League"));

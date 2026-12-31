@@ -257,8 +257,13 @@ function fantaRoster(){
 
 /* ---------- Backup / preferenze / accessibilità ---------- */
 function backupPanel(){
+  const boardsTotal=Object.values(saved.boards||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
+  const notesTotal=Object.values(saved.notes||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
+  const summary=[["Squadre preferite",(saved.favorites||[]).length],["Sport preferiti",(saved.sports||[]).length],["Pagelle",(saved.pagelle||[]).length],["Schede bacheche",boardsTotal],["Giocatori fantacalcio",(saved.fanta||[]).length],["Note locali",notesTotal],["Segnalazioni in bozza",typeof reportList!=="undefined"?reportList.length:0]];
   return section("Backup e preferenze")
   +'<div class="panel"><h3>I tuoi dati locali</h3><p class="muted mini">Preferiti, note, squadre aggiunte, rosa fantacalcio, schede e segnalazioni in bozza vivono solo in questo browser. Esporta un backup prima di cambiare dispositivo o cancellare i dati del browser.</p>'
+  +'<div class="grid tiles">'+summary.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+v+'</strong></div>').join("")+'</div>'
+  +'<p class="muted mini">Ripristino guidato: 1) esporta il backup JSON qui sotto; 2) sul nuovo dispositivo apri PiazzaSportiva e torna in questa pagina; 3) importa lo stesso file e conferma: i dati locali attuali verranno sostituiti. Il file resta tuo: non viene inviato a nessun server.</p>'
   +'<div class="row wrap"><button data-backup-export>Esporta backup JSON</button><label class="report-file">Importa backup<input type="file" id="backup-import" accept=".json,application/json"></label></div>'
   +'<h3 style="margin-top:16px">Accessibilità</h3><div class="row wrap"><button data-pref="contrast" aria-pressed="'+saved.prefs.contrast+'">'+(saved.prefs.contrast?"✓ ":"")+'Contrasto elevato</button>'
   +'<button data-pref="largeText" aria-pressed="'+saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button></div>'
@@ -304,8 +309,12 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 }
 
 /* ---------- v2.1: pagelle, media, storia, inclusione (contenuti originali, dati solo locali o collegamenti ufficiali) ---------- */
+let pagelleTeamFilter="";
 function pagellePage(){
-  const items=Array.isArray(saved.pagelle)?saved.pagelle:[];
+  const allItems=Array.isArray(saved.pagelle)?saved.pagelle:[];
+  const teams=[...new Set(allItems.map(x=>x.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
+  if(pagelleTeamFilter&&!teams.includes(pagelleTeamFilter))pagelleTeamFilter="";
+  const items=pagelleTeamFilter?allItems.filter(x=>x.team===pagelleTeamFilter):allItems;
   const byPlayer=new Map();
   for(const x of items){const k=x.player.toLocaleLowerCase("it");const cur=byPlayer.get(k)||{player:x.player,team:x.team,n:0,sum:0,best:0};cur.n++;cur.sum+=x.vote;cur.best=Math.max(cur.best,x.vote);byPlayer.set(k,cur)}
   const averages=[...byPlayer.values()].sort((a,b)=>(b.sum/b.n)-(a.sum/a.n)||b.n-a.n);
@@ -318,7 +327,9 @@ function pagellePage(){
   +'<label>Voto (0–10, mezzi voti ammessi)<input name="vote" type="number" min="0" max="10" step="0.5" value="6" required></label>'
   +'<label class="full">Nota breve (facoltativa)<input name="note" maxlength="200" placeholder="Cosa ti ha colpito della prestazione?"></label></div>'
   +'<button class="primary">Salva pagella sul dispositivo</button></form></div>'
-  +section("Le tue medie personali ("+averages.length+" atleti)")
+  +(teams.length?'<div class="panel" style="margin-top:12px"><label>Filtra per squadra<select id="pagelle-team-filter"><option value="">Tutte le squadre</option>'+teams.map(t=>'<option value="'+esc(t)+'"'+(t===pagelleTeamFilter?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label></div>':"")
+  +section("Classifica personale per media ("+averages.length+" atleti)")
+  +(averages.length?'<div class="panel" role="img" aria-label="Grafico delle medie personali dei primi '+Math.min(10,averages.length)+' atleti">'+averages.slice(0,10).map((a,i)=>'<div class="listrow"><div><strong>'+(i+1)+'. '+esc(a.player)+'</strong><small>'+esc(a.team||"Squadra non indicata")+' · '+a.n+' voti</small><div style="height:10px;background:#333;border-radius:5px;margin-top:6px"><div style="height:10px;border-radius:5px;background:var(--yellow);width:'+Math.round(a.sum/a.n*10)+'%"></div></div></div><span class="result">'+fmt(a.sum/a.n)+'</span></div>').join("")+'</div>':"")
   +(averages.length?'<div class="table-scroll"><table class="score-table"><thead><tr><th scope="col">Atleta</th><th scope="col">Squadra</th><th scope="col">Voti</th><th scope="col">Media</th><th scope="col">Voto migliore</th></tr></thead><tbody>'
     +averages.map(a=>'<tr><td>'+esc(a.player)+'</td><td>'+esc(a.team||"—")+'</td><td>'+a.n+'</td><td>'+fmt(a.sum/a.n)+'</td><td>'+fmt(a.best)+'</td></tr>').join("")
     +'</tbody></table></div><p class="muted mini">Medie calcolate solo dai tuoi voti salvati in locale.</p>'
@@ -334,6 +345,7 @@ function pagellePage(){
 }
 function mediaPage(){
   const channels=[
+    ["RaiPlay Sport","https://www.raiplay.it/sport","Sezione sportiva ufficiale RaiPlay: dirette, repliche e raccolte secondo i diritti Rai."],
     ["Rai Sport","https://www.raisport.rai.it/","TV e streaming del servizio pubblico: eventi, dirette e approfondimenti secondo i diritti Rai."],
     ["Sky Sport","https://sport.sky.it/","Canali e piattaforma Sky: calcio, motori, tennis e altri sport secondo i diritti acquistati."],
     ["SportMediaset","https://www.sportmediaset.mediaset.it/","Sport in chiaro e su Infinity: notizie, video e dirette secondo palinsesto Mediaset."],
@@ -364,6 +376,11 @@ function storiaPage(){
   +section("Schede enciclopediche libere (Wikidata, CC0)")
   +'<div class="panel"><form id="storia-wikidata-form"><div class="controls"><label>Cerca squadra, atleta o competizione<input name="term" required maxlength="80" placeholder="Es. nome di una squadra storica"></label><button class="primary">Cerca su Wikidata</button></div></form>'
   +'<div id="storia-wikidata-result"><p class="muted mini">La ricerca parte solo al clic, su dati strutturati con licenza CC0. Possibili omonimie: verifica sempre l’entità prima di citare un dato.</p></div></div>'
+  +section("Musei e archivi ufficiali")
+  +'<div class="panel"><p class="muted mini">Per la storia olimpica e i record ufficiali rimandiamo alle istituzioni che li custodiscono, senza copiarne contenuti.</p><div class="row wrap">'
+  +externalLink("https://www.olympics.com/","Olympics.com — Comitato Olimpico Internazionale")
+  +externalLink("https://www.coni.it/","CONI — sport italiano")
+  +'</div></div>'
   +section("Come leggiamo i record")
   +'<div class="grid">'
   +'<article class="panel"><h3>Fonti prima dei numeri</h3><p class="muted mini">Un record senza fonte e data di verifica non viene pubblicato. Albi d’oro e primati ufficiali restano competenza di federazioni e leghe: li colleghiamo, non li copiamo.</p></article>'
@@ -385,6 +402,7 @@ function inclusionePage(){
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.comitatoparalimpico.it/","Comitato Italiano Paralimpico")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport paralimpico in Italia: federazioni, eventi e iniziative di inclusione.</p></article>'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.paralympic.org/","International Paralympic Committee")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Giochi Paralimpici, classificazioni e discipline a livello mondiale.</p></article>'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.coni.it/","CONI")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Federazioni sportive nazionali, sport giovanile e iniziative per la pratica di base.</p></article>'
+  +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://specialolympics.it/","Special Olympics Italia")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport e inclusione per atlete e atleti con disabilità intellettiva: team locali, scuola e volontariato.</p></article>'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.figc.it/","FIGC")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Calcio femminile, giovanile e attività di base della federazione calcistica.</p></article>'
   +'</div>'
   +section("Checklist inclusiva per società e organizzatori")
