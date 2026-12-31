@@ -69,3 +69,7 @@ button,input,select,textarea{min-height:44px}
 .mobile-nav a{min-height:48px;display:flex;flex-direction:column;justify-content:center}
 .navlink{min-height:40px}
 @media(max-width:730px){button{padding:11px 14px}.listrow{gap:12px}.result{font-size:24px}}
+
+/* Round 18: accessibilità colori forzati e focus */
+@media(forced-colors:active){button,a,input,select,textarea{forced-color-adjust:auto}.status,.badge{border:1px solid ButtonText}.tile,.panel{border:1px solid CanvasText}}
+html.high-contrast button:focus-visible,html.high-contrast a:focus-visible,html.high-contrast input:focus-visible,html.high-contrast select:focus-visible{outline-width:3px}

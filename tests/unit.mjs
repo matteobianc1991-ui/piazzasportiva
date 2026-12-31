@@ -111,6 +111,9 @@ t("confronto come leggere round16", ev(`confrontoPage()`).includes("Come leggere
 t("notizie ricerca fonti round17", ev(`(()=>{newsSourceQuery="FIGC";const h=newsDirectory("Calcio","Calcio");newsSourceQuery="zzz";const e=newsDirectory("Calcio","Calcio");newsSourceQuery="";return h.includes("news-source-search")&&h.includes("FIGC")&&e.includes("Nessuna fonte trovata")})()`));
 t("community ricerca angoli round17", ev(`(()=>{communityQuery="tennis";const h=community();communityQuery="";return h.includes("community-search")&&h.includes("2 angoli su 26")})()`));
 t("pagelle scala voti round17", ev(`pagellePage()`).includes("Scala dei voti consigliata") && ev(`pagellePage()`).includes("mai sulla persona"));
+t("fonti conteggi registro round18", ev(`sources()`).includes("Fonti integrate con licenza verificata") && ev(`sources()`).includes("Conteggi dal registro fonti"));
+t("inclusione tastiera scorciatoie round18", ev(`inclusionePage()`).includes("Navigazione da tastiera") && ev(`inclusionePage()`).includes("Alt+H"));
+t("css colori forzati round18", html.includes("forced-colors") && html.includes("high-contrast button:focus-visible"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

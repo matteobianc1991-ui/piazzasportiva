@@ -343,3 +343,13 @@ approvazione esplicita di Matteo.
 - Pagelle: scala dei voti consigliata originale (10 storico … 4 o meno),
   voto sulla prestazione, mai sulla persona.
 - Cache bump `piazzasportiva-v2.1.17`, asset `?v=2.1.17`.
+
+## Round 18 (01/01/2027, solo anteprima)
+
+- Accessibilità: supporto colori forzati (forced-colors) e focus più
+  evidente in modalità contrasto elevato.
+- Fonti: conteggi del registro verificate (4 integrate, 1 solo
+  collegamenti, 1 condizionata, 3 non integrate/archivio).
+- Inclusione: guida "Navigazione da tastiera" (ricerca /, Alt+H/G/Q,
+  Tab, salta al contenuto).
+- Cache bump `piazzasportiva-v2.1.18`, asset `?v=2.1.18`.

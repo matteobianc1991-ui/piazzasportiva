@@ -519,6 +519,8 @@ function inclusionePage(){
   +'<button data-pref="contrast" aria-pressed="'+saved.prefs.contrast+'">'+(saved.prefs.contrast?"✓ ":"")+'Contrasto elevato</button>'
   +'<button data-pref="largeText" aria-pressed="'+saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button>'
   +'</div><p class="muted mini">Hai trovato una barriera di accessibilità? Annotala qui sotto in locale: prima del lancio pubblico raccoglieremo le segnalazioni con un contatto dedicato.</p></div>'
+  +section("Navigazione da tastiera")
+  +'<div class="panel"><ul><li><strong>/</strong> — vai alla ricerca globale.</li><li><strong>Alt+H</strong> — Home · <strong>Alt+G</strong> — Le mie giocate · <strong>Alt+Q</strong> — Quiz.</li><li><strong>Tab / Maiusc+Tab</strong> — scorri collegamenti e controlli; il focus è sempre visibile.</li><li><strong>Salta al contenuto</strong> — primo collegamento a inizio pagina per saltare la navigazione.</li></ul><p class="muted mini">Le scorciatoie non si attivano mentre scrivi in un campo di testo.</p></div>'
   +section("Collegamenti ufficiali")
   +'<div class="grid">'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.comitatoparalimpico.it/","Comitato Italiano Paralimpico")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport paralimpico in Italia: federazioni, eventi e iniziative di inclusione.</p></article>'
