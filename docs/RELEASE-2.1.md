@@ -184,3 +184,12 @@ approvazione esplicita di Matteo.
 - Service worker: cache `piazzasportiva-v2.1.4`, asset propri rete-prima (niente più codice vecchio alla prima visita dopo un deploy), avviso "nuova versione" con pulsante Aggiorna; `/api/` sempre solo rete.
 - Quiz: record personale locale salvato sul dispositivo.
 - SEO/social: descrizioni meta per sezione aggiornate via JS.
+
+
+## Round 5 (2027-01-01, solo anteprima)
+
+- Home personalizzabile: sezioni fissate in alto, salvate solo sul dispositivo.
+- Quiz a tempo: cronometro facoltativo, record personale per punteggio e tempo.
+- Analisi dei risultati (OpenFootball CC0): porta inviolata, senza segnare, over 1,5/3,5, punti a partita, differenza gol media. Indicatori descrittivi, non previsioni.
+- Osservatorio quote: guida educativa originale 18+ (quota equa, margine, multiple, gestione budget), nessun bookmaker.
+- Sport locale: guida originale per trovare società e collegamenti ai registri ufficiali CONI e Sport e Salute e alla LND.

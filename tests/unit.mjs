@@ -71,6 +71,11 @@ t("giocate multi-mese gennaio predisposto", ev(`giocatePage()`).includes("Gennai
 t("bacheche filtro scadenza import", ev(`boardPage("annunci")`).includes("data-board-filter") && ev(`boardPage("annunci")`).includes("data-board-import") && ev(`boardPage("eventi")`).includes('type="date"'));
 t("fanta formazione capitano", ev(`fantaRoster()`).includes("Formazione salvata") && ev(`fantaRoster()`).includes("data-fanta-module"));
 t("quiz record personale", ev(`(()=>{saved.quizBest={score:17,total:20,date:"01/01/2027"};return quiz().includes("Record personale: 17/20")})()`));
+t("home personalizzabile", ev(`(()=>{saved.homePins=["giocate","quiz"];return home().includes("Le tue sezioni")&&home().includes("Personalizza la home")&&home().includes("data-home-pin")})()`));
+t("quiz a tempo", ev(`quiz()`).includes("Avvia cronometro") && ev(`fmtTime(125)`)==="2:05");
+t("analisi indicatori nuovi", ev(`(()=>{const r=analyseMatches([{date:"2020-01-01",team1:"A",team2:"B",score:{ft:[2,0]}}],"A");return r.clean===1&&r.over15===1&&r.pts===3})()`));
+t("quote educative 18+", ev(`simulations(true)`).includes("Come leggere una quota") && ev(`simulations(true)`).includes("senza collegamenti a bookmaker"));
+t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
