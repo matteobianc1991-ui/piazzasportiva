@@ -305,7 +305,22 @@ document.addEventListener("click",async e=>{
   if(e.target.id==="install-btn"&&deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;e.target.hidden=true}
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  window.addEventListener("load",async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js");
+      reg.update().catch(()=>{});
+      let reloading=false;
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{
+        if(reloading||!navigator.serviceWorker.controller)return;
+        reloading=true;
+        const bar=document.createElement("div");
+        bar.className="notice";bar.setAttribute("role","status");
+        bar.innerHTML='Nuova versione di PiazzaSportiva disponibile. <button type="button" id="sw-reload">Aggiorna ora</button>';
+        document.body.prepend(bar);
+        bar.querySelector("#sw-reload").addEventListener("click",()=>location.reload());
+      });
+    }catch{}
+  });
 }
 
 /* ---------- v2.1: pagelle, media, storia, inclusione (contenuti originali, dati solo locali o collegamenti ufficiali) ---------- */

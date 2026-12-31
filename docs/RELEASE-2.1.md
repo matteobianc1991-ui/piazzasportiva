@@ -179,3 +179,8 @@ approvazione esplicita di Matteo.
   più alta, focus visibile già presente.
 - Test: validate 59/59, unit 53/53. Nessun merge su main: Matteo ha
   scelto di continuare solo in anteprima.
+
+## Round 4 (01/01/2027, solo anteprima)
+- Service worker: cache `piazzasportiva-v2.1.4`, asset propri rete-prima (niente più codice vecchio alla prima visita dopo un deploy), avviso "nuova versione" con pulsante Aggiorna; `/api/` sempre solo rete.
+- Quiz: record personale locale salvato sul dispositivo.
+- SEO/social: descrizioni meta per sezione aggiornate via JS.
