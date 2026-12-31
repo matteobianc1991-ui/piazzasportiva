@@ -102,6 +102,9 @@ t("inclusione domande societa round13", ev(`inclusionePage()`).includes("Domande
 t("bacheche ordinamento statistiche scadute round14", ev(`(()=>{saved.boards.annunci=[{title:"B scheda",place:"",desc:"",when:"",expires:"2000-01-01"},{title:"A scheda",place:"",desc:"",when:"",expires:"2999-01-01"}];boardState.sort="titolo";const h=boardPage("annunci");boardState.sort="recenti";saved.boards.annunci=[];return h.includes("data-board-sort")&&h.includes("SCADUTA")&&h.includes("1 attive")&&h.indexOf("A scheda")<h.indexOf("B scheda")})()`));
 t("multisport ordinamento fonti round14", ev(`(()=>{multisportSort="az";const h=multisportPage();multisportSort="piazza";return h.includes("multisport-sort")&&h.includes("collegamenti ufficiali verificati")})()`));
 t("europa guida openligadb round14", ev(`europePage()`).includes("Come leggere i dati OpenLigaDB") && ev(`europePage()`).includes("Marcatori parziali"));
+t("squadre indice in numeri round15", ev(`squadre()`).includes("Indice in numeri") && ev(`squadre()`).includes("non un censimento ufficiale"));
+t("locale prima di iscriverti round15", ev(`locale()`).includes("Prima di iscriverti") && ev(`locale()`).includes("safeguarding"));
+t("scheda squadra percorso round15", ev(`(()=>{const id=teams()[0].id;return teamPage(id).includes("Percorso nella piazza")})()`));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

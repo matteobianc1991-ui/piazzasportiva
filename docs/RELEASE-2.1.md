@@ -313,3 +313,14 @@ approvazione esplicita di Matteo.
 - Europa/Bundesliga: guida "Come leggere i dati OpenLigaDB" (comunità,
   non in diretta, marcatori parziali, licenza ODbL).
 - Cache bump `piazzasportiva-v2.1.14`, asset `?v=2.1.14`.
+
+## Round 15 (01/01/2027, solo anteprima)
+
+- Squadre: pannello "Indice in numeri" (squadre indicizzate, regioni,
+  categorie da dataset, seguite locali) con avvertenza non censimento.
+- Sport locale: checklist "Prima di iscriverti" (prova, costi, tutela
+  minori/safeguarding, accessibilità, certificato medico) e collegamenti
+  a Talenti, Inclusione, Multisport.
+- Scheda squadra: "Percorso nella piazza" verso Confronto, Analisi,
+  Pagelle e Calcio italiano.
+- Cache bump `piazzasportiva-v2.1.15`, asset `?v=2.1.15`.
