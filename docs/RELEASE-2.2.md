@@ -37,3 +37,9 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Licenze aperte in parole semplici (#fonti)
 - Preferiti e dati locali (#profilo)
 - Cache piazzasportiva-v2.2.31; test validate/unit.
+
+## Round 32
+- Seguire lo sport senza account (#home)
+- Risultati ritardati: cosa significa (#aggiornati)
+- Giocate: leggere il registro con calma (#giocate)
+- Cache piazzasportiva-v2.2.32; test validate/unit.

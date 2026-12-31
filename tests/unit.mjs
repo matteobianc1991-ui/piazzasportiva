@@ -165,6 +165,9 @@ t("Foto e privacy in piazza round30", ev(`extraPanels("community")`).includes("F
 t("Come nasce una funzione round31", ev(`extraPanels("progetto")`).includes("Come nasce una funzione"));
 t("Licenze aperte in parole semplici round31", ev(`extraPanels("fonti")`).includes("Licenze aperte in parole semplici"));
 t("Preferiti e dati locali round31", ev(`extraPanels("profilo")`).includes("Preferiti e dati locali"));
+t("Seguire lo sport senza account round32", ev(`extraPanels("home")`).includes("Seguire lo sport senza account"));
+t("Risultati ritardati: cosa significa round32", ev(`extraPanels("aggiornati")`).includes("Risultati ritardati: cosa significa"));
+t("Giocate: leggere il registro con calma round32", ev(`extraPanels("giocate")`).includes("Giocate: leggere il registro con calma"));
 t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
 r = await fn.handleFootballRequest(req("competition=XX&resource=matches"), {FOOTBALL_DATA_TOKEN:"test"}, {cache:noCache, fetchImpl:async()=>{throw Error("no")}});
 t("fn competizione fuori allowlist 400", r.status===400);
