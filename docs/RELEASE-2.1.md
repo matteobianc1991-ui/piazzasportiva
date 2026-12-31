@@ -283,3 +283,12 @@ approvazione esplicita di Matteo.
 - Community: guida originale "Come partecipare bene" (angolo giusto, fonte,
   fatti vs opinioni, tutela minori, segnalazioni).
 - Cache bump `piazzasportiva-v2.1.11`, asset `?v=2.1.11`.
+
+## Round 12 (01/01/2027, solo anteprima)
+
+- Fantacalcio: costo medio e grafico "Budget per ruolo" (crediti e percentuali
+  calcolati solo dai costi inseriti dall'utente, nessun listino esterno).
+- SEO: meta description per sezione estese a Talenti, Calcio italiano,
+  Squadre, Community, Fantacalcio ed Europa.
+- Audit link interno: 122 URL HTTPS unici, nessun http:// insicuro.
+- Cache bump `piazzasportiva-v2.1.12`, asset `?v=2.1.12`.

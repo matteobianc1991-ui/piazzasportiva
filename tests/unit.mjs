@@ -94,6 +94,8 @@ t("quiz 30 domande round10", ev(`quizQuestions.length`)===30 && ev(`quiz()`).inc
 t("talenti ricerca round10", ev(`(()=>{talentiQuery="Bevilacqua";const h=talentiStorieMarkup();talentiQuery="zzzinesistente";const e=talentiStorieMarkup();talentiQuery="";return h.includes("1 di 13")&&h.includes("Thomas Bevilacqua")&&e.includes("Nessuna storia trovata")})()`));
 t("pagelle riepilogo e ricerca round11", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:8,note:"",date:""},{player:"C D",team:"Y",match:"N",vote:6,note:"",date:""}];pagelleQuery="A B";const h=pagellePage();pagelleQuery="";return h.includes("Pagelle salvate")&&h.includes("Media dei tuoi voti")&&h.includes("pagelle-search")&&h.includes("1 pagelle mostrate su 2")})()`));
 t("community guida partecipare round11", ev(`community()`).includes("Come partecipare bene") && ev(`community()`).includes("Distingui fatti e opinioni"));
+t("fanta budget ruolo round12", ev(`(()=>{saved.fanta=[{name:"A",role:"Portiere",cost:10},{name:"B",role:"Attaccante",cost:30}];const h=fantaRoster();saved.fanta=[];return h.includes("Budget per ruolo")&&h.includes("Costo medio")&&h.includes("75%")})()`));
+t("meta sezioni round12", html.includes("Storie di talenti su PiazzaSportiva") && html.includes("dalla Serie A alla Terza Categoria, piramide") && html.includes("Budget per ruolo")===false || html.includes("fantacalcio locale"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

@@ -63,7 +63,7 @@ const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "ut
 check("manifest nome/icone", manifest.name === "PiazzaSportiva" && Array.isArray(manifest.icons) && manifest.icons.length >= 1);
 check("manifest icone PNG 192/512/maskable", ["icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"].every(src => manifest.icons.some(i => i.src === src)));
 check("versione 2.1 coerente", html.includes("BETA 2.1") && html.includes("Versione 2.1"));
-check("service worker cache v2.1.11 asset versionati", sw.includes("piazzasportiva-v2.1.11") && html.includes("assets/features.js?v=2.1.11"));
+check("service worker cache v2.1.12 asset versionati", sw.includes("piazzasportiva-v2.1.12") && html.includes("assets/features.js?v=2.1.12"));
 check("preconnect fonti dati", html.includes('rel="preconnect" href="https://api.openligadb.de"'));
 check("nessuna pagina segnaposto pagelle/media/storia/inclusione", ["pagellePage","mediaPage","storiaPage","inclusionePage"].every(f => html.includes("function " + f)));
 

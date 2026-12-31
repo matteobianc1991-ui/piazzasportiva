@@ -335,7 +335,8 @@ function fantaRoster(){
   +'<label>Costo in crediti<input name="cost" type="number" min="0" max="100000" step="1" value="1" required></label><span></span></div>'
   +'<button class="primary">Aggiungi alla rosa</button></form>'
   +'<p class="muted mini">Inserisci tu nomi e costi della tua lega: nessun listino viene copiato da fonti terze. Dati solo sul dispositivo.</p>'
-  +'<div class="kpi-grid"><div class="kpi"><strong>'+items.length+'</strong><span>Giocatori in rosa</span></div><div class="kpi"><strong>'+total+'</strong><span>Crediti spesi</span></div></div>'
+  +'<div class="kpi-grid"><div class="kpi"><strong>'+items.length+'</strong><span>Giocatori in rosa</span></div><div class="kpi"><strong>'+total+'</strong><span>Crediti spesi</span></div><div class="kpi"><strong>'+(items.length?Math.round(total/items.length*10)/10:0)+'</strong><span>Costo medio</span></div></div>'
+  +(items.length?section("Budget per ruolo")+'<div class="panel" role="img" aria-label="Grafico dei crediti spesi per ruolo">'+["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>{const c=byRole(r).reduce((a,x)=>a+x.cost,0);return '<div class="listrow"><div><strong>'+r+'</strong><small>'+byRole(r).length+' giocatori · '+c+' crediti</small><div style="height:10px;background:#333;border-radius:5px;margin-top:6px"><div style="height:10px;border-radius:5px;background:var(--yellow);width:'+(total?Math.round(c/total*100):0)+'%"></div></div></div><span class="result">'+(total?Math.round(c/total*100):0)+'%</span></div>'}).join("")+'<p class="muted mini">Percentuali calcolate solo dai costi inseriti da te: nessun listino esterno copiato.</p></div>':"")
   +["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>'<h3>'+({Portiere:"Portieri",Difensore:"Difensori",Centrocampista:"Centrocampisti",Attaccante:"Attaccanti"}[r])+' ('+byRole(r).length+')</h3>'+(byRole(r).length?byRole(r).map(x=>'<div class="listrow"><div><b>'+esc(x.name)+'</b><small>'+x.cost+' crediti</small></div><button data-fanta-del="'+esc(x.name)+'">Rimuovi</button></div>').join(""):'<p class="muted mini">Nessuno</p>')).join("")
   +(items.length?'<div class="row wrap"><button data-fanta-export>Esporta rosa CSV</button><button data-fanta-clear>Svuota rosa</button></div>':"")
   +'</div>';
@@ -393,7 +394,7 @@ document.addEventListener("click",async e=>{
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",async()=>{
     try{
-      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.11",{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.12",{updateViaCache:"none"});
       reg.update().catch(()=>{});
       let reloading=false;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
