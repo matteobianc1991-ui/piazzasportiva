@@ -90,6 +90,8 @@ t("talenti nuove storie round9", ev(`talentiStorie.length`)>=13 && ev(`boardPage
 t("multisport schede e ricerca", ev(`multisportPage()`).includes("multisport-search") && ev(`multisportPage()`).includes("Sei Nazioni") && ev(`Object.keys(disciplineInfo).length`)>=26);
 t("bundesliga marcatori openligadb", ev(`europeScorersMarkup([{date:"2020-01-01",team1:"A",team2:"B",goals1:[{name:"X"}],goals2:[]}])`).includes("Marcatori Bundesliga") && ev(`europeScorersMarkup([])`).includes("nessuna classifica stimata"));
 t("segnalazioni filtro checklist", ev(`reportPage()`).includes("report-filter") && ev(`reportPage()`).includes("Checklist di revisione") && ev(`reportPage()`).includes("Da verificare"));
+t("quiz 30 domande round10", ev(`quizQuestions.length`)===30 && ev(`quiz()`).includes("30 domande"));
+t("talenti ricerca round10", ev(`(()=>{talentiQuery="Bevilacqua";const h=talentiStorieMarkup();talentiQuery="zzzinesistente";const e=talentiStorieMarkup();talentiQuery="";return h.includes("1 di 13")&&h.includes("Thomas Bevilacqua")&&e.includes("Nessuna storia trovata")})()`));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

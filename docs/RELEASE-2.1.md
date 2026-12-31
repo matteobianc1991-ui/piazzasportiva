@@ -267,3 +267,11 @@ approvazione esplicita di Matteo.
   senza fonte), contatori e checklist di revisione in pagina.
 - Cache bump `piazzasportiva-v2.1.9`, asset `?v=2.1.9`.
 - Test: validate 59/59, unit 75/75.
+
+## Round 10 (01/01/2027, solo anteprima)
+
+- Quiz: da 20 a 30 domande originali su regole e cultura sportiva, con
+  conteggio dinamico nella pagina e record personale invariato.
+- Talenti: ricerca nelle 13 storie per nome, sport o luogo, con conteggio
+  risultati e stato vuoto; tutela minori e fonti linkate invariate.
+- Cache bump `piazzasportiva-v2.1.10`, asset `?v=2.1.10`.

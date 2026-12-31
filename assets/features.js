@@ -265,10 +265,14 @@ const talentiStorie=[
 ["Martina Cantanna","Ju jitsu · Wushu Club","Un oro e un argento ai Campionati mondiali 2026, oltre all'oro europeo assoluto e a quello Under 16: una stagione da incorniciare, celebrata tra le eccellenze dello sport pugliese al Gran Galà FIJLKAM.",
  [["Vivere Andria","https://www.vivereandria.it/2026/12/13/fijlkam-puglia-il-17-dicembre-a-bari-il-gran-gal-2026-una-serata-dedicata-alle-eccellenze-dello-sport-regionale/230122/"]]]
 ];
+let talentiQuery="";
 function talentiStorieMarkup(){
- return section("Storie di talenti")
+ const q=talentiQuery.toLocaleLowerCase("it");
+ const shown=talentiStorie.filter(([name,tag,text])=>!q||(name+" "+tag+" "+text).toLocaleLowerCase("it").includes(q));
+ return section("Storie di talenti ("+shown.length+" di "+talentiStorie.length+")")
  +'<div class="notice">Storie originali riassunte da fonti pubbliche linkate, verificate il 01/01/2027. Solo fatti sportivi: nessuna foto, nessun dato personale. Molti protagonisti sono minorenni: li raccontiamo con rispetto, senza pressioni e senza pronostici sul futuro.</div>'
- +'<div class="grid">'+talentiStorie.map(([name,tag,text,sources])=>'<article class="panel"><div class="row wrap"><strong>'+esc(name)+'</strong>'+status(tag,true)+'</div><p>'+esc(text)+'</p><p class="mini">Fonti: '+sources.map(([label,url])=>externalLink(url,label)).join(" · ")+'</p></article>').join("")+'</div>';
+ +'<div class="panel"><label>Cerca una storia<input id="talenti-search" type="search" value="'+esc(talentiQuery)+'" placeholder="Nome, sport o luogo" aria-label="Cerca nelle storie di talenti"></label><p class="muted mini" role="status">'+shown.length+' storie su '+talentiStorie.length+'</p></div>'
+ +(shown.length?'<div class="grid">'+shown.map(([name,tag,text,sources])=>'<article class="panel"><div class="row wrap"><strong>'+esc(name)+'</strong>'+status(tag,true)+'</div><p>'+esc(text)+'</p><p class="mini">Fonti: '+sources.map(([label,url])=>externalLink(url,label)).join(" · ")+'</p></article>').join("")+'</div>':empty("Nessuna storia trovata","Prova un altro nome, sport o luogo: cancella la ricerca per rivedere tutte le storie."));
 }
 
 /* ---------- Bacheche locali (annunci/eventi/talenti/...) ---------- */
@@ -389,7 +393,7 @@ document.addEventListener("click",async e=>{
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",async()=>{
     try{
-      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.9",{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("sw.js?v=2.1.10",{updateViaCache:"none"});
       reg.update().catch(()=>{});
       let reloading=false;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
@@ -742,6 +746,7 @@ document.addEventListener("keydown",e=>{
     else if(k==="q"){e.preventDefault();navigate("quiz")}}
 });
 
+document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
