@@ -163,13 +163,14 @@ const federationLinks={
  "MMA":[["FEDERKOMBAT · kickboxing, muay thai e MMA","https://www.federkombat.it/"]],
  "Snooker":[["FIBiS · biliardo sportivo e snooker","https://www.fibis.it/"]],
  "Freccette":[["FIGF · Federazione Italiana Gioco Freccette","https://www.figf-italia.it/"]],
+ "eSport":[["FIES · Federazione Italiana E-Sports (scheda CONI)","https://www.coni.it/it/associazioni-benemerite.html"],["Global Esports Federation","https://www.globalesports.org/about"],["IESF · International Esports Federation","https://iesf.org/"]],
  "Altri sport":[["CONI","https://www.coni.it/"],["Dipartimento per lo Sport","https://www.sport.governo.it/"]]
 };
 function multisportPage(){
   const cards=sports.map(([icon,name])=>{
     const links=federationLinks[name];
     return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div>'
-    +(links?links.map(([n,u])=>external(u,n)).join(""):'<p class="muted mini">Federazione di riferimento ancora in verifica: per gli eSport il riconoscimento istituzionale è in evoluzione. Cerchiamo solo fonti ufficiali e dataset con licenza chiara.</p>')
+    +(links?links.map(([n,u])=>external(u,n)).join(""):'<p class="muted mini">Collegamenti ufficiali in verifica: pubblichiamo solo fonti istituzionali e dataset con licenza chiara.</p>')
     +'<div class="row wrap"><button data-room="'+esc(name)+'">Angolo community</button>'+externalLink(newsQuery(name+" sport"),"Notizie")+'</div></article>';
   }).join("");
   return heading("Multisport","Ogni disciplina con le sue fonti ufficiali. I risultati automatici arrivano solo da fonti con licenza verificata: per gli altri sport, per ora, collegamenti diretti a federazioni e leghe.")
@@ -508,6 +509,20 @@ const giocateRegistro=[
 ["2026-12-30","Al Jazira–Baniyas 4-1: MG 2-5 casa (1,53); Rangers–Dundee 3-0: MG 2-5 casa (1,33)",28,58.64,"Vinta"],
 ["2026-12-31","The New Saints–Holywell Town 4-1: MG 2-6 casa (1,36); Al Ittihad–Al Taawon 2-2: MG 2-5 casa (1,53)",27,57.82,"Vinta"]
 ];
+let giocateFiltro="tutte";
+function giocateGrafico(){
+  let cum=0;const punti=[0,...giocateRegistro.map(g=>cum+=g[3]-g[2])];
+  const min=Math.min(0,...punti),max=Math.max(0,...punti),W=640,H=180,P=28;
+  const x=i=>P+i*(W-2*P)/(punti.length-1),y=v=>H-P-(v-min)*(H-2*P)/((max-min)||1);
+  const linea=punti.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  return '<figure style="margin:14px 0"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico dell\u2019utile cumulativo del registro: da 0 a '+esc(euro(punti[punti.length-1]))+' in '+giocateRegistro.length+' giocate" style="width:100%;height:auto;background:#191919;border:1px solid var(--line);border-radius:10px">'
+  +'<line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#555" stroke-dasharray="4 4"/>'
+  +'<path d="'+linea+'" fill="none" stroke="#ffdb27" stroke-width="3" stroke-linejoin="round"/>'
+  +punti.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+(v>=0?"#ffdb27":"#ff8c86")+'"><title>Giocata '+i+': '+esc(euro(v))+'</title></circle>').join("")
+  +'<text x="'+P+'" y="16" fill="#a9aaa9" font-size="12">Utile cumulativo · max '+esc(euro(max))+'</text>'
+  +'<text x="'+(W-P)+'" y="'+(H-6)+'" fill="#a9aaa9" font-size="12" text-anchor="end">finale '+esc(euro(punti[punti.length-1]))+'</text></svg>'
+  +'<figcaption class="muted mini">Andamento dell\u2019utile cumulativo giocata dopo giocata (dicembre 2026). Risultati passati, nessuna previsione.</figcaption></figure>';
+}
 const euro=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 function giocatePage(){
   const puntato=giocateRegistro.reduce((s,g)=>s+g[2],0),incassato=giocateRegistro.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
@@ -518,14 +533,23 @@ function giocatePage(){
   +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
   +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
   +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
-  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
+  +giocateGrafico()
+  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
   +section("Registro dicembre 2026 ("+giocateRegistro.length+" giocate)")
-  +'<div class="panel">'+giocateRegistro.slice().reverse().map(g=>{
+  +'<div class="row wrap" role="group" aria-label="Filtro esito">'+[["tutte","Tutte"],["Vinta","Vinte"],["Persa","Perse"]].map(([v,l])=>'<button type="button" class="'+(giocateFiltro===v?"primary":"ghost")+'" data-giocate-filtro="'+v+'" aria-pressed="'+(giocateFiltro===v)+'">'+l+'</button>').join("")+'</div>'
+  +'<div class="panel">'+giocateRegistro.slice().reverse().filter(g=>giocateFiltro==="tutte"||g[4]===giocateFiltro).map(g=>{
       const i=giocateRegistro.indexOf(g),bilancio=g[3]-g[2];
       return '<div class="listrow"><div><strong>'+esc(g[0].split("-").reverse().join("/"))+' · '+esc(g[4])+'</strong><small>'+esc(g[1])+'</small><small>Puntata '+euro(g[2])+' · Incasso '+euro(g[3])+' · Bilancio '+euro(bilancio)+'</small></div>'
       +'<button type="button" data-copy-giocata="'+i+'">Copia</button></div>'}).join("")+'</div>';
 }
 document.addEventListener("click",async e=>{
+  const filtro=e.target.closest("[data-giocate-filtro]");
+  if(filtro){giocateFiltro=filtro.dataset.giocateFiltro;render();return}
+  const share=e.target.closest("[data-share-giocate]");
+  if(share){const testo="Le mie giocate · PiazzaSportiva (dicembre 2026) — 18+, nessuna garanzia di vincita";const msg=$("#giocate-copy-msg");
+    try{if(navigator.share){await navigator.share({title:"Le mie giocate · PiazzaSportiva",text:testo,url:location.href});if(msg)msg.textContent="Condivisione avviata ✓"}
+    else{await navigator.clipboard.writeText(testo+" "+location.href);if(msg)msg.textContent="Link copiato negli appunti ✓"}}
+    catch{if(msg)msg.textContent="Condivisione annullata o non riuscita."}return}
   const one=e.target.closest("[data-copy-giocata]"),all=e.target.closest("[data-copy-giocate-tutte]");
   if(!one&&!all)return;
   const fmt=g=>g[0].split("-").reverse().join("/")+" — "+g[1]+" — Puntata "+euro(g[2])+" — "+g[4];

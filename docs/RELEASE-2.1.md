@@ -126,3 +126,29 @@ esistenti sono state mantenute.
    fa redeploy: vedi README. Il token non va mai condiviso in chat.
 3. Solo dopo approvazione esplicita: merge su `main` → pubblicazione.
    Rollback: deployment precedente da Cloudflare Pages o revert GitHub.
+
+## Aggiornamento 31/12/2026 — sviluppo autonomo su richiesta di Matteo
+
+- **eSport completato**: collegamenti ufficiali verificati il 31/12/2026 —
+  FIES (Federazione Italiana E-Sports, riconosciuta dal CONI come
+  Associazione Benemerita nel luglio 2024; scheda sul sito CONI),
+  Global Esports Federation e IESF. Ora tutte le 26 discipline multisport
+  hanno fonti ufficiali; nessuna disciplina resta "in verifica".
+- **Etichetta BETA 2.1 visibile anche su mobile** (prima solo desktop).
+- **Le mie giocate potenziata**: grafico SVG originale dell'utile
+  cumulativo giocata dopo giocata, filtro Tutte/Vinte/Perse, pulsante
+  Condividi (Web Share API con fallback copia link). Restano: 18+,
+  nessuna garanzia, nessun link a bookmaker, voce "storico precedente"
+  rimossa.
+- **Quiz ampliato a 20 domande** originali (Formula 1, maratona, maglia
+  rosa, tennis tavolo, rugby, anelli olimpici, basket NBA, meta).
+- **Accessibilità/SEO**: rispetto di `prefers-reduced-motion`, foglio di
+  stampa pulito, meta author/format-detection, noscript aggiornato con
+  la pagina giocate, sitemap aggiornata.
+- Test aggiornati: multisport completo (eSport incluso), quiz ≥ 20,
+  grafico/filtro/condivisione giocate. Validate e unit tutti superati.
+
+Restano bloccati: token football-data.org (errore 400 in anteprima,
+reinserimento pulito da verificare), icone PNG e workflow GitHub Actions
+(non caricabili dal connettore), merge su `main` in attesa di
+approvazione esplicita di Matteo.

@@ -46,14 +46,14 @@ t("backup panel render", ev(`backupPanel()`).includes("Esporta backup"));
 t("sources registry", ev(`sources()`).includes("Registro fonti verificate"));
 t("legal regole", ev(`legal()`).includes("Regole della piazza"));
 t("project v2.1", ev(`project()`).includes("Versione 2.1"));
-t("quiz ampliato", ev(`quizQuestions.length`)>=12);
+t("quiz ampliato", ev(`quizQuestions.length`)>=20);
 t("pagelle render", ev(`pagellePage()`).includes("Nuova pagella") && ev(`pagellePage()`).includes("medie personali"));
 t("pagelle medie", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:7,note:"",date:""},{player:"A B",team:"X",match:"N",vote:5,note:"",date:""}];return pagellePage().includes(">6<")||pagellePage().includes("6")})()`));
 t("media render", ev(`mediaPage()`).includes("Rai Sport") && ev(`mediaPage()`).includes("diritti"));
 t("storia render", ev(`storiaPage()`).includes("Wikidata") && ev(`storiaPage()`).includes("Serie A"));
 t("inclusione render", ev(`inclusionePage()`).includes("Comitato Italiano Paralimpico") && ev(`inclusionePage()`).includes("Contrasto elevato"));
 t("multisport discipline collegate", ev(`Object.keys(federationLinks).length`)>=25);
-t("multisport solo esport in verifica", ev(`sports.filter(([i,n])=>!federationLinks[n]).map(([i,n])=>n).join(",")`)==="eSport");
+t("multisport completo esport incluso", ev(`sports.every(([i,n])=>federationLinks[n]&&federationLinks[n].length)`) && ev(`federationLinks["eSport"].length`)===3);
 t("nuove pagine senza segnaposto", ["pagellePage()","mediaPage()","storiaPage()","inclusionePage()"].every(f=>!ev(f).includes("Sezione predisposta")));
 
 t("aggiornati render ritardato+attribuzione", ev(`aggiornatiPage()`).includes("Punteggi ritardati, non in diretta") && ev(`aggiornatiPage()`).includes("Football data provided by the Football-Data.org API") && ev(`aggiornatiPage()`).includes("Serie A") && ev(`aggiornatiPage()`).includes("Champions League"));
@@ -63,6 +63,7 @@ t("fd classifica markup scope", ev(`fdStandingsMarkup({standings:[{type:"TOTAL",
 t("fd marcatori markup", ev(`fdScorersMarkup({scorers:[{player:"X Y",team:"A",goals:9,assists:2,penalties:1}]})`).includes("X Y"));
 t("fd non configurato elegante", ev(`fdNotConfiguredMarkup()`).includes("FOOTBALL_DATA_TOKEN"));
 t("giocate render senza storico precedente", ev(`giocatePage()`).includes("Le mie giocate") && ev(`giocatePage()`).includes("18+") && ev(`giocatePage()`).includes("Copia tutte le giocate") && !ev(`giocatePage()`).includes("134,32"));
+t("giocate grafico filtro condividi", ev(`giocatePage()`).includes("<svg") && ev(`giocatePage()`).includes("data-giocate-filtro") && ev(`giocatePage()`).includes("data-share-giocate") && ev(`giocateGrafico()`).includes("176,20"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---

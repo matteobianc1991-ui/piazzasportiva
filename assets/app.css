@@ -58,3 +58,8 @@ details.feed-details>summary{padding:8px 0}
 .panel ul{margin:0;padding-left:20px}.panel li{margin:6px 0}
 a.badge{text-decoration:none}a.badge:hover{border-color:var(--yellow)}
 input[type=number]{font-variant-numeric:tabular-nums}
+
+/* v2.1 rifiniture: movimento ridotto, stampa, grafico giocate */
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+figure{margin:0}figcaption{margin-top:6px}
+@media print{.top,.sport-bar,.side,.rail,.mobile-nav,.footer{display:none!important}.shell{display:block;padding:0}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
