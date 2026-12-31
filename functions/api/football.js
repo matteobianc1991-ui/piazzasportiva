@@ -144,7 +144,7 @@ async function handleFootballRequest(request, env, deps = {}) {
     });
   }
 
-  const token = typeof env?.FOOTBALL_DATA_TOKEN === "string" ? env.FOOTBALL_DATA_TOKEN.trim() : "";
+  const token = typeof env?.FOOTBALL_DATA_TOKEN === "string" ? env.FOOTBALL_DATA_TOKEN.replace(/\s+/g, "") : "";
   if (!token) {
     return jsonResponse(503, {
       ok: false,
