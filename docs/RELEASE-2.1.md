@@ -303,3 +303,13 @@ approvazione esplicita di Matteo.
 - Inclusione: "Domande da fare a una società" (accessibilità, percorsi,
   costi, referente segnalazioni).
 - Cache bump `piazzasportiva-v2.1.13`, asset `?v=2.1.13`.
+
+## Round 14 (01/01/2027, solo anteprima)
+
+- Bacheche locali: ordinamento (recenti, titolo A-Z, scadenza), statistiche
+  attive/scadute e badge SCADUTA con data di scadenza sulle schede.
+- Multisport: ordinamento A-Z e conteggio dei collegamenti ufficiali
+  verificati presenti in directory.
+- Europa/Bundesliga: guida "Come leggere i dati OpenLigaDB" (comunità,
+  non in diretta, marcatori parziali, licenza ODbL).
+- Cache bump `piazzasportiva-v2.1.14`, asset `?v=2.1.14`.

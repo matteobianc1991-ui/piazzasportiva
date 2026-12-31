@@ -99,6 +99,9 @@ t("meta sezioni round12", html.includes("Storie di talenti su PiazzaSportiva") &
 t("media ricerca filtro guida round13", ev(`(()=>{mediaQuery="Rai";mediaType="Tutti";const h=mediaPage();mediaQuery="";mediaType="Istituzioni";const i=mediaPage();mediaType="Tutti";return h.includes("media-search")&&h.includes("Come scegliere dove guardare")&&h.includes("Diffida degli stream")&&i.includes("2 fonti ufficiali su 7")})()`));
 t("storia percorso verifica round13", ev(`storiaPage()`).includes("Percorso di verifica storica") && ev(`storiaPage()`).includes("fonte primaria"));
 t("inclusione domande societa round13", ev(`inclusionePage()`).includes("Domande da fare a una società") && ev(`inclusionePage()`).includes("referente per segnalazioni"));
+t("bacheche ordinamento statistiche scadute round14", ev(`(()=>{saved.boards.annunci=[{title:"B scheda",place:"",desc:"",when:"",expires:"2000-01-01"},{title:"A scheda",place:"",desc:"",when:"",expires:"2999-01-01"}];boardState.sort="titolo";const h=boardPage("annunci");boardState.sort="recenti";saved.boards.annunci=[];return h.includes("data-board-sort")&&h.includes("SCADUTA")&&h.includes("1 attive")&&h.indexOf("A scheda")<h.indexOf("B scheda")})()`));
+t("multisport ordinamento fonti round14", ev(`(()=>{multisportSort="az";const h=multisportPage();multisportSort="piazza";return h.includes("multisport-sort")&&h.includes("collegamenti ufficiali verificati")})()`));
+t("europa guida openligadb round14", ev(`europePage()`).includes("Come leggere i dati OpenLigaDB") && ev(`europePage()`).includes("Marcatori parziali"));
 t("talenti fonti linkate", ev(`talentiStorie.every(x=>x[3].length&&x[3].every(f=>f[1].startsWith("https://")))`));
 
 t("locale guida registri ufficiali", ev(`locale()`).includes("Registro società sportive CONI") && ev(`locale()`).includes("sportesalute.eu"));

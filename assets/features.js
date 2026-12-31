@@ -5,6 +5,7 @@ function europePage(){
   const years=[];for(let y=europeState.season;y>=2002;y--)years.push(y);
   return heading("Bundesliga · OpenLigaDB","Calendario, risultati e marcatori dalla banca dati aperta OpenLigaDB, con attribuzione ODbL. Dati di comunità: possono contenere errori e non sono in diretta.")
   +'<div class="panel"><div class="controls"><label>Stagione<select id="europe-season">'+years.map(y=>'<option value="'+y+'" '+(y===europeState.season?"selected":"")+'>'+y+"/"+String(y+1).slice(-2)+'</option>').join("")+'</select></label></div><div id="europe-feed"><p class="muted">Caricamento…</p></div>'
+  +'<div class="panel"><h3>Come leggere i dati OpenLigaDB</h3><ul><li><strong>Comunità, non ufficiale:</strong> calendari e punteggi sono inseriti dalla comunità OpenLigaDB e possono contenere errori o ritardi.</li><li><strong>Non in diretta:</strong> un punteggio assente non significa partita non giocata; verifica sempre la fonte.</li><li><strong>Marcatori parziali:</strong> la classifica marcatori conta solo i gol registrati nella fonte, autogol esclusi.</li><li><strong>Licenza ODbL 1.0:</strong> dati riutilizzabili con attribuzione; loghi dei club non utilizzati.</li></ul></div>'
   +'<p class="muted mini">Data from OpenLigaDB (www.openligadb.de), licensed under ODbL 1.0. Loghi non utilizzati. <a href="https://www.openligadb.de/lizenz" target="_blank" rel="noopener noreferrer">Licenza ↗</a></p></div>';
 }
 async function loadEurope(){
@@ -203,10 +204,12 @@ const disciplineInfo={
  "eSport":"Competizioni videoludiche organizzate: FIES in Italia, GEF e IESF a livello mondiale.",
  "Altri sport":"CONI e Dipartimento per lo Sport: l'elenco completo delle federazioni riconosciute."
 };
-let multisportQuery="";
+let multisportQuery="",multisportSort="piazza";
 function multisportPage(){
   const q=multisportQuery.toLowerCase();
   const shown=sports.filter(([icon,name])=>!q||name.toLowerCase().includes(q)||(disciplineInfo[name]||"").toLowerCase().includes(q));
+  if(multisportSort==="az")shown.sort((a,b)=>a[1].localeCompare(b[1],"it"));
+  const fontiTotali=Object.values(federationLinks).flat().length;
   const cards=shown.map(([icon,name])=>{
     const links=federationLinks[name];
     return '<article class="panel"><div class="row wrap"><strong><span aria-hidden="true">'+icon+'</span> '+esc(name)+'</strong>'+status(links?"Fonti ufficiali":"In sviluppo",!!links)+'</div><p class="muted mini">'+esc(disciplineInfo[name]||"")+'</p>'
@@ -215,7 +218,7 @@ function multisportPage(){
   }).join("");
   return heading("Multisport","Ogni disciplina con le sue fonti ufficiali. I risultati automatici arrivano solo da fonti con licenza verificata: per gli altri sport, per ora, collegamenti diretti a federazioni e leghe.")
   +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div>'
-  +'<div class="panel"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+'</p></div>'
+  +'<div class="panel"><div class="controls"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><label>Ordina<select id="multisport-sort">'+[["piazza","Ordine della piazza"],["az","Nome A-Z"]].map(([v,l])=>'<option value="'+v+'" '+(multisportSort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+' · '+fontiTotali+' collegamenti ufficiali verificati in directory</p></div>'
   +(shown.length?'<div class="grid">'+cards+'</div>':empty("Nessuna disciplina trovata","Prova un altro termine: l'elenco completo resta a un clic cancellando la ricerca."));
 }
 
@@ -284,12 +287,15 @@ const boardMeta={
  lavoro:["Lavoro e sponsor","Opportunità e collaborazioni da ricordare: elenco personale locale."],
  impianti:["Impianti e amatori","Strutture e gruppi amatoriali che conosci: elenco personale locale."]
 };
-const boardState={q:"",hideExpired:false};
+const boardState={q:"",hideExpired:false,sort:"recenti"};
 function boardExpired(x){return x.expires&&x.expires<new Date().toISOString().slice(0,10)}
 function boardPage(kind){
   const [title,desc]=boardMeta[kind],all=saved.boards[kind]||[];
   const q=boardState.q.toLowerCase();
   const items=all.filter(x=>(!q||(x.title+" "+x.place+" "+x.desc).toLowerCase().includes(q))&&(!boardState.hideExpired||!boardExpired(x)));
+  if(boardState.sort==="titolo")items.sort((a,b)=>a.title.localeCompare(b.title,"it"));
+  else if(boardState.sort==="scadenza")items.sort((a,b)=>(a.expires||"9999").localeCompare(b.expires||"9999"));
+  const expiredCount=all.filter(boardExpired).length;
   return heading(title,desc)+(kind==="talenti"?talentiStorieMarkup():"")
   +section(kind==="talenti"?"I tuoi appunti locali":"Bacheca locale")
   +'<div class="notice">Modalità locale: niente viene inviato o pubblicato. Non inserire dati personali, documenti, recapiti di minori o informazioni di terzi senza consenso. La bacheca pubblica richiederà account, moderazione e informative dedicate.</div>'
@@ -300,8 +306,10 @@ function boardPage(kind){
   +'<button class="primary">Salva sul dispositivo</button></form></div>'
   +section("Le tue schede ("+items.length+(items.length!==all.length?" di "+all.length:"")+")")
   +'<div class="row wrap"><label>Cerca nelle schede<input data-board-filter value="'+esc(boardState.q)+'" placeholder="Parola chiave"></label>'
-  +'<label><input type="checkbox" data-board-hide-expired '+(boardState.hideExpired?"checked":"")+'> Nascondi scadute</label></div>' 
-  +(items.length?items.map(x=>{const i=all.indexOf(x);return '<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong><button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>'}).join("")
+  +'<label><input type="checkbox" data-board-hide-expired '+(boardState.hideExpired?"checked":"")+'> Nascondi scadute</label>'
+  +'<label>Ordina<select data-board-sort>'+[["recenti","Più recenti"],["titolo","Titolo A-Z"],["scadenza","Scadenza più vicina"]].map(([v,l])=>'<option value="'+v+'" '+(boardState.sort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div>'
+  +'<p class="muted mini" role="status">'+all.length+' schede locali · '+(all.length-expiredCount)+' attive · '+expiredCount+' scadute. Dati solo su questo dispositivo.</p>'
+  +(items.length?items.map(x=>{const i=all.indexOf(x);return '<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong>'+(boardExpired(x)?status("SCADUTA"):x.expires?status("Scade "+x.expires.split("-").reverse().join("/"),true):"")+'<button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>'}).join("")
     :empty("Nessuna scheda","Aggiungi la prima scheda con il modulo qui sopra."))
   +'<div class="row wrap">'+(all.length?'<button data-board-export="'+kind+'">Esporta schede JSON</button>':"")
   +'<label class="report-file">Importa schede JSON<input type="file" data-board-import="'+kind+'" accept=".json,application/json"></label></div>';
@@ -729,6 +737,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.matches("[data-board-hide-expired]")){boardState.hideExpired=t.checked;render();return}
+  if(t.matches("[data-board-sort]")){boardState.sort=t.value;render();return}
   if(t.matches("[data-fanta-module]")){saved.fantaFormation.module=t.value;persist();render();return}
   const imp=t.closest("[data-board-import]");
   if(imp&&t.files&&t.files[0]){const kind=imp.dataset.boardImport,file=t.files[0];
@@ -763,6 +772,7 @@ document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelle
 document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
 document.addEventListener("input",e=>{if(e.target.id==="media-search"){mediaQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#media-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("change",e=>{if(e.target.id==="multisport-sort"){multisportSort=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="media-type"){mediaType=e.target.value;render()}});
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();
