@@ -128,6 +128,9 @@ t("analisi limiti round20", ev(`extraPanels("analisi-dati")`).includes("Limiti d
 t("multisport scegliere round21", ev(`extraPanels("multisport")`).includes("Scegliere una disciplina"));
 t("talenti segnalare round21", ev(`extraPanels("talenti")`).includes("Segnalare una storia di talento"));
 t("inclusione eta round21", ev(`extraPanels("inclusione")`).includes("Sport per tutte le"));
+t("media diritti round22", ev(`extraPanels("media")`).includes("Diritti e finestre televisive"));
+t("storia archivi round22", ev(`extraPanels("storia")`).includes("Archivi aperti da consultare"));
+t("notizie mercato round22", ev(`extraPanels("notizie")`).includes("come leggere le voci"));
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---
 const fnCode = readFileSync(join(base,"functions/api/football.js"),"utf8");
 const fn = await import("data:text/javascript;base64," + Buffer.from(fnCode).toString("base64"));

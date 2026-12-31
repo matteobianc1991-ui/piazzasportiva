@@ -376,3 +376,10 @@ approvazione esplicita di Matteo.
 - Inclusione: sport per tutte le età, indicazioni generali non mediche.
 - Fix test round20 (apostrofo codificato nel titolo).
 - Cache bump `piazzasportiva-v2.1.21`, asset `?v=2.1.21`.
+
+## Round 22 (01/01/2027, solo anteprima)
+
+- Media: diritti e finestre televisive, streaming legale, giovanili.
+- Storia: archivi aperti da consultare (CC0 e fonti primarie) con citazione corretta.
+- Notizie: come leggere le voci di mercato, tutela minori inclusa.
+- Cache bump `piazzasportiva-v2.1.22`, asset `?v=2.1.22`.
