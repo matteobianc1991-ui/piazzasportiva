@@ -64,6 +64,9 @@ t("fd marcatori markup", ev(`fdScorersMarkup({scorers:[{player:"X Y",team:"A",go
 t("fd non configurato elegante", ev(`fdNotConfiguredMarkup()`).includes("FOOTBALL_DATA_TOKEN"));
 t("giocate render senza storico precedente", ev(`giocatePage()`).includes("Le mie giocate") && ev(`giocatePage()`).includes("18+") && ev(`giocatePage()`).includes("Copia tutte le giocate") && !ev(`giocatePage()`).includes("134,32"));
 t("giocate grafico filtro condividi", ev(`giocatePage()`).includes("<svg") && ev(`giocatePage()`).includes("data-giocate-filtro") && ev(`giocatePage()`).includes("data-share-giocate") && ev(`giocateGrafico()`).includes("176,20"));
+t("giocate multi-mese gennaio predisposto", ev(`giocatePage()`).includes("Gennaio 2027") && ev(`(()=>{giocateMese="2027-01";const h=giocatePage();giocateMese="2026-12";return h})()`).includes("Nessuna giocata registrata"));
+t("bacheche filtro scadenza import", ev(`boardPage("annunci")`).includes("data-board-filter") && ev(`boardPage("annunci")`).includes("data-board-import") && ev(`boardPage("eventi")`).includes('type="date"'));
+t("fanta formazione capitano", ev(`fantaRoster()`).includes("Formazione salvata") && ev(`fantaRoster()`).includes("data-fanta-module"));
 t("route aggiornati", ev(`(()=>{location.hash="#aggiornati";return route().page})()`)==="aggiornati");
 
 // --- Pages Function football-data.org con mock (nessuna rete, nessun token reale) ---

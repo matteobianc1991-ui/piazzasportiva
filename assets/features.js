@@ -199,26 +199,51 @@ const boardMeta={
  lavoro:["Lavoro e sponsor","Opportunità e collaborazioni da ricordare: elenco personale locale."],
  impianti:["Impianti e amatori","Strutture e gruppi amatoriali che conosci: elenco personale locale."]
 };
+const boardState={q:"",hideExpired:false};
+function boardExpired(x){return x.expires&&x.expires<new Date().toISOString().slice(0,10)}
 function boardPage(kind){
-  const [title,desc]=boardMeta[kind],items=saved.boards[kind]||[];
+  const [title,desc]=boardMeta[kind],all=saved.boards[kind]||[];
+  const q=boardState.q.toLowerCase();
+  const items=all.filter(x=>(!q||(x.title+" "+x.place+" "+x.desc).toLowerCase().includes(q))&&(!boardState.hideExpired||!boardExpired(x)));
   return heading(title,desc)
   +'<div class="notice">Modalità locale: niente viene inviato o pubblicato. Non inserire dati personali, documenti, recapiti di minori o informazioni di terzi senza consenso. La bacheca pubblica richiederà account, moderazione e informative dedicate.</div>'
   +'<div class="panel"><h3>Nuova scheda</h3><form class="board-form" data-board="'+kind+'"><div class="form-grid">'
   +'<label>Titolo<input name="title" required maxlength="100"></label><label>Luogo<input name="place" maxlength="80"></label>'
-  +'<label>Quando / scadenza<input name="when" maxlength="40" placeholder="Es. 12/01/2027"></label><span></span>'
+  +'<label>Quando<input name="when" maxlength="40" placeholder="Es. sabato ore 15"></label><label>Scadenza scheda<input name="expires" type="date"></label>'
   +'<label class="full">Descrizione<textarea name="desc" rows="3" maxlength="600"></textarea></label></div>'
   +'<button class="primary">Salva sul dispositivo</button></form></div>'
-  +section("Le tue schede ("+items.length+")")
-  +(items.length?items.map((x,i)=>'<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong><button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>').join("")
+  +section("Le tue schede ("+items.length+(items.length!==all.length?" di "+all.length:"")+")")
+  +'<div class="row wrap"><label>Cerca nelle schede<input data-board-filter value="'+esc(boardState.q)+'" placeholder="Parola chiave"></label>'
+  +'<label><input type="checkbox" data-board-hide-expired '+(boardState.hideExpired?"checked":"")+'> Nascondi scadute</label></div>' 
+  +(items.length?items.map(x=>{const i=all.indexOf(x);return '<article class="panel" style="margin-bottom:10px"><div class="row wrap"><strong>'+esc(x.title)+'</strong><button data-board-del="'+kind+'" data-board-index="'+i+'">Elimina</button></div><p class="muted mini">'+esc([x.place,x.when].filter(Boolean).join(" · "))+'</p>'+(x.desc?'<p>'+esc(x.desc)+'</p>':"")+'</article>'}).join("")
     :empty("Nessuna scheda","Aggiungi la prima scheda con il modulo qui sopra."))
-  +(items.length?'<button data-board-export="'+kind+'">Esporta schede JSON</button>':"");
+  +'<div class="row wrap">'+(all.length?'<button data-board-export="'+kind+'">Esporta schede JSON</button>':"")
+  +'<label class="report-file">Importa schede JSON<input type="file" data-board-import="'+kind+'" accept=".json,application/json"></label></div>';
 }
 
 /* ---------- Fantacalcio: rosa locale ---------- */
+function fantaFormationPanel(){
+  const f=saved.fantaFormation||{module:"4-3-3",captain:"",starters:[]};
+  const need=f.module.split("-").map(Number),roles=["Difensore","Centrocampista","Attaccante"];
+  const starters=saved.fanta.filter(x=>f.starters.includes(x.name));
+  const counts=roles.map(r=>starters.filter(x=>x.role===r).length);
+  const gk=starters.filter(x=>x.role==="Portiere").length;
+  return section("Formazione salvata (locale)")
+  +'<div class="panel"><div class="row wrap"><label>Modulo<select data-fanta-module>'
+  +["3-4-3","3-5-2","4-3-3","4-4-2","4-5-1","5-3-2"].map(m=>'<option '+(m===f.module?"selected":"")+'>'+m+'</option>').join("")
+  +'</select></label><span class="muted mini">Titolari '+starters.length+'/11 · Portiere '+gk+'/1 · Difesa '+counts[0]+'/'+need[0]+' · Centrocampo '+counts[1]+'/'+need[1]+' · Attacco '+counts[2]+'/'+need[2]+(f.captain?' · Capitano: <strong>'+esc(f.captain)+'</strong>':"")+'</span></div>'
+  +(saved.fanta.length?saved.fanta.map(x=>{const st=f.starters.includes(x.name);
+      return '<div class="listrow"><div><b>'+esc(x.name)+(f.captain===x.name?" ©":"")+'</b><small>'+esc(x.role)+' · '+(st?"Titolare":"Riserva")+'</small></div>'
+      +'<span class="row wrap"><button type="button" data-fanta-starter="'+esc(x.name)+'">'+(st?"In panchina":"Titolare")+'</button>'
+      +'<button type="button" data-fanta-captain="'+esc(x.name)+'">Capitano</button></span></div>'}).join("")
+    :'<p class="muted mini">Aggiungi giocatori alla rosa per schierare la formazione.</p>')
+  +(saved.fanta.length?'<div class="row wrap"><button type="button" data-fanta-formation-export>Esporta formazione JSON</button></div>':"")
+  +'</div>';
+}
 function fantaRoster(){
   const items=saved.fanta,total=items.reduce((a,x)=>a+x.cost,0);
   const byRole=r=>items.filter(x=>x.role===r);
-  return section("La mia rosa (locale)")
+  return fantaFormationPanel()+section("La mia rosa (locale)")
   +'<div class="panel"><form id="fanta-player-form"><div class="form-grid"><label>Giocatore<input name="name" required maxlength="60"></label>'
   +'<label>Ruolo<select name="role">'+["Portiere","Difensore","Centrocampista","Attaccante"].map(r=>'<option>'+r+'</option>').join("")+'</select></label>'
   +'<label>Costo in crediti<input name="cost" type="number" min="0" max="100000" step="1" value="1" required></label><span></span></div>'
@@ -402,6 +427,7 @@ const fdCache=new Map();
 const FD_ATTRIBUTION="Football data provided by the Football-Data.org API";
 function aggiornatiPage(){
   return heading("Risultati aggiornati","Partite, classifica e marcatori di 12 competizioni da football-data.org. Attenzione: nel piano gratuito i punteggi sono ritardati, non in diretta.")
+  +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
   +'<div class="panel"><div class="notice mini"><strong>Punteggi ritardati, non in diretta.</strong> Il piano gratuito di football-data.org aggiorna risultati e calendari con ritardo; per il live servirebbe un piano a pagamento. Nessun logo di club viene mostrato.</div>'
   +'<div class="controls"><label>Competizione<select id="fd-competition">'+fdCompetitions.map(([code,name])=>'<option value="'+code+'" '+(code===fdState.competition?"selected":"")+'>'+esc(name)+'</option>').join("")+'</select></label>'
   +'<div class="row wrap" role="group" aria-label="Vista">'+[["partite","Partite"],["classifica","Classifica"],["marcatori","Marcatori"]].map(([id,label])=>'<button type="button" class="'+(fdState.tab===id?"primary":"ghost")+'" data-fd-tab="'+id+'" aria-pressed="'+(fdState.tab===id)+'">'+label+'</button>').join("")+'</div></div>'
@@ -509,56 +535,97 @@ const giocateRegistro=[
 ["2026-12-30","Al Jazira–Baniyas 4-1: MG 2-5 casa (1,53); Rangers–Dundee 3-0: MG 2-5 casa (1,33)",28,58.64,"Vinta"],
 ["2026-12-31","The New Saints–Holywell Town 4-1: MG 2-6 casa (1,36); Al Ittihad–Al Taawon 2-2: MG 2-5 casa (1,53)",27,57.82,"Vinta"]
 ];
-let giocateFiltro="tutte";
+const giocateMesi={"2026-12":{label:"Dicembre 2026",items:giocateRegistro},"2027-01":{label:"Gennaio 2027",items:[]}};
+let giocateFiltro="tutte",giocateMese="2026-12";
+function giocateItems(){return (giocateMesi[giocateMese]||giocateMesi["2026-12"]).items}
 function giocateGrafico(){
-  let cum=0;const punti=[0,...giocateRegistro.map(g=>cum+=g[3]-g[2])];
+  const items=giocateItems();let cum=0;const punti=[0,...items.map(g=>cum+=g[3]-g[2])];
   const min=Math.min(0,...punti),max=Math.max(0,...punti),W=640,H=180,P=28;
   const x=i=>P+i*(W-2*P)/(punti.length-1),y=v=>H-P-(v-min)*(H-2*P)/((max-min)||1);
   const linea=punti.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
-  return '<figure style="margin:14px 0"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico dell\u2019utile cumulativo del registro: da 0 a '+esc(euro(punti[punti.length-1]))+' in '+giocateRegistro.length+' giocate" style="width:100%;height:auto;background:#191919;border:1px solid var(--line);border-radius:10px">'
+  return '<figure style="margin:14px 0"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafico dell\u2019utile cumulativo del registro: da 0 a '+esc(euro(punti[punti.length-1]))+' in '+items.length+' giocate" style="width:100%;height:auto;background:#191919;border:1px solid var(--line);border-radius:10px">'
   +'<line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#555" stroke-dasharray="4 4"/>'
   +'<path d="'+linea+'" fill="none" stroke="#ffdb27" stroke-width="3" stroke-linejoin="round"/>'
   +punti.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="'+(v>=0?"#ffdb27":"#ff8c86")+'"><title>Giocata '+i+': '+esc(euro(v))+'</title></circle>').join("")
   +'<text x="'+P+'" y="16" fill="#a9aaa9" font-size="12">Utile cumulativo · max '+esc(euro(max))+'</text>'
   +'<text x="'+(W-P)+'" y="'+(H-6)+'" fill="#a9aaa9" font-size="12" text-anchor="end">finale '+esc(euro(punti[punti.length-1]))+'</text></svg>'
-  +'<figcaption class="muted mini">Andamento dell\u2019utile cumulativo giocata dopo giocata (dicembre 2026). Risultati passati, nessuna previsione.</figcaption></figure>';
+  +'<figcaption class="muted mini">Andamento dell\u2019utile cumulativo giocata dopo giocata ('+esc(giocateMesi[giocateMese].label)+'). Risultati passati, nessuna previsione.</figcaption></figure>';
 }
 const euro=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 function giocatePage(){
-  const puntato=giocateRegistro.reduce((s,g)=>s+g[2],0),incassato=giocateRegistro.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
-  const vinte=giocateRegistro.filter(g=>g[4]==="Vinta").length,perse=giocateRegistro.length-vinte;
+  const items=giocateItems(),meseLabel=giocateMesi[giocateMese].label;const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
+  const vinte=items.filter(g=>g[4]==="Vinta").length,perse=items.length-vinte;
   const roi=puntato?utile/puntato*100:0;
-  const stats=[["Giocate",giocateRegistro.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
-  return heading("Le mie giocate","Il registro personale di dicembre 2026: ogni giocata è copiabile con un tocco. 18+.")
+  const stats=[["Giocate",items.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
+  return heading("Le mie giocate","Registro personale multi-mese: ogni giocata è copiabile con un tocco. 18+.")
+  +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
   +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
   +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
   +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
-  +giocateGrafico()
+  +(items.length?giocateGrafico():'<p class="muted">Nessuna giocata registrata per '+esc(meseLabel)+': il registro è predisposto e verrà aggiornato con le giocate reali del mese.</p>')
   +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
-  +section("Registro dicembre 2026 ("+giocateRegistro.length+" giocate)")
+  +section("Registro "+meseLabel+" ("+items.length+" giocate)")
   +'<div class="row wrap" role="group" aria-label="Filtro esito">'+[["tutte","Tutte"],["Vinta","Vinte"],["Persa","Perse"]].map(([v,l])=>'<button type="button" class="'+(giocateFiltro===v?"primary":"ghost")+'" data-giocate-filtro="'+v+'" aria-pressed="'+(giocateFiltro===v)+'">'+l+'</button>').join("")+'</div>'
-  +'<div class="panel">'+giocateRegistro.slice().reverse().filter(g=>giocateFiltro==="tutte"||g[4]===giocateFiltro).map(g=>{
-      const i=giocateRegistro.indexOf(g),bilancio=g[3]-g[2];
+  +'<div class="panel">'+items.slice().reverse().filter(g=>giocateFiltro==="tutte"||g[4]===giocateFiltro).map(g=>{
+      const i=items.indexOf(g),bilancio=g[3]-g[2];
       return '<div class="listrow"><div><strong>'+esc(g[0].split("-").reverse().join("/"))+' · '+esc(g[4])+'</strong><small>'+esc(g[1])+'</small><small>Puntata '+euro(g[2])+' · Incasso '+euro(g[3])+' · Bilancio '+euro(bilancio)+'</small></div>'
       +'<button type="button" data-copy-giocata="'+i+'">Copia</button></div>'}).join("")+'</div>';
 }
 document.addEventListener("click",async e=>{
+  const mese=e.target.closest("[data-giocate-mese]");
+  if(mese){giocateMese=mese.dataset.giocateMese;giocateFiltro="tutte";render();return}
   const filtro=e.target.closest("[data-giocate-filtro]");
   if(filtro){giocateFiltro=filtro.dataset.giocateFiltro;render();return}
   const share=e.target.closest("[data-share-giocate]");
-  if(share){const testo="Le mie giocate · PiazzaSportiva (dicembre 2026) — 18+, nessuna garanzia di vincita";const msg=$("#giocate-copy-msg");
+  if(share){const testo="Le mie giocate · PiazzaSportiva ("+giocateMesi[giocateMese].label+") — 18+, nessuna garanzia di vincita";const msg=$("#giocate-copy-msg");
     try{if(navigator.share){await navigator.share({title:"Le mie giocate · PiazzaSportiva",text:testo,url:location.href});if(msg)msg.textContent="Condivisione avviata ✓"}
     else{await navigator.clipboard.writeText(testo+" "+location.href);if(msg)msg.textContent="Link copiato negli appunti ✓"}}
     catch{if(msg)msg.textContent="Condivisione annullata o non riuscita."}return}
   const one=e.target.closest("[data-copy-giocata]"),all=e.target.closest("[data-copy-giocate-tutte]");
   if(!one&&!all)return;
   const fmt=g=>g[0].split("-").reverse().join("/")+" — "+g[1]+" — Puntata "+euro(g[2])+" — "+g[4];
-  const text=all?"Le mie giocate · PiazzaSportiva (dicembre 2026)\n"+giocateRegistro.map(fmt).join("\n"):fmt(giocateRegistro[Number(one.dataset.copyGiocata)]);
+  const text=all?"Le mie giocate · PiazzaSportiva ("+giocateMesi[giocateMese].label+")\n"+giocateItems().map(fmt).join("\n"):fmt(giocateItems()[Number(one.dataset.copyGiocata)]);
   const msg=$("#giocate-copy-msg");
   try{await navigator.clipboard.writeText(text);if(msg)msg.textContent="Copiato negli appunti ✓"}
   catch{if(msg)msg.textContent="Copia non riuscita: seleziona il testo manualmente."}
 });
 
+
+document.addEventListener("input",e=>{
+  if(e.target.matches("[data-board-filter]")){boardState.q=e.target.value;const pos=e.target.selectionStart;render();const el=$("[data-board-filter]");if(el){el.focus();el.setSelectionRange(pos,pos)}}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.matches("[data-board-hide-expired]")){boardState.hideExpired=t.checked;render();return}
+  if(t.matches("[data-fanta-module]")){saved.fantaFormation.module=t.value;persist();render();return}
+  const imp=t.closest("[data-board-import]");
+  if(imp&&t.files&&t.files[0]){const kind=imp.dataset.boardImport,file=t.files[0];
+    if(file.size>1000000){alert("File troppo grande.");return}
+    file.text().then(text=>{const j=JSON.parse(text);
+      if(j.format!=="piazzasportiva-board-v1"||!Array.isArray(j.items))throw Error();
+      const clean=j.items.filter(x=>x&&typeof x.title==="string"&&x.title.trim()).slice(0,100).map(x=>({title:x.title.trim().slice(0,100),place:String(x.place||"").slice(0,80),desc:String(x.desc||"").slice(0,600),when:String(x.when||"").slice(0,40),expires:/^\d{4}-\d{2}-\d{2}$/.test(x.expires||"")?x.expires:"",date:String(x.date||"").slice(0,40)}));
+      saved.boards[kind]=[...clean,...(saved.boards[kind]||[])].slice(0,100);persist();render();
+    }).catch(()=>alert("File schede non valido."));}
+});
+document.addEventListener("click",e=>{
+  const st=e.target.closest("[data-fanta-starter]"),cap=e.target.closest("[data-fanta-captain]"),exp=e.target.closest("[data-fanta-formation-export]");
+  if(st){const n=st.dataset.fantaStarter,f=saved.fantaFormation;
+    f.starters=f.starters.includes(n)?f.starters.filter(x=>x!==n):[...f.starters,n].slice(0,11);
+    if(!f.starters.includes(f.captain))f.captain="";persist();render();return}
+  if(cap){saved.fantaFormation.captain=cap.dataset.fantaCaptain;
+    if(!saved.fantaFormation.starters.includes(cap.dataset.fantaCaptain))saved.fantaFormation.starters=[...saved.fantaFormation.starters,cap.dataset.fantaCaptain].slice(0,11);
+    persist();render();return}
+  if(exp){downloadJson("piazzasportiva-formazione.json",{format:"piazzasportiva-fanta-formation-v1",formation:saved.fantaFormation,roster:saved.fanta});return}
+});
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable)return;
+  if(e.key==="/"&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();const s=$("#global-search");if(s)s.focus();return}
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){const k=e.key.toLowerCase();
+    if(k==="h"){e.preventDefault();navigate("home")}
+    else if(k==="g"){e.preventDefault();navigate("giocate")}
+    else if(k==="q"){e.preventDefault();navigate("quiz")}}
+});
 
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();

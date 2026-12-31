@@ -152,3 +152,17 @@ Restano bloccati: token football-data.org (errore 400 in anteprima,
 reinserimento pulito da verificare), icone PNG e workflow GitHub Actions
 (non caricabili dal connettore), merge su `main` in attesa di
 approvazione esplicita di Matteo.
+
+## Round 2 autonomo (31/12/2026, autorizzazione di Matteo)
+
+- **Le mie giocate multi-mese**: selettore Dicembre 2026 / Gennaio 2027
+  (predisposto, nessuna giocata inventata), statistiche, grafico, filtro,
+  copia e condivisione per mese selezionato.
+- **Ricerca globale estesa** (giocate/ROI, bacheche, formazione/capitano) e
+  **scorciatoie da tastiera**: `/` cerca, Alt+H home, Alt+G giocate,
+  Alt+Q quiz (disattivate durante la digitazione).
+- **Bacheche locali**: filtro testuale, data di scadenza con badge SCADUTA
+  e opzione "nascondi scadute", export e import JSON delle schede.
+- **Fantacalcio**: formazione salvabile con modulo, titolari (max 11),
+  capitano, conteggi per reparto ed export JSON.
+- Test: validate 59/59, unit 50/50. Nessun merge su main in questo round.
