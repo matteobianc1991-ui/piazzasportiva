@@ -23,3 +23,14 @@ Solo anteprima su branch `release/2.3`, draft PR. Pubblico 2.2 intoccato; pubbli
 - Backup mirato preferenze: export CSV delle chiavi locali PiazzaSportiva.
 ## Round 88
 - Cache `piazzasportiva-v2.3.88`, asset versionati, test aggiornati.
+
+## Round 89
+- Agenda locale: ricerca promemoria insensibile ad accenti/maiuscole, conteggio risultati, rimozione corretta anche con filtro attivo.
+## Round 90
+- Scenari pareggio live esportabili in CSV (RPM 2/5/10/20 €), stima educativa senza promesse.
+## Round 91
+- Trova una sezione: conteggio sezioni aggiornato mentre si filtra.
+## Round 92
+- Agenda locale esportabile in formato calendario ICS, con avviso di verificare gli orari alla fonte ufficiale.
+## Round 93
+- Riepilogo chiavi/dimensione dati locali nel backup preferenze; cache `piazzasportiva-v2.3.93`, asset versionati.

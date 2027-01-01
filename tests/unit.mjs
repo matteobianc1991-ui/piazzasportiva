@@ -302,9 +302,14 @@ t("round79 home giocate gennaio totale", ev(`home()`).includes("Gennaio 2027 e t
 t("round80 novita 2.3", ev(`whatsNew23Panel()`).includes("Novità 2.3") && ev(`project()`).includes("Novità 2.3"));
 t("round81 totali giocate calcolati", ev(`giocateTotals().count`)===22 && Math.abs(ev(`giocateTotals().utile`)-196.35)<0.001);
 t("round82 export totale giocate", ev(`giocatePage()`).includes("data-giocate-total-csv") && ev(`giocateTotalCsvRows().length`)===23);
-t("round83 versione cache 2.3", ev(`version23Panel()`).includes("v2.3.88"));
+t("round83 versione cache 2.3", ev(`version23Panel()`).includes("v2.3.93"));
 t("round84 agenda locale", ev(`agendaAdd("Partita paese","Domenica 15:00").length`)>=1 && ev(`agendaPanel()`).includes("agenda-title") && ev(`agendaPanel()`).includes("data-agenda-csv"));
 t("round85 pareggio traffico", ev(`trafficBreakEven(3500,5,17).needed`)===3400 && ev(`trafficPanel()`).includes("nessuna promessa"));
 t("round86 trova sezione", ev(`sectionFinderPanel()`).includes("section-finder") && ev(`project()`).includes("Trova una sezione"));
 t("round87 backup preferenze", ev(`prefsBackupPanel()`).includes("data-prefs-csv") && ev(`prefsBackupRows()[0][0]`)==="Chiave");
 t("round88 progetto nuove funzioni", ev(`project()`).includes("agenda sportiva") && ev(`project()`).includes("live a pagamento") && ev(`project()`).includes("Backup mirato"));
+t("round89 agenda ricerca", ev(`agendaFiltered([{title:"Allenamento",day:"Lunedì"},{title:"Partita",day:"Domenica"}],"domenica").length`)===1 && ev(`agendaPanel()`).includes("agenda-search"));
+t("round90 scenari traffico export", ev(`trafficScenarioRows(17)[2][1]`)===3400 && ev(`trafficPanel()`).includes("data-traffic-csv"));
+t("round91 trova sezione conteggio", ev(`sectionFinderPanel()`).includes("section-finder-count"));
+t("round92 agenda ics locale", ev(`agendaIcs()`).includes("BEGIN:VCALENDAR") && ev(`agendaPanel()`).includes("data-agenda-ics"));
+t("round93 riepilogo preferenze e cache", ev(`prefsBackupPanel()`).includes("Chiavi locali") && ev(`version23Panel()`).includes("v2.3.93"));
