@@ -26,4 +26,12 @@ Solo anteprima su branch `release/2.5`, draft PR. Pubblico 2.4 intoccato; pubbli
 - 147: idee contenuti settimanale originali con verifiche, export CSV.
 - 148: cache `piazzasportiva-v2.5.148`, asset versionati, salute/checklist allineati.
 
+## Round 149-153
+
+- 149: mediana traffico misurato locale (minimo/massimo), export CSV.
+- 150: checklist media kit sponsor, nessun invio/prezzo inventato, export CSV.
+- 151: utile cumulativo giocate descrittivo 18+, export CSV.
+- 152: calendario contenuti locale a 0 €, export CSV.
+- 153: cache `piazzasportiva-v2.5.153`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.
