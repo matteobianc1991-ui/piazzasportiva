@@ -291,3 +291,9 @@ t("round68 nessun tracciamento invito", ev(`shareToolkitPanel()`).includes("ness
 t("round69 audit dati locali", ev(`localDataPanel()`).includes("Dati locali") && ev(`localDataPanel()`).includes("data-export-local-audit") && ev(`localDataAudit().count`)>=0);
 t("round70 condividi sezione senza tracciamento", ev(`sectionSharePanel()`).includes("Condividi questa sezione") && ev(`sectionSharePanel()`).includes("data-print-section") && !ev(`sectionSharePanel()`).includes("utm_"));
 t("round73 salute sito zero euro", ev(`siteHealthPanel()`).includes("Salute del sito") && ev(`siteHealthPanel()`).includes("0 €") && ev(`project()`).includes("Salute del sito"));
+
+t("round74 centro audit sicurezza", ev(`auditCenterPanel()`).includes("Centro audit locale") && ev(`auditCenterPanel()`).includes("security-audit.mjs"));
+t("round75 audit pwa elencato", ev(`auditCenterPanel()`).includes("pwa-audit.mjs") && ev(`auditTools.length`)===7);
+t("round76 checklist rilascio", ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.2") && ev(`releaseReadinessRows().length`)===8);
+t("round77 export checklist locale", ev(`readinessMarkdown()`).includes("Decisione di Matteo") && ev(`releaseReadinessPanel()`).includes("data-export-readiness-csv"));
+t("round78 audit completo e progetto", ev(`auditCenterPanel()`).includes("audit-all.mjs") && ev(`project()`).includes("Centro audit locale") && ev(`project()`).includes("Preparazione al rilascio"));

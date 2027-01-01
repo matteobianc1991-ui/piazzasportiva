@@ -153,3 +153,15 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 73
 - Pannello Salute del sito in #progetto: budget 0 €, analytics/live/widget non attivi, dati solo locali. Cache piazzasportiva-v2.2.73.
 - Round 69-73 in un'unica snapshot su release/2.2.
+
+## Round 74
+- Audit sicurezza locale tools/security-audit.mjs: header, CSP senza unsafe-inline/eval, segreti, target _blank noopener, /api/ mai in cache.
+## Round 75
+- Audit PWA locale tools/pwa-audit.mjs: manifest, icone dichiarate, cache e asset versionati coerenti, shell offline.
+## Round 76
+- Centro audit locale in #progetto: comandi copiabili per link/SEO/accessibilità/performance/sicurezza/PWA, 0 €.
+## Round 77
+- Checklist preparazione rilascio 2.2 in #progetto con stati onesti e blocchi manuali, export Markdown/CSV locale.
+## Round 78
+- Audit completo tools/audit-all.mjs (6 audit in sequenza). Cache piazzasportiva-v2.2.78.
+- Round 74-78 in un'unica snapshot su release/2.2, solo anteprima, nessuna pubblicazione.
