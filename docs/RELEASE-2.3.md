@@ -45,3 +45,14 @@ Solo anteprima su branch `release/2.3`, draft PR. Pubblico 2.2 intoccato; pubbli
 - Backup preferenze anche in JSON e dimensione locale corretta nel riepilogo.
 ## Round 98
 - Export CSV salute del sito, pannello Versione e cache in Stato del progetto; cache `piazzasportiva-v2.3.98`, asset versionati.
+
+## Round 99
+- Agenda locale ordinabile A–Z/Z–A/inserimento (solo lettura) e copia agenda in testo, nessun invio.
+## Round 100
+- Scenario live su 12 mesi dai valori salvati e ripristino scenario di esempio; stima educativa, nessuna promessa.
+## Round 101
+- Sezioni essenziali con scorciatoie, export Markdown ed elenco copiabile senza tracciamento.
+## Round 102
+- Ripristino backup preferenze JSON con validazione: solo chiavi locali PiazzaSportiva, nessun invio/account.
+## Round 103
+- Cache `piazzasportiva-v2.3.103`, asset versionati, pannello versione/salute allineati.

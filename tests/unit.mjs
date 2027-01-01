@@ -302,7 +302,7 @@ t("round79 home giocate gennaio totale", ev(`home()`).includes("Gennaio 2027 e t
 t("round80 novita 2.3", ev(`whatsNew23Panel()`).includes("Novità 2.3") && ev(`project()`).includes("Novità 2.3"));
 t("round81 totali giocate calcolati", ev(`giocateTotals().count`)===22 && Math.abs(ev(`giocateTotals().utile`)-196.35)<0.001);
 t("round82 export totale giocate", ev(`giocatePage()`).includes("data-giocate-total-csv") && ev(`giocateTotalCsvRows().length`)===23);
-t("round83 versione cache 2.3", ev(`version23Panel()`).includes("v2.3.98"));
+t("round83 versione cache 2.3", ev(`version23Panel()`).includes("v2.3.103"));
 t("round84 agenda locale", ev(`agendaAdd("Partita paese","Domenica 15:00").length`)>=1 && ev(`agendaPanel()`).includes("agenda-title") && ev(`agendaPanel()`).includes("data-agenda-csv"));
 t("round85 pareggio traffico", ev(`trafficBreakEven(3500,5,17).needed`)===3400 && ev(`trafficPanel()`).includes("nessuna promessa"));
 t("round86 trova sezione", ev(`sectionFinderPanel()`).includes("section-finder") && ev(`project()`).includes("Trova una sezione"));
@@ -312,9 +312,15 @@ t("round89 agenda ricerca", ev(`agendaFiltered([{title:"Allenamento",day:"Luned�
 t("round90 scenari traffico export", ev(`trafficScenarioRows(17)[2][1]`)===3400 && ev(`trafficPanel()`).includes("data-traffic-csv"));
 t("round91 trova sezione conteggio", ev(`sectionFinderPanel()`).includes("section-finder-count"));
 t("round92 agenda ics locale", ev(`agendaIcs()`).includes("BEGIN:VCALENDAR") && ev(`agendaPanel()`).includes("data-agenda-ics"));
-t("round93 riepilogo preferenze e cache", ev(`prefsBackupPanel()`).includes("Chiavi locali") && ev(`version23Panel()`).includes("v2.3.98"));
+t("round93 riepilogo preferenze e cache", ev(`prefsBackupPanel()`).includes("Chiavi locali") && ev(`version23Panel()`).includes("v2.3.103"));
 t("round94 agenda senza duplicati e svuota", ev(`agendaAdd("Test duplicato","Domenica").length`)===ev(`agendaAdd("test duplicato","domenica").length`) && ev(`agendaPanel()`).includes("data-agenda-clear"));
 t("round95 scenario traffico salvato locale", ev(`trafficSave(4000,5,17).visits`)===4000 && ev(`trafficSaved().visits`)===4000 && ev(`trafficPanel()`).includes("data-traffic-save"));
 t("round96 export elenco sezioni", ev(`sectionCsvRows().length`)>10 && ev(`sectionFinderPanel()`).includes("data-sections-csv"));
 t("round97 backup preferenze json e dimensione", ev(`JSON.parse(prefsBackupJson()).app`)==="PiazzaSportiva" && typeof ev(`prefsSummary().bytes`)==="number" && ev(`prefsBackupPanel()`).includes("data-prefs-json"));
-t("round98 salute sito export e versione progetto", ev(`siteHealthRows().length`)===7 && ev(`siteHealthPanel()`).includes("data-health-csv") && ev(`project()`).includes("Versione e cache") && ev(`version23Panel()`).includes("v2.3.98"));
+t("round98 salute sito export e versione progetto", ev(`siteHealthRows().length`)===7 && ev(`siteHealthPanel()`).includes("data-health-csv") && ev(`project()`).includes("Versione e cache") && ev(`version23Panel()`).includes("v2.3.103"));
+
+t("round99 agenda ordinabile e testo", ev(`agendaSorted([{title:"Zeta",day:"Lunedì"},{title:"Alfa",day:"Domenica"}],"az")[0].title`)==="Alfa" && ev(`agendaToolsPanel()`).includes("data-agenda-copy") && ev(`project()`).includes("Ordina e condividi"));
+t("round100 traffico annuale e reset", ev(`trafficAnnual(3500,5,17).costYear`)===204 && ev(`trafficAnnualPanel()`).includes("12 mesi") && ev(`trafficAnnualPanel()`).includes("data-traffic-reset"));
+t("round101 sezioni essenziali markdown", ev(`sectionsMarkdown()`).includes("#calcio-italiano") && ev(`essentialPanel()`).includes("data-sections-md") && !ev(`sectionsMarkdown()`).includes("utm_"));
+t("round102 ripristino backup validato", ev(`restorePrefsData({app:"Altro",data:{}}).ok`)===false && ev(`restorePanel()`).includes("prefs-restore-file") && ev(`project()`).includes("Ripristina backup"));
+t("round103 cache e salute aggiornate", ev(`version23Panel()`).includes("v2.3.103") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.3.103");
