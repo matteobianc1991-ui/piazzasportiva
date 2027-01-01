@@ -243,5 +243,20 @@ t("Eventi in piazza senza spam round46", ev(`extraPanels("community")`).includes
 t("Statistiche citate nelle notizie round47", ev(`extraPanels("notizie")`).includes("Statistiche citate nelle notizie"));
 t("Musei e sale trofei round47", ev(`extraPanels("storia")`).includes("Musei e sale trofei"));
 t("Controllo qualità prima del lancio round47", ev(`extraPanels("progetto")`).includes("Controllo qualità prima del lancio"));
+t("La piazza in tasca: usare il telefono bene round48", ev(`extraPanels("home")`).includes("La piazza in tasca: usare il telefono bene"));
+t("Giornate regolari e turni infrasettimanali round48", ev(`extraPanels("risultati")`).includes("Giornate regolari e turni infrasettimanali"));
+t("Colori sociali e maglie senza loghi round48", ev(`extraPanels("squadre")`).includes("Colori sociali e maglie senza loghi"));
+t("Coppe nazionali e categorie round49", ev(`extraPanels("calcio-italiano")`).includes("Coppe nazionali e categorie"));
+t("Arbitri e ufficiali di gara round49", ev(`extraPanels("multisport")`).includes("Arbitri e ufficiali di gara"));
+t("Fotografie sportive e diritti round49", ev(`extraPanels("media")`).includes("Fotografie sportive e diritti"));
+t("Mercato di riparazione senza fretta round50", ev(`extraPanels("fanta")`).includes("Mercato di riparazione senza fretta"));
+t("Pagelle e statistiche insieme round50", ev(`extraPanels("pagelle")`).includes("Pagelle e statistiche insieme"));
+t("Imparare dagli errori del quiz round50", ev(`extraPanels("quiz")`).includes("Imparare dagli errori del quiz"));
+t("Accompagnatori e assistenza in tribuna round51", ev(`extraPanels("inclusione")`).includes("Accompagnatori e assistenza in tribuna"));
+t("Campetti di quartiere e cura degli spazi round51", ev(`extraPanels("locale")`).includes("Campetti di quartiere e cura degli spazi"));
+t("Foto e privacy nelle bacheche round51", ev(`extraPanels("community")`).includes("Foto e privacy nelle bacheche"));
+t("Social network e notizie sportive round52", ev(`extraPanels("notizie")`).includes("Social network e notizie sportive"));
+t("Albi d'oro e verifiche incrociate round52", ev(`extraPanels("storia")`).includes("verifiche incrociate"));
+t("Dopo la 2.2: cosa resta da decidere round52", ev(`extraPanels("progetto")`).includes("Dopo la 2.2: cosa resta da decidere"));
 console.log("unit done");
 

@@ -85,3 +85,15 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 47
 - Statistiche citate nelle notizie (#notizie); Musei e sale trofei (#storia); Controllo qualità prima del lancio (#progetto)
 - Round 43-47 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.47.
+
+## Round 48
+- La piazza in tasca (#home); Giornate regolari e turni infrasettimanali (#risultati); Colori sociali e maglie senza loghi (#squadre)
+## Round 49
+- Coppe nazionali e categorie (#calcio-italiano); Arbitri e ufficiali di gara (#multisport); Fotografie sportive e diritti (#media)
+## Round 50
+- Mercato di riparazione senza fretta (#fanta); Pagelle e statistiche insieme (#pagelle); Imparare dagli errori del quiz (#quiz)
+## Round 51
+- Accompagnatori e assistenza in tribuna (#inclusione); Campetti di quartiere (#locale); Foto e privacy nelle bacheche (#community)
+## Round 52
+- Social network e notizie sportive (#notizie); Albi d'oro e verifiche incrociate (#storia); Dopo la 2.2: cosa resta da decidere (#progetto)
+- Round 48-52 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.52.
