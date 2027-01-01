@@ -10,4 +10,12 @@ Solo anteprima su branch `release/2.5`, draft PR. Pubblico 2.4 intoccato; pubbli
 - 137: registro traffico mensile locale (solo visite misurate, nessun analytics attivo), export CSV.
 - 138: cache `piazzasportiva-v2.5.138`, asset versionati, salute/checklist allineati.
 
+## Round 139-143
+
+- 139: riepilogo traffico misurato locale (totale/media/miglior mese), export CSV.
+- 140: messaggi sponsor locali pronti da copiare, nessun invio/prezzo inventato.
+- 141: giocate per fascia di puntata, descrittivo 18+, export CSV.
+- 142: checklist contenuti settimanale locale, export CSV.
+- 143: cache `piazzasportiva-v2.5.143`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.
