@@ -180,7 +180,7 @@ t("Guardare legalmente round35", ev(`extraPanels("media")`).includes("Guardare l
 t("Asta preparare lista round36", ev(`extraPanels("fanta")`).includes("Asta: preparare la lista"));
 t("Cultura sportiva round36", ev(`extraPanels("quiz")`).includes("Cultura sportiva"));
 t("Sport e disabilita round36", ev(`extraPanels("inclusione")`).includes("Sport e disabilita"));
-t("Trovare societa round37", ev(`extraPanels("locale")`).includes("Trovare una societa"));
+t("Trovare società round37", ev(`extraPanels("locale")`).includes("Trovare una società"));
 t("Discussioni rispettose round37", ev(`extraPanels("community")`).includes("Discussioni rispettose"));
 t("Anteprima e pubblicazione round37", ev(`extraPanels("progetto")`).includes("Anteprima e pubblicazione"));
 t("fn token assente 503 not_configured", r.status===503 && body.error==="not_configured");
