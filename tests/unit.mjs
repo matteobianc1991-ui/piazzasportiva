@@ -228,5 +228,20 @@ t("Bacheche locali: usarle bene round41", ev(`extraPanels("community")`).include
 t("Interviste: contesto round42", ev(`extraPanels("notizie")`).includes("Interviste: contesto"));
 t("Record: come citarli round42", ev(`extraPanels("storia")`).includes("Record: come citarli"));
 t("Verso la pubblicazione 2.2 round42", ev(`extraPanels("progetto")`).includes("Verso la pubblicazione 2.2"));
+t("Inverno sportivo in piazza round43", ev(`extraPanels("home")`).includes("Inverno sportivo in piazza"));
+t("Orari e fusi nelle gare round43", ev(`extraPanels("risultati")`).includes("Orari e fusi nelle gare"));
+t("Derby e rivalità rispettose round43", ev(`extraPanels("squadre")`).includes("Derby e rivalità rispettose"));
+t("Giovanili e prime squadre round44", ev(`extraPanels("calcio-italiano")`).includes("Giovanili e prime squadre"));
+t("Sport outdoor e meteo round44", ev(`extraPanels("multisport")`).includes("Sport outdoor e meteo"));
+t("Radio e cronache audio round44", ev(`extraPanels("media")`).includes("Radio e cronache audio"));
+t("Capitano e vice al fantacalcio round45", ev(`extraPanels("fanta")`).includes("Capitano e vice al fantacalcio"));
+t("Pagelle dopo una sconfitta round45", ev(`extraPanels("pagelle")`).includes("Pagelle dopo una sconfitta"));
+t("Quiz in famiglia round45", ev(`extraPanels("quiz")`).includes("Quiz in famiglia"));
+t("Trasporti per andare a giocare round46", ev(`extraPanels("inclusione")`).includes("Trasporti per andare a giocare"));
+t("Palestre scolastiche e orari round46", ev(`extraPanels("locale")`).includes("Palestre scolastiche e orari"));
+t("Eventi in piazza senza spam round46", ev(`extraPanels("community")`).includes("Eventi in piazza senza spam"));
+t("Statistiche citate nelle notizie round47", ev(`extraPanels("notizie")`).includes("Statistiche citate nelle notizie"));
+t("Musei e sale trofei round47", ev(`extraPanels("storia")`).includes("Musei e sale trofei"));
+t("Controllo qualità prima del lancio round47", ev(`extraPanels("progetto")`).includes("Controllo qualità prima del lancio"));
 console.log("unit done");
 

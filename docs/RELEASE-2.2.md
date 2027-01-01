@@ -73,3 +73,15 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 42
 - Interviste contesto (#notizie); Record citazioni (#storia); Verso pubblicazione 2.2 (#progetto)
 - Round 38-42 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.42.
+
+## Round 43
+- Inverno sportivo in piazza (#home); Orari e fusi nelle gare (#risultati); Derby e rivalità rispettose (#squadre)
+## Round 44
+- Giovanili e prime squadre (#calcio-italiano); Sport outdoor e meteo (#multisport); Radio e cronache audio (#media)
+## Round 45
+- Capitano e vice al fantacalcio (#fanta); Pagelle dopo una sconfitta (#pagelle); Quiz in famiglia (#quiz)
+## Round 46
+- Trasporti per andare a giocare (#inclusione); Palestre scolastiche e orari (#locale); Eventi in piazza senza spam (#community)
+## Round 47
+- Statistiche citate nelle notizie (#notizie); Musei e sale trofei (#storia); Controllo qualità prima del lancio (#progetto)
+- Round 43-47 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.47.
