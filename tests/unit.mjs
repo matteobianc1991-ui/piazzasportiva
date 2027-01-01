@@ -45,7 +45,7 @@ t("fanta roster render", ev(`fantaRoster()`).includes("Portieri"));
 t("backup panel render", ev(`backupPanel()`).includes("Esporta backup"));
 t("sources registry", ev(`sources()`).includes("Registro fonti verificate"));
 t("legal regole", ev(`legal()`).includes("Regole della piazza"));
-t("project v2.4", ev(`project()`).includes("Versione 2.4"));
+t("project v2.5", ev(`project()`).includes("Versione 2.5"));
 t("quiz ampliato", ev(`quizQuestions.length`)>=20);
 t("pagelle render", ev(`pagellePage()`).includes("Nuova pagella") && ev(`pagellePage()`).includes("medie personali"));
 t("pagelle medie", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:7,note:"",date:""},{player:"A B",team:"X",match:"N",vote:5,note:"",date:""}];return pagellePage().includes(">6<")||pagellePage().includes("6")})()`));
@@ -294,15 +294,15 @@ t("round73 salute sito zero euro", ev(`siteHealthPanel()`).includes("Salute del 
 
 t("round74 centro audit sicurezza", ev(`auditCenterPanel()`).includes("Centro audit locale") && ev(`auditCenterPanel()`).includes("security-audit.mjs"));
 t("round75 audit pwa elencato", ev(`auditCenterPanel()`).includes("pwa-audit.mjs") && ev(`auditTools.length`)===7);
-t("round76 checklist rilascio", ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.4") && ev(`releaseReadinessRows().length`)===8);
+t("round76 checklist rilascio", ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.5") && ev(`releaseReadinessRows().length`)===8);
 t("round77 export checklist locale", ev(`readinessMarkdown()`).includes("Decisione di Matteo") && ev(`releaseReadinessPanel()`).includes("data-export-readiness-csv"));
 t("round78 audit completo e progetto", ev(`auditCenterPanel()`).includes("audit-all.mjs") && ev(`project()`).includes("Centro audit locale") && ev(`project()`).includes("Preparazione al rilascio"));
 
 t("round79 home giocate gennaio totale", ev(`home()`).includes("Gennaio 2027 e totale registro +196,35") && !ev(`home()`).includes("Registro dicembre 2026, copiabile"));
-t("round80 novita 2.3", ev(`whatsNew24Panel()`).includes("Novità 2.4") && ev(`project()`).includes("Novità 2.4"));
+t("round80 novita 2.3", ev(`whatsNew24Panel()`).includes("Novità 2.5") && ev(`project()`).includes("Novità 2.5"));
 t("round81 totali giocate calcolati", ev(`giocateTotals().count`)===22 && Math.abs(ev(`giocateTotals().utile`)-196.35)<0.001);
 t("round82 export totale giocate", ev(`giocatePage()`).includes("data-giocate-total-csv") && ev(`giocateTotalCsvRows().length`)===23);
-t("round83 versione cache 2.3", ev(`version24Panel()`).includes("v2.4.133"));
+t("round83 versione cache 2.3", ev(`version24Panel()`).includes("v2.5.138"));
 t("round84 agenda locale", ev(`agendaAdd("Partita paese","Domenica 15:00").length`)>=1 && ev(`agendaPanel()`).includes("agenda-title") && ev(`agendaPanel()`).includes("data-agenda-csv"));
 t("round85 pareggio traffico", ev(`trafficBreakEven(3500,5,17).needed`)===3400 && ev(`trafficPanel()`).includes("nessuna promessa"));
 t("round86 trova sezione", ev(`sectionFinderPanel()`).includes("section-finder") && ev(`project()`).includes("Trova una sezione"));
@@ -312,53 +312,59 @@ t("round89 agenda ricerca", ev(`agendaFiltered([{title:"Allenamento",day:"Luned�
 t("round90 scenari traffico export", ev(`trafficScenarioRows(17)[2][1]`)===3400 && ev(`trafficPanel()`).includes("data-traffic-csv"));
 t("round91 trova sezione conteggio", ev(`sectionFinderPanel()`).includes("section-finder-count"));
 t("round92 agenda ics locale", ev(`agendaIcs()`).includes("BEGIN:VCALENDAR") && ev(`agendaPanel()`).includes("data-agenda-ics"));
-t("round93 riepilogo preferenze e cache", ev(`prefsBackupPanel()`).includes("Chiavi locali") && ev(`version24Panel()`).includes("v2.4.133"));
+t("round93 riepilogo preferenze e cache", ev(`prefsBackupPanel()`).includes("Chiavi locali") && ev(`version24Panel()`).includes("v2.5.138"));
 t("round94 agenda senza duplicati e svuota", ev(`agendaAdd("Test duplicato","Domenica").length`)===ev(`agendaAdd("test duplicato","domenica").length`) && ev(`agendaPanel()`).includes("data-agenda-clear"));
 t("round95 scenario traffico salvato locale", ev(`trafficSave(4000,5,17).visits`)===4000 && ev(`trafficSaved().visits`)===4000 && ev(`trafficPanel()`).includes("data-traffic-save"));
 t("round96 export elenco sezioni", ev(`sectionCsvRows().length`)>10 && ev(`sectionFinderPanel()`).includes("data-sections-csv"));
 t("round97 backup preferenze json e dimensione", ev(`JSON.parse(prefsBackupJson()).app`)==="PiazzaSportiva" && typeof ev(`prefsSummary().bytes`)==="number" && ev(`prefsBackupPanel()`).includes("data-prefs-json"));
-t("round98 salute sito export e versione progetto", ev(`siteHealthRows().length`)===7 && ev(`siteHealthPanel()`).includes("data-health-csv") && ev(`project()`).includes("Versione e cache") && ev(`version24Panel()`).includes("v2.4.133"));
+t("round98 salute sito export e versione progetto", ev(`siteHealthRows().length`)===7 && ev(`siteHealthPanel()`).includes("data-health-csv") && ev(`project()`).includes("Versione e cache") && ev(`version24Panel()`).includes("v2.5.138"));
 
 t("round99 agenda ordinabile e testo", ev(`agendaSorted([{title:"Zeta",day:"Lunedì"},{title:"Alfa",day:"Domenica"}],"az")[0].title`)==="Alfa" && ev(`agendaToolsPanel()`).includes("data-agenda-copy") && ev(`project()`).includes("Ordina e condividi"));
 t("round100 traffico annuale e reset", ev(`trafficAnnual(3500,5,17).costYear`)===204 && ev(`trafficAnnualPanel()`).includes("12 mesi") && ev(`trafficAnnualPanel()`).includes("data-traffic-reset"));
 t("round101 sezioni essenziali markdown", ev(`sectionsMarkdown()`).includes("#calcio-italiano") && ev(`essentialPanel()`).includes("data-sections-md") && !ev(`sectionsMarkdown()`).includes("utm_"));
 t("round102 ripristino backup validato", ev(`restorePrefsData({app:"Altro",data:{}}).ok`)===false && ev(`restorePanel()`).includes("prefs-restore-file") && ev(`project()`).includes("Ripristina backup"));
-t("round103 cache e salute aggiornate", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round103 cache e salute aggiornate", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
 
-t("round104 novita 2.4", ev(`whatsNew24Panel()`).includes("Novità 2.4") && ev(`project()`).includes("Novità 2.4"));
+t("round104 novita 2.4", ev(`whatsNew24Panel()`).includes("Novità 2.5") && ev(`project()`).includes("Novità 2.5"));
 t("round105 import agenda testo", ev(`agendaImportParse("Allenamento; Lunedi").length`)===1 && ev(`agendaImportPanel()`).includes("data-agenda-import") && ev(`project()`).includes("Importa agenda"));
 t("round106 crescita traffico scenario", ev(`trafficGrowth(1000,10,12)[11].visits`)===2853 && ev(`trafficGrowthPanel()`).includes("non una previsione"));
 t("round107 sezioni fissate locali", ev(`pinnedToggle("talenti").includes("talenti")`) && ev(`pinnedSectionsPanel()`).includes("data-pin-section") && ev(`project()`).includes("Sezioni fissate"));
-t("round108 versione cache salute 2.4", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133" && ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.4"));
+t("round108 versione cache salute 2.4", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138" && ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.5"));
 
-t("round108 stato pubblico 2.3 anteprima 2.4", ev(`project()`).includes("sito pubblico 2.3") && ev(`whatsNew24Panel()`).includes("pubblico resta la 2.3"));
+t("round108 stato pubblico 2.4 anteprima 2.5", ev(`project()`).includes("sito pubblico 2.4") && ev(`whatsNew24Panel()`).includes("pubblico resta la 2.4"));
 
 t("round109 fissate export azzera", ev(`pinnedToolsPanel()`).includes("data-pinned-csv") && ev(`pinnedCsvRows()[0][0]`)==="Sezione" && ev(`project()`).includes("Le tue sezioni fissate"));
 t("round110 agenda in numeri", ev(`agendaStats([{title:"A",day:"Domenica 15"},{title:"B",day:"Domenica 18"}]).top[1]`)===2 && ev(`agendaStatsPanel()`).includes("data-agenda-stats-csv"));
 t("round111 decisione live zero euro", ev(`trafficDecision(1000,5,17).label`)==="Restare a 0 €" && ev(`trafficDecision(5000,5,17).ready`)===true && ev(`trafficDecisionPanel()`).includes("traffico misurato"));
 t("round112 pulizia locale selettiva", ev(`localCleanupPanel()`).includes("data-clean-recent") && ev(`localCleanupPanel()`).includes("data-clean-traffic") && ev(`project()`).includes("Pulizia dati locali"));
-t("round113 cache salute 2.4.118", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round113 cache salute 2.4.118", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
 
 t("round114 agenda markdown locale", ev(`agendaMarkdown()`).includes("agenda sportiva locale") && ev(`agendaMarkdownPanel()`).includes("data-agenda-md") && ev(`project()`).includes("Agenda in Markdown"));
 t("round115 fissate riordinabili", ev(`pinnedMove("talenti",-1).length`)>=1 && ev(`pinnedOrderPanel()`).includes("Ordine delle sezioni fissate"));
 t("round116 sensibilita pareggio", ev(`trafficSensitivityRows(17)[1][1]`)===3400 && ev(`trafficSensitivityPanel()`).includes("data-traffic-sensitivity-csv"));
 t("round117 riepilogo locale", typeof ev(`localStorageSummary().keys`)==="number" && ev(`localSummaryPanel()`).includes("data-clean-agenda"));
-t("round118 cache salute 2.4.118", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round118 cache salute 2.4.118", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
 
 t("round119 ultima giocata home e giocate", ev(`home()`).includes("latest-bet") && ev(`home()`).includes("Bnei Yehuda") && ev(`giocatePage()`).indexOf("latest-bet")<ev(`giocatePage()`).indexOf("data-giocate-mese") && ev(`latestGiocata().date`)==="2027-01-01");
 t("round120 copia condividi ultima giocata", ev(`latestGiocataPanel("home")`).includes("data-copy-latest-giocata") && ev(`latestGiocataPanel("home")`).includes("data-share-latest-giocata") && ev(`latestGiocataText()`).includes("+20,15")===false && ev(`latestGiocataText()`).includes("20,15") && ev(`latestGiocataText()`).includes("nessuna garanzia"));
 t("round121 ultime cinque giocate", ev(`giocateRecentSummary(5).count`)===5 && ev(`giocateRecentPanel()`).includes("Ultime 5 giocate") && ev(`giocatePage()`).includes("Ultime 5 giocate"));
 t("round122 etichetta giocata oggi e ricerca", ev(`latestGiocataLabel("2027-01-01")`)==="Giocata di oggi" && ev(`latestGiocataLabel("2027-01-02")`)==="Ultima giocata registrata");
-t("round123 cache salute 2.4.123", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round123 cache salute 2.4.123", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
 
 t("round124 serie registro", ev(`giocateStreak().current`)>=1 && ev(`giocateStreakPanel()`).includes("Serie del registro") && ev(`giocatePage()`).includes("Serie del registro"));
 t("round125 medie registro", ev(`giocateAverages().count`)===22 && ev(`giocateAveragesPanel()`).includes("puntata media"));
 t("round126 export ultime cinque", ev(`giocateRecentExportPanel()`).includes("data-giocate-recent-csv") && ev(`giocateRecentText()`).includes("nessuna garanzia"));
 t("round127 checklist aggiornamento registro", ev(`giocateUpdateChecklist().length`)===4 && ev(`giocateUpdatePanel()`).includes("nessuna giocata viene inventata"));
-t("round128 cache salute 2.4.133", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round128 cache salute 2.5.138", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
 
 t("round129 estremi registro", ev(`giocateExtremes().best.profit`)>0 && ev(`giocateExtremesPanel()`).includes("Migliore e peggiore"));
 t("round130 confronto mesi", ev(`giocateMonthSummary(giocateGennaio).count`)===1 && ev(`giocateMonthsPanel()`).includes("Confronto tra mesi"));
 t("round131 registro markdown", ev(`giocateMarkdown()`).includes("nessuna garanzia") && ev(`giocateMarkdownPanel()`).includes("data-giocate-md"));
 t("round132 budget gennaio", ev(`giocateBudget().remaining`)===125 && ev(`giocateBudgetPanel()`).includes("non è un invito"));
-t("round133 cache salute 2.4.133", ev(`version24Panel()`).includes("v2.4.133") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.4.133");
+t("round133 cache salute 2.5.138", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
+
+t("round134 novita 2.5 pubblico 2.4", ev(`whatsNew24Panel()`).includes("Novità 2.5") && ev(`project()`).includes("sito pubblico 2.4"));
+t("round135 giocate giorni settimana", ev(`giocateWeekdayRows().reduce((s,r)=>s+r[1],0)`)===22 && ev(`giocateWeekdayPanel()`).includes("data-giocate-weekday-csv"));
+t("round136 sponsor checklist locale", ev(`sponsorOutreachRows().length`)===5 && ev(`sponsorOutreachPanel()`).includes("nessun prezzo inventato"));
+t("round137 registro traffico locale", ev(`trafficLogPanel()`).includes("traffic-log-month") && ev(`project()`).includes("Registro traffico mensile"));
+t("round138 cache salute 2.5.138", ev(`version24Panel()`).includes("v2.5.138") && ev(`siteHealthRows().at(-1)[1]`)==="piazzasportiva-v2.5.138");
