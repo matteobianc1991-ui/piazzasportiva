@@ -41,7 +41,7 @@ try { new Function(sw); check("sintassi sw.js", true); } catch (e) { check("sint
 // Route: ogni sezione in navigazione deve essere gestita dal render
 const navIds = [...html.matchAll(/\["([a-z-]+)","[^"]*","[^"]*"\]/g)].map(m => m[1]);
 const planned = ["pagelle","media","storia","inclusione"];
-const handled = new Set(["home","risultati","aggiornati","giocate","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti",...planned]);
+const handled = new Set(["home","risultati","aggiornati","giocate","minori","calcio-italiano","segnalazioni","squadre","community","notizie","statistiche","analisi-dati","corner","fanta","simulazioni","quote","locale","quiz","profilo","progetto","fonti","legale","europa","multisport","confronto","copertura","annunci","eventi","talenti","mercato","lavoro","impianti","sponsor","sponsor-name","sponsor-city","sponsor-interest",...planned]);
 const missing = [...new Set(navIds)].filter(id => id.length > 2 && !handled.has(id) && !["true","false"].includes(id));
 check("tutte le route di navigazione gestite", missing.length === 0, missing.join(","));
 
@@ -62,8 +62,8 @@ check("fonti archivio locale solo HTTPS", !badUrl);
 const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
 check("manifest nome/icone", manifest.name === "PiazzaSportiva" && Array.isArray(manifest.icons) && manifest.icons.length >= 1);
 check("manifest icone PNG 192/512/maskable", ["icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"].every(src => manifest.icons.some(i => i.src === src)));
-check("versione 2.1 coerente", html.includes("BETA 2.1") && html.includes("Versione 2.1"));
-check("service worker cache v2.1.25 asset versionati", sw.includes("piazzasportiva-v2.1.25") && html.includes("assets/features.js?v=2.1.25"));
+check("versione 2.2 coerente", html.includes("BETA 2.2") && html.includes("Versione 2.2"));
+check("service worker cache v2.2.78 asset versionati", sw.includes("piazzasportiva-v2.2.78") && html.includes("assets/features.js?v=2.2.78"));
 check("preconnect fonti dati", html.includes('rel="preconnect" href="https://api.openligadb.de"'));
 check("nessuna pagina segnaposto pagelle/media/storia/inclusione", ["pagellePage","mediaPage","storiaPage","inclusionePage"].every(f => html.includes("function " + f)));
 
@@ -93,5 +93,9 @@ check("429 gestito onestamente", fn.includes("rate_limited"));
 check("service worker non cacha /api/", sw.includes('url.pathname.startsWith("/api/")'));
 check("CSP same-origin copre /api/ senza origini nuove", headers.includes("connect-src 'self'") && !headers.includes("api.football-data.org"));
 
+check("link diretti live solo collegamenti", ["https://www.diretta.it/","https://www.sofascore.com/it/","https://www.futbol24.com/"].every(u=>html.includes(u)) && html.includes("collega soltanto") && html.includes("non fa scraping"));
+check("analytics predisposto non attivo senza token/script", html.includes("Analytics predisposto, NON attivo") && !html.includes("static.cloudflareinsights.com") && !/data-cf-beacon/.test(html) && !headers.includes("cloudflareinsights"));
+check("sponsor locali senza prezzi inventati", html.includes("Sponsor locali") && html.includes("non pubblica prezzi") && html.includes("data-copy-sponsor"));
+check("SEO condivisione twitter/og", html.includes('name="twitter:title"') && html.includes('property="og:title"') && html.includes('rel="canonical"'));
 console.log(failures ? `\n${failures} controlli falliti` : "\nTutti i controlli superati");
 process.exit(failures ? 1 : 0);
