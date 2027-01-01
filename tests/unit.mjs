@@ -213,5 +213,20 @@ await fn.handleFootballRequest(req("competition=PL&resource=scorers"), {FOOTBALL
 r = await fn.handleFootballRequest(req("competition=PL&resource=scorers"), {FOOTBALL_DATA_TOKEN:"t"}, {cache:memCache, fetchImpl:countingFetch});
 body = await r.json();
 t("fn cache condivisa evita seconda chiamata", calls===1 && body.scorers[0].goals===3 && !JSON.stringify(body).includes("crest"));
+t("Gennaio in piazza round38", ev(`extraPanels("home")`).includes("Gennaio in piazza"));
+t("Squadre omonime round38", ev(`extraPanels("squadre")`).includes("Squadre omonime"));
+t("Talenti: risultati round38", ev(`extraPanels("talenti")`).includes("Talenti: risultati"));
+t("Coppe e playoff round39", ev(`extraPanels("calcio-italiano")`).includes("Coppe e playoff"));
+t("Attrezzatura: iniziare round39", ev(`extraPanels("multisport")`).includes("Attrezzatura: iniziare"));
+t("Highlights e riassunti round39", ev(`extraPanels("media")`).includes("Highlights e riassunti"));
+t("Mercato di riparazione round40", ev(`extraPanels("fanta")`).includes("Mercato di riparazione"));
+t("Pagelle: arbitro round40", ev(`extraPanels("pagelle")`).includes("Pagelle: arbitro"));
+t("Quiz: imparare round40", ev(`extraPanels("quiz")`).includes("Quiz: imparare"));
+t("Genitori a bordo campo round41", ev(`extraPanels("inclusione")`).includes("Genitori a bordo campo"));
+t("Campi e impianti round41", ev(`extraPanels("locale")`).includes("Campi e impianti"));
+t("Bacheche locali: usarle bene round41", ev(`extraPanels("community")`).includes("Bacheche locali: usarle bene"));
+t("Interviste: contesto round42", ev(`extraPanels("notizie")`).includes("Interviste: contesto"));
+t("Record: come citarli round42", ev(`extraPanels("storia")`).includes("Record: come citarli"));
+t("Verso la pubblicazione 2.2 round42", ev(`extraPanels("progetto")`).includes("Verso la pubblicazione 2.2"));
 console.log("unit done");
 
