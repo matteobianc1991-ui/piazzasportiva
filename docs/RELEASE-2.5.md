@@ -50,4 +50,12 @@ Solo anteprima su branch `release/2.5`, draft PR. Pubblico 2.4 intoccato; pubbli
 - 162: checklist archivio contenuti, export CSV.
 - 163: cache `piazzasportiva-v2.5.163`, asset versionati, salute/checklist allineati.
 
+## Round 164-168
+
+- 164: mesi di traffico misurato sopra il pareggio live indicativo e serie consecutiva, export CSV; sotto soglia 0 €.
+- 165: checklist trasparenza sponsor, nessun invio/prezzo inventato, export CSV.
+- 166: tassi del registro giocate (vinte, ritorno, ROI) descrittivi 18+, export CSV.
+- 167: checklist accessibilità contenuti, export CSV.
+- 168: cache `piazzasportiva-v2.5.168`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.
