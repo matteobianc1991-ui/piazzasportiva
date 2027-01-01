@@ -219,7 +219,7 @@ function multisportPage(){
   }).join("");
   return heading("Multisport","Ogni disciplina con le sue fonti ufficiali. I risultati automatici arrivano solo da fonti con licenza verificata: per gli altri sport, per ora, collegamenti diretti a federazioni e leghe.")
   +'<div class="notice">A costo zero e con licenze pulite non esiste oggi un live score multisport riutilizzabile. Preferiamo dirlo chiaramente piuttosto che copiare dati senza permesso.</div>'
-  +'<div class="panel"><div class="controls"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><label>Ordina<select id="multisport-sort">'+[["piazza","Ordine della piazza"],["az","Nome A-Z"]].map(([v,l])=>'<option value="'+v+'" '+(multisportSort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+' · '+fontiTotali+' collegamenti ufficiali verificati in directory</p></div>'
+  +'<div class="panel"><div class="controls"><label>Cerca una disciplina<input id="multisport-search" type="search" value="'+esc(multisportQuery)+'" placeholder="Es. rugby, nuoto, eSport" aria-label="Cerca una disciplina multisport"></label><label>Ordina<select id="multisport-sort">'+[["piazza","Ordine della piazza"],["az","Nome A-Z"]].map(([v,l])=>'<option value="'+v+'" '+(multisportSort===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div><button type="button" data-multisport-csv>Esporta fonti ufficiali CSV</button><p class="muted mini" role="status">'+shown.length+' discipline su '+sports.length+' · '+fontiTotali+' collegamenti ufficiali verificati in directory</p></div>'
   +(shown.length?'<div class="grid">'+cards+'</div>':empty("Nessuna disciplina trovata","Prova un altro termine: l'elenco completo resta a un clic cancellando la ricerca."));
 }
 
@@ -272,10 +272,10 @@ const talentiStorie=[
 let talentiQuery="";
 function talentiStorieMarkup(){
  const q=talentiQuery.toLocaleLowerCase("it");
- const shown=talentiStorie.filter(([name,tag,text])=>!q||(name+" "+tag+" "+text).toLocaleLowerCase("it").includes(q));
+ const sportOf=tag=>String(tag).split("·")[0].trim();const talentiSports=[...new Set(talentiStorie.map(s=>sportOf(s[1])))].sort((x,y)=>x.localeCompare(y,"it"));const shown=talentiStorie.filter(([name,tag,text])=>(talentiSport==="Tutti"||sportOf(tag)===talentiSport)&&(!q||normText(name+" "+tag+" "+text).includes(normText(talentiQuery))));if(talentiSort==="nome")shown.sort((x,y)=>x[0].localeCompare(y[0],"it"));
  return section("Storie di talenti ("+shown.length+" di "+talentiStorie.length+")")
  +'<div class="notice">Storie originali riassunte da fonti pubbliche linkate, verificate il 01/01/2027. Solo fatti sportivi: nessuna foto, nessun dato personale. Molti protagonisti sono minorenni: li raccontiamo con rispetto, senza pressioni e senza pronostici sul futuro.</div>'
- +'<div class="panel"><label>Cerca una storia<input id="talenti-search" type="search" value="'+esc(talentiQuery)+'" placeholder="Nome, sport o luogo" aria-label="Cerca nelle storie di talenti"></label><p class="muted mini" role="status">'+shown.length+' storie su '+talentiStorie.length+'</p></div>'
+ +'<div class="panel"><div class="controls"><label>Cerca una storia<input id="talenti-search" type="search" value="'+esc(talentiQuery)+'" placeholder="Nome, sport o luogo" aria-label="Cerca nelle storie di talenti"></label><label>Sport<select id="talenti-sport"><option '+(talentiSport==="Tutti"?"selected":"")+'>Tutti</option>'+talentiSports.map(v=>'<option '+(talentiSport===v?"selected":"")+'>'+esc(v)+'</option>').join("")+'</select></label><label>Ordina'+sortOptions("talenti-sort",talentiSort,[["piazza","Ordine della piazza"],["nome","Nome A-Z"]])+'</label><button type="button" data-talenti-csv>Esporta storie CSV</button></div><p class="muted mini" role="status">'+shown.length+' storie su '+talentiStorie.length+'</p></div>'
  +(shown.length?'<div class="grid">'+shown.map(([name,tag,text,sources])=>'<article class="panel"><div class="row wrap"><strong>'+esc(name)+'</strong>'+status(tag,true)+'</div><p>'+esc(text)+'</p><p class="mini">Fonti: '+sources.map(([label,url])=>externalLink(url,label)).join(" · ")+'</p></article>').join("")+'</div>':empty("Nessuna storia trovata","Prova un altro nome, sport o luogo: cancella la ricerca per rivedere tutte le storie."));
 }
 
@@ -429,12 +429,12 @@ function pagellePage(){
   const items=allItems.filter(x=>(!pagelleTeamFilter||x.team===pagelleTeamFilter)&&(!pagelleQuery||(x.player+" "+(x.team||"")+" "+(x.match||"")).toLocaleLowerCase("it").includes(pagelleQuery.toLocaleLowerCase("it"))));
   const byPlayer=new Map();
   for(const x of items){const k=x.player.toLocaleLowerCase("it");const cur=byPlayer.get(k)||{player:x.player,team:x.team,n:0,sum:0,best:0};cur.n++;cur.sum+=x.vote;cur.best=Math.max(cur.best,x.vote);byPlayer.set(k,cur)}
-  const averages=[...byPlayer.values()].sort((a,b)=>(b.sum/b.n)-(a.sum/a.n)||b.n-a.n);
+  const averages=[...byPlayer.values()].sort(pagelleSort==="nome"?(a,b)=>a.player.localeCompare(b.player,"it"):pagelleSort==="voti"?(a,b)=>b.n-a.n||(b.sum/b.n)-(a.sum/a.n):(a,b)=>(b.sum/b.n)-(a.sum/a.n)||b.n-a.n);
   return heading("Pagelle dei tifosi","Dai i tuoi voti ai protagonisti delle partite che segui e costruisci le tue medie personali. Tutto resta su questo dispositivo: nessuna classifica pubblica, nessun voto di altri utenti.")
   +'<div class="panel"><h3>Scala dei voti consigliata</h3><p class="muted mini"><strong>10</strong> prestazione storica · <strong>8–9</strong> eccellente · <strong>7</strong> molto buona · <strong>6</strong> sufficiente · <strong>5</strong> sotto tono · <strong>4 o meno</strong> molto negativa. Mezzi voti ammessi. Scala originale orientativa: il voto resta una tua opinione sulla prestazione, mai sulla persona.</p></div>'
   +'<div class="notice">Regole della piazza: vota le prestazioni sportive di atleti maggiorenni e personaggi pubblici, senza insulti, discriminazioni o dati personali. I voti sono opinioni tue, non valutazioni ufficiali.</div>'
   +(allItems.length?'<div class="grid tiles">'+[["Pagelle salvate",allItems.length],["Media dei tuoi voti",fmt(allItems.reduce((a,x)=>a+x.vote,0)/allItems.length)],["Voto più alto",fmt(Math.max(...allItems.map(x=>x.vote)))],["Squadre seguite nelle pagelle",teams.length]].map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>':"")
-  +'<div class="panel"><label>Cerca nelle pagelle<input id="pagelle-search" type="search" value="'+esc(pagelleQuery)+'" placeholder="Atleta, squadra o evento" aria-label="Cerca nelle pagelle"></label><p class="muted mini" role="status">'+items.length+' pagelle mostrate su '+allItems.length+'</p></div>'
+  +'<div class="panel"><div class="controls"><label>Cerca nelle pagelle<input id="pagelle-search" type="search" value="'+esc(pagelleQuery)+'" placeholder="Atleta, squadra o evento" aria-label="Cerca nelle pagelle"></label><label>Classifica per'+sortOptions("pagelle-sort",pagelleSort,[["media","Media voto"],["voti","Numero voti"],["nome","Nome A-Z"]])+'</label><button type="button" data-pagelle-csv>Esporta pagelle CSV</button></div><p class="muted mini" role="status">'+items.length+' pagelle mostrate su '+allItems.length+'</p></div>'
   +'<div class="panel"><h3>Nuova pagella</h3><form id="pagelle-form"><div class="form-grid">'
   +'<label>Giocatore o atleta<input name="player" required maxlength="60" placeholder="Es. Nome Cognome"></label>'
   +'<label>Squadra (facoltativa)<input name="team" maxlength="60"></label>'
@@ -517,10 +517,12 @@ function inclusionePage(){
   +section("Accessibilità di PiazzaSportiva")
   +'<div class="panel"><p class="muted mini">Preferenze salvate solo sul tuo dispositivo. Il sito rispetta anche l’impostazione di sistema per la riduzione delle animazioni ed è navigabile da tastiera.</p><div class="row wrap">'
   +'<button data-pref="contrast" aria-pressed="'+saved.prefs.contrast+'">'+(saved.prefs.contrast?"✓ ":"")+'Contrasto elevato</button>'
-  +'<button data-pref="largeText" aria-pressed="'+saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button>'
+  +'<button data-pref="largeText" aria-pressed="'+!!saved.prefs.largeText+'">'+(saved.prefs.largeText?"✓ ":"")+'Testo più grande</button>'
+  +'<button data-pref="reduceMotion" aria-pressed="'+!!saved.prefs.reduceMotion+'">'+(saved.prefs.reduceMotion?"✓ ":"")+'Riduci animazioni</button>'
+  +'<button data-pref="roomyText" aria-pressed="'+!!saved.prefs.roomyText+'">'+(saved.prefs.roomyText?"✓ ":"")+'Spaziatura ampia</button>'
   +'</div><p class="muted mini">Hai trovato una barriera di accessibilità? Annotala qui sotto in locale: prima del lancio pubblico raccoglieremo le segnalazioni con un contatto dedicato.</p></div>'
   +section("Navigazione da tastiera")
-  +'<div class="panel"><ul><li><strong>/</strong> — vai alla ricerca globale.</li><li><strong>Alt+H</strong> — Home · <strong>Alt+G</strong> — Le mie giocate · <strong>Alt+Q</strong> — Quiz.</li><li><strong>Tab / Maiusc+Tab</strong> — scorri collegamenti e controlli; il focus è sempre visibile.</li><li><strong>Salta al contenuto</strong> — primo collegamento a inizio pagina per saltare la navigazione.</li></ul><p class="muted mini">Le scorciatoie non si attivano mentre scrivi in un campo di testo.</p></div>'
+  +'<div class="panel"><ul><li><strong>/</strong> — vai alla ricerca globale.</li><li><strong>Alt+H</strong> — Home · <strong>Alt+G</strong> — Le mie giocate · <strong>Alt+Q</strong> — Quiz · <strong>Alt+S</strong> — Squadre · <strong>Alt+M</strong> — Multisport · <strong>Alt+T</strong> — Talenti · <strong>Alt+A</strong> — Risultati aggiornati.</li><li><strong>Tab / Maiusc+Tab</strong> — scorri collegamenti e controlli; il focus è sempre visibile.</li><li><strong>Salta al contenuto</strong> — primo collegamento a inizio pagina per saltare la navigazione.</li></ul><p class="muted mini">Le scorciatoie non si attivano mentre scrivi in un campo di testo.</p></div>'
   +section("Collegamenti ufficiali")
   +'<div class="grid">'
   +'<article class="panel"><div class="row wrap"><strong>'+externalLink("https://www.comitatoparalimpico.it/","Comitato Italiano Paralimpico")+'</strong>'+status("Ufficiale",true)+'</div><p class="muted mini">Sport paralimpico in Italia: federazioni, eventi e iniziative di inclusione.</p></article>'
@@ -571,12 +573,11 @@ const fdCache=new Map();
 const FD_ATTRIBUTION="Football data provided by the Football-Data.org API";
 function aggiornatiPage(){
   return heading("Risultati aggiornati","Partite, classifica e marcatori di 12 competizioni da football-data.org. Attenzione: nel piano gratuito i punteggi sono ritardati, non in diretta.")
-  +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
   +'<div class="panel"><div class="notice mini"><strong>Punteggi ritardati, non in diretta.</strong> Il piano gratuito di football-data.org aggiorna risultati e calendari con ritardo; per il live servirebbe un piano a pagamento. Nessun logo di club viene mostrato.</div>'
   +'<div class="controls"><label>Competizione<select id="fd-competition">'+fdCompetitions.map(([code,name])=>'<option value="'+code+'" '+(code===fdState.competition?"selected":"")+'>'+esc(name)+'</option>').join("")+'</select></label>'
   +'<div class="row wrap" role="group" aria-label="Vista">'+[["partite","Partite"],["classifica","Classifica"],["marcatori","Marcatori"]].map(([id,label])=>'<button type="button" class="'+(fdState.tab===id?"primary":"ghost")+'" data-fd-tab="'+id+'" aria-pressed="'+(fdState.tab===id)+'">'+label+'</button>').join("")+'</div></div>'
   +'<div id="fd-feed"><p class="muted" role="status">Caricamento…</p></div>'
-  +'<p class="muted mini">'+FD_ATTRIBUTION+'. Dati ritardati (piano gratuito), cache condivisa di 10 minuti. <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">football-data.org ↗</a> · <a href="#fonti">Fonti e licenze</a></p></div>';
+  +'<p class="muted mini">'+FD_ATTRIBUTION+'. Dati ritardati (piano gratuito), cache condivisa di 10 minuti. <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">football-data.org ↗</a> · <a href="#fonti">Fonti e licenze</a></p></div>'+liveOptionsPanel();
 }
 function fdDateTime(iso){
   const d=new Date(iso);if(isNaN(d))return "Data non indicata";
@@ -698,7 +699,7 @@ function giocateGrafico(){
 }
 const euro=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 function giocatePage(){
-  const items=giocateItems(),meseLabel=giocateMesi[giocateMese].label;const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
+  const items=[...giocateItems()].sort(giocateSort==="vecchie"?(x,y)=>x[0].localeCompare(y[0]):giocateSort==="utile"?(x,y)=>(y[3]-y[2])-(x[3]-x[2]):(x,y)=>y[0].localeCompare(x[0])),meseLabel=giocateMesi[giocateMese].label;const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),utile=incassato-puntato;
   const vinte=items.filter(g=>g[4]==="Vinta").length,perse=items.length-vinte;
   const roi=puntato?utile/puntato*100:0;
   const stats=[["Giocate",items.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
@@ -709,7 +710,7 @@ function giocatePage(){
   +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
   +'<p class="muted mini">Totale registro Dicembre 2026 + Gennaio 2027: 22 giocate (14 vinte / 8 perse) · puntato '+euro(646)+' · incassato '+euro(842.35)+' · utile netto '+euro(196.35)+' · ROI 30,4%. Risultati passati, nessuna garanzia.</p>'
   +(items.length?giocateGrafico():'<p class="muted">Nessuna giocata registrata per '+esc(meseLabel)+': il registro è predisposto e verrà aggiornato con le giocate reali del mese.</p>')
-  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
+  +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><button type="button" data-giocate-csv>Esporta mese CSV</button><label>Ordina registro'+sortOptions("giocate-sort",giocateSort,[["recente","Più recenti"],["vecchie","Più vecchie"],["utile","Utile maggiore"]])+'</label><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
   +section("Registro "+meseLabel+" ("+items.length+" giocate)")
   +'<div class="row wrap" role="group" aria-label="Filtro esito">'+[["tutte","Tutte"],["Vinta","Vinte"],["Persa","Perse"]].map(([v,l])=>'<button type="button" class="'+(giocateFiltro===v?"primary":"ghost")+'" data-giocate-filtro="'+v+'" aria-pressed="'+(giocateFiltro===v)+'">'+l+'</button>').join("")+'</div>'
   +'<div class="panel">'+items.slice().reverse().filter(g=>giocateFiltro==="tutte"||g[4]===giocateFiltro).map(g=>{
@@ -771,15 +772,76 @@ document.addEventListener("keydown",e=>{
   if(e.altKey&&!e.ctrlKey&&!e.metaKey){const k=e.key.toLowerCase();
     if(k==="h"){e.preventDefault();navigate("home")}
     else if(k==="g"){e.preventDefault();navigate("giocate")}
-    else if(k==="q"){e.preventDefault();navigate("quiz")}}
+    else if(k==="q"){e.preventDefault();navigate("quiz")}else if(k==="s"){e.preventDefault();navigate("squadre")}else if(k==="m"){e.preventDefault();navigate("multisport")}else if(k==="t"){e.preventDefault();navigate("talenti")}else if(k==="a"){e.preventDefault();navigate("aggiornati")}}
 });
 
-document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelleQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#pagelle-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
-document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#talenti-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
-document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#multisport-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
-document.addEventListener("input",e=>{if(e.target.id==="media-search"){mediaQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$("#media-search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}});
+document.addEventListener("input",e=>{if(e.target.id==="pagelle-search"){pagelleQuery=e.target.value;scheduleSearchRender("pagelle-search")}});
+document.addEventListener("input",e=>{if(e.target.id==="talenti-search"){talentiQuery=e.target.value;scheduleSearchRender("talenti-search")}});
+document.addEventListener("input",e=>{if(e.target.id==="multisport-search"){multisportQuery=e.target.value;scheduleSearchRender("multisport-search")}});
+document.addEventListener("input",e=>{if(e.target.id==="media-search"){mediaQuery=e.target.value;scheduleSearchRender("media-search")}});
 document.addEventListener("change",e=>{if(e.target.id==="multisport-sort"){multisportSort=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="media-type"){mediaType=e.target.value;render()}});
+/* ---------- Round 53-57: funzioni locali (ricerca/ordinamento/export) ---------- */
+let teamSort="nome",newsSort="nome",newsScope="Tutte",pagelleSort="media",talentiSport="Tutti",talentiSort="piazza",fontiQuery="",fontiTipo="Tutti",giocateSort="recente",liveOptFilter="Tutte";
+function normText(x){return String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it")}
+function csvCell(x){const s=String(x??"");return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCsv(rows){return rows.map(r=>r.map(csvCell).join(";")).join("\n")}
+function downloadCsv(name,rows){const blob=new Blob(["\ufeff"+toCsv(rows)],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function sortOptions(id,current,options){return '<select id="'+id+'" aria-label="Ordinamento">'+options.map(([v,l])=>'<option value="'+v+'" '+(current===v?"selected":"")+'>'+l+'</option>').join("")+'</select>'}
+let searchRenderTimer=null;
+function scheduleSearchRender(id){clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(()=>{const el=document.querySelector("#"+id);const pos=el?el.selectionStart:null;render();const n=document.querySelector("#"+id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}},120)}
+/* Opzioni live legali verificate 01/01/2027: nessuna chiave, nessuno scraping */
+const liveProviderConfig={provider:null,mode:"link-diretti",widgetSlotEnabled:false,note:"Attivare solo con widget ufficiale o API licenziata; chiave lato server, mai nel codice pubblico."};
+const liveOptions=[
+ ["Link diretti Diretta / Sofascore / Futbol24","Gratis","Tutte le partite sui siti originali","Uso personale sui loro siti; PiazzaSportiva collega soltanto, non copia dati","Attivo ora"],
+ ["Widget ufficiali Sofascore (iframe)","Gratis con chiarimento","Classifiche/formazioni per competizione, aggiornamento live nel widget","Sofascore li dichiara gratuiti senza limiti, ma i Termini limitano la piattaforma a uso personale/non commerciale: chiarimento scritto prima di pubblicità/monetizzazione","Predisposto, non attivo"],
+ ["football-data.org Free (già predisposto)","Gratis","12 competizioni top, punteggi ritardati non live","Chiave lato server + attribuzione; conferma commerciale scritta prima di monetizzare","Attivo, token da reinserire"],
+ ["football-data.org Livescores","12 €/mese","Live per le stesse 12 competizioni","Piano a pagamento, IVA possibile; verifica termini commerciali","A pagamento"],
+ ["API-Football (API-Sports)","19 $/mese Pro","1.000+ competizioni, live ~15s, 7.500 richieste/giorno; free 100/giorno ma stagioni limitate","Widget ufficiali con chiave account; loghi/marchi restano dei titolari","A pagamento"],
+ ["TheSportsDB Small Business","20 $/mese","Multisport, livescore ogni 2 minuti (non istantaneo)","Free solo sviluppo; uso commerciale nel piano Small Business, attribuzione richiesta","A pagamento"],
+ ["Sportmonks Starter / Growth","29 / 99 €/mese","5 / 30 leghe a scelta, live ed eventi","Piani commerciali mensili, trial 14 giorni; free solo 2 leghe estere","A pagamento"],
+ ["RSS / notizie ANSA e testate","Permesso scritto","Titoli e notizie, non punteggi live strutturati","Feed pubblico non è licenza di ripubblicazione: ANSA richiede accordo scritto per uso editoriale/commerciale","Solo link ora"],
+ ["Scraping Diretta/Futbol24/Sofascore","Vietato","—","Termini Livesport/Sofascore: uso personale, niente estrazione automatica senza consenso espresso","Mai"]
+];
+function liveOptionsPanel(){
+ const shown=liveOptions.filter(o=>liveOptFilter==="Tutte"||(liveOptFilter==="Gratis"&&o[1].startsWith("Gratis"))||(liveOptFilter==="Pagamento"&&o[4]==="A pagamento")||(liveOptFilter==="Permesso"&&(o[1].includes("chiarimento")||o[1].includes("Permesso"))));
+ return section("Notizie e punteggi in tempo reale: opzioni legali")
+ +'<div class="panel"><p class="muted mini">Come Diretta.it/Futbol24 per <strong>tutte le partite in tempo reale</strong> non esiste un feed gratuito riutilizzabile con licenza pulita per un sito che potrà monetizzare. Gratis legalmente: link diretti, widget ufficiali con chiarimento scritto e dati ritardati dichiarati. Live vero dentro PiazzaSportiva richiede API a pagamento o permesso scritto. Nessuno scraping.</p>'
+ +'<div class="controls"><label>Mostra<select id="live-opt-filter">'+["Tutte","Gratis","Pagamento","Permesso"].map(v=>'<option '+(liveOptFilter===v?"selected":"")+'>'+v+'</option>').join("")+'</select></label><button type="button" data-live-opt-csv>Esporta confronto CSV</button></div>'
+ +'<p class="muted mini" role="status">'+shown.length+' opzioni su '+liveOptions.length+' · prezzi verificati 01/01/2027 sulle pagine dei fornitori, da riconfermare prima di acquistare</p>'
+ +'<div class="grid">'+shown.map(o=>'<article class="panel"><div class="row wrap"><strong>'+esc(o[0])+'</strong>'+status(o[4],o[4]==="Attivo ora")+'</div><p><strong>'+esc(o[1])+'</strong> · '+esc(o[2])+'</p><p class="muted mini">'+esc(o[3])+'</p></article>').join("")+'</div>'
+ +'<div class="notice">Predisposizione tecnica senza chiavi: spazio widget disattivato ('+(liveProviderConfig.widgetSlotEnabled?"attivo":"non attivo")+'), modalità attuale "'+esc(liveProviderConfig.mode)+'". '+esc(liveProviderConfig.note)+' Fonti: '+externalLink("https://corporate.sofascore.com/widgets","Widget Sofascore")+' · '+externalLink("https://www.sportmonks.com/football-api/plans-pricing/","Prezzi Sportmonks")+' · '+externalLink("https://api-sports.io/documentation/widgets/v3","Widget API-Sports")+'</div></div>';
+}
+function fontiDirectory(){
+ const rows=[...newsSources.map(x=>[x[0],"Notizie",x[1],x[3]]),...Object.entries(federationLinks).flatMap(([sport,links])=>links.map(([n,u])=>[n,"Federazione · "+sport,u,sport]))];
+ const q=normText(fontiQuery);
+ const shown=rows.filter(r=>(fontiTipo==="Tutti"||r[1].startsWith(fontiTipo))&&(!q||normText(r.join(" ")).includes(q)));
+ return section("Directory collegamenti verificati")
+ +'<div class="panel"><div class="controls"><label>Cerca un collegamento<input id="fonti-search" type="search" value="'+esc(fontiQuery)+'" placeholder="Es. FIGC, rugby, ANSA" aria-label="Cerca nella directory collegamenti"></label><label>Tipo<select id="fonti-tipo">'+["Tutti","Notizie","Federazione"].map(v=>'<option '+(fontiTipo===v?"selected":"")+'>'+v+'</option>').join("")+'</select></label><button type="button" data-fonti-csv>Esporta directory CSV</button></div>'
+ +'<p class="muted mini" role="status">'+shown.length+' collegamenti su '+rows.length+' · solo link esterni, nessun contenuto copiato</p>'
+ +(shown.length?'<div class="grid">'+shown.slice(0,60).map(r=>'<article class="panel"><strong>'+externalLink(r[2],r[0])+'</strong><p class="muted mini">'+esc(r[1])+' · '+esc(r[3])+'</p></article>').join("")+'</div>'+(shown.length>60?'<p class="muted mini">Mostrati i primi 60: restringi la ricerca per vedere gli altri.</p>':""):empty("Nessun collegamento trovato","Prova un altro termine o azzera i filtri."))
+ +'</div>';
+}
+document.addEventListener("change",e=>{
+ const id=e.target.id,v=e.target.value;
+ if(id==="team-sort"){teamSort=v;render()}else if(id==="news-sort"){newsSort=v;render()}else if(id==="news-scope"){newsScope=v;render()}
+ else if(id==="pagelle-sort"){pagelleSort=v;render()}else if(id==="talenti-sport"){talentiSport=v;render()}else if(id==="talenti-sort"){talentiSort=v;render()}
+ else if(id==="fonti-tipo"){fontiTipo=v;render()}else if(id==="giocate-sort"){giocateSort=v;render()}else if(id==="live-opt-filter"){liveOptFilter=v;render()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="fonti-search"){fontiQuery=e.target.value;scheduleSearchRender("fonti-search")}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+ if(b.hasAttribute("data-live-opt-csv"))downloadCsv("piazzasportiva-opzioni-live.csv",[["Opzione","Costo","Copertura","Licenza/condizioni","Stato"],...liveOptions]);
+ else if(b.hasAttribute("data-fonti-csv")){const rows=[...newsSources.map(x=>[x[0],"Notizie",x[1],x[3]]),...Object.entries(federationLinks).flatMap(([sport,links])=>links.map(([n,u])=>[n,"Federazione · "+sport,u,sport]))];downloadCsv("piazzasportiva-directory-collegamenti.csv",[["Nome","Tipo","URL","Ambito"],...rows])}
+ else if(b.hasAttribute("data-teams-csv"))downloadCsv("piazzasportiva-squadre.csv",[["Squadra","Città","Regione","Categoria da dataset"],...teams().map(t=>[t.name,t.city,t.region,t.category||""])]);
+ else if(b.hasAttribute("data-news-csv"))downloadCsv("piazzasportiva-fonti-notizie.csv",[["Fonte","URL","Dominio","Ambito"],...newsSources.map(x=>[x[0],x[1],x[2],x[3]])]);
+ else if(b.hasAttribute("data-pagelle-csv"))downloadCsv("piazzasportiva-pagelle.csv",[["Atleta","Squadra","Evento","Voto","Nota","Data"],...(saved.pagelle||[]).map(x=>[x.player,x.team,x.match,x.vote,x.note,x.date])]);
+ else if(b.hasAttribute("data-giocate-csv"))downloadCsv("piazzasportiva-giocate-"+giocateMese+".csv",[["Data","Giocata","Puntata","Incasso","Esito"],...giocateItems().map(g=>[g[0],g[1],g[2],g[3],g[4]])]);
+ else if(b.hasAttribute("data-talenti-csv"))downloadCsv("piazzasportiva-talenti.csv",[["Nome","Sport/ambito","Fonti"],...talentiStorie.map(s=>[s[0],s[1],s[3].map(x=>x[1]).join(" ")])]);
+ else if(b.hasAttribute("data-multisport-csv"))downloadCsv("piazzasportiva-multisport-fonti.csv",[["Disciplina","Fonte ufficiale","URL"],...Object.entries(federationLinks).flatMap(([sport,links])=>links.map(([n,u])=>[sport,n,u]))]);
+ else if(b.hasAttribute("data-reset-team-filters")){state.q="";state.region="";state.teamCategory="";teamSort="nome";render()}
+});
+
 const extraPanelsData={};
 function extraPanels(page){const p=extraPanelsData[page];if(!p)return "";const list=typeof p[0]==="string"?[p]:p;return list.map(q=>section(q[0])+'<div class="panel"><ul>'+q[1].map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="muted mini">'+q[2]+'</p></div>').join("")}
 function addExtraPanel(page,panel){const cur=extraPanelsData[page];if(!cur)extraPanelsData[page]=[panel];else if(typeof cur[0]==="string")extraPanelsData[page]=[cur,panel];else cur.push(panel)}

@@ -97,3 +97,20 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 52
 - Social network e notizie sportive (#notizie); Albi d'oro e verifiche incrociate (#storia); Dopo la 2.2: cosa resta da decidere (#progetto)
 - Round 48-52 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.52.
+
+## Round 53
+- Squadre: ricerca insensibile ad accenti, ordinamento nome/città/regione, azzera filtri, export indice CSV.
+- Notizie: filtro ambito, ordinamento, export fonti CSV.
+## Round 54
+- Pagelle: ordinamento classifica media/voti/nome, export CSV locale.
+- Giocate: ordinamento registro recente/vecchie/utile, export mese CSV (18+ invariato).
+## Round 55
+- Talenti: filtro per sport, ordinamento, export storie CSV con fonti.
+- Multisport: export fonti ufficiali CSV. Fonti: directory collegamenti ricercabile/filtrabile con export CSV.
+## Round 56
+- Accessibilità: preferenze locali riduci animazioni e spaziatura ampia; scorciatoie Alt+S/M/T/A.
+- Pannello "Notizie e punteggi in tempo reale: opzioni legali" in #aggiornati e #fonti: confronto costi/licenze verificato 01/01/2027, filtro gratis/pagamento/permesso, export CSV, predisposizione widget senza chiavi. Rimossi pulsanti mese estranei da #aggiornati.
+## Round 57
+- Performance: ricerche con debounce 120 ms e ripristino focus/cursore.
+- Audit link: tools/link-audit.mjs (152 URL HTTPS, 101 domini, 0 http insicuri al controllo).
+- Round 53-57 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.57, test validate/unit.

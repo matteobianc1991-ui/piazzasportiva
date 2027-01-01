@@ -84,3 +84,30 @@ Conclusione 01/01/2027: **2026/27 con dati licenziati solo Serie A**
 Serie D, Eccellenza, Promozione e categorie inferiori: struttura aggiornata,
 collegamenti ufficiali Lega B/Lega Pro-Serie C/LND/Comitati e import locale
 revisionato (`docs/IMPORT-LOCALE.md`), in attesa di una fonte licenziata.
+
+## Notizie/punteggi in tempo reale (verifica 01/01/2027)
+
+Richiesta: notizie tempo reale di tutte le partite come Diretta.it/Futbol24.
+Conclusione: nessun feed live gratuito riutilizzabile con licenza compatibile
+con futura monetizzazione. Opzioni legali, prezzi da riconfermare prima
+dell'acquisto:
+
+- **Gratis ora**: link diretti a Diretta/Sofascore/Futbol24 (uso personale
+  sui loro siti, noi colleghiamo soltanto); football-data.org Free con
+  punteggi **ritardati** per 12 competizioni, chiave lato server.
+- **Widget Sofascore ufficiali**: dichiarati gratuiti senza limiti su
+  corporate.sofascore.com/widgets, ma i Termini Sofascore limitano la
+  piattaforma a uso personale/non commerciale e vietano estrazione/riuso
+  senza consenso espresso: serve chiarimento scritto prima di
+  pubblicità/monetizzazione. Predisposto, non attivo, nessuna chiave.
+- **A pagamento**: football-data.org Livescores 12 €/mese (12 competizioni);
+  API-Football/API-Sports Pro 19 $/mese (1.000+ competizioni, live ~15s,
+  7.500 richieste/giorno; free 100/giorno con stagioni limitate; widget
+  ufficiali con chiave, loghi dei titolari); TheSportsDB Small Business
+  20 $/mese (livescore ogni 2 minuti, free solo sviluppo); Sportmonks
+  Starter 29 €/mese 5 leghe / Growth 99 €/mese 30 leghe
+  (sportmonks.com/football-api/plans-pricing).
+- **RSS/notizie**: un feed pubblico non è una licenza di ripubblicazione;
+  ANSA richiede accordo scritto per uso editoriale/commerciale. Solo link.
+- **Mai**: scraping o endpoint interni di Diretta/Livesport, Futbol24,
+  Sofascore (termini: uso personale, niente estrazione automatica).

@@ -73,3 +73,7 @@ button,input,select,textarea{min-height:44px}
 /* Round 18: accessibilità colori forzati e focus */
 @media(forced-colors:active){button,a,input,select,textarea{forced-color-adjust:auto}.status,.badge{border:1px solid ButtonText}.tile,.panel{border:1px solid CanvasText}}
 html.high-contrast button:focus-visible,html.high-contrast a:focus-visible,html.high-contrast input:focus-visible,html.high-contrast select:focus-visible{outline-width:3px}
+
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html.roomy-text body{line-height:1.75;letter-spacing:.02em}
+html.roomy-text p,html.roomy-text li{margin-bottom:.6em}

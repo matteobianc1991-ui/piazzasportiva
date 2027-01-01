@@ -260,3 +260,17 @@ t("Albi d'oro e verifiche incrociate round52", ev(`extraPanels("storia")`).inclu
 t("Dopo la 2.2: cosa resta da decidere round52", ev(`extraPanels("progetto")`).includes("Dopo la 2.2: cosa resta da decidere"));
 console.log("unit done");
 
+t("round53 normText accenti", ev(`normText("Città · Società")`)==="citta · societa");
+t("round53 csv quoting", ev(`toCsv([["a;b",'c"d'],[1,2]])`)==='"a;b";"c""d"\n1;2');
+t("round53 squadre ordinamento export", ev(`squadre()`).includes("team-sort") && ev(`squadre()`).includes("data-teams-csv") && ev(`squadre()`).includes("data-reset-team-filters"));
+t("round53 notizie ambito ordinamento export", ev(`newsDirectory("Calcio")`).includes("news-scope") && ev(`newsDirectory("Calcio")`).includes("data-news-csv"));
+t("round54 pagelle ordinamento csv", ev(`pagellePage()`).includes("pagelle-sort") && ev(`pagellePage()`).includes("data-pagelle-csv"));
+t("round54 giocate ordinamento csv 18+", ev(`giocatePage()`).includes("giocate-sort") && ev(`giocatePage()`).includes("data-giocate-csv") && ev(`giocatePage()`).includes("18+"));
+t("round55 talenti filtro sport csv", ev(`talentiStorieMarkup()`).includes("talenti-sport") && ev(`talentiStorieMarkup()`).includes("data-talenti-csv") && ev(`talentiStorieMarkup()`).includes("Bevilacqua"));
+t("round55 multisport export fonti", ev(`multisportPage()`).includes("data-multisport-csv"));
+t("round55 fonti directory ricerca", ev(`fontiDirectory()`).includes("fonti-search") && ev(`fontiDirectory()`).includes("data-fonti-csv") && ev(`sources()`).includes("Directory collegamenti verificati"));
+t("round56 accessibilita preferenze", ev(`inclusionePage()`).includes('data-pref="reduceMotion"') && ev(`inclusionePage()`).includes('data-pref="roomyText"') && ev(`inclusionePage()`).includes("Alt+S"));
+t("round56 live opzioni legali", ev(`liveOptionsPanel()`).includes("opzioni legali") && ev(`liveOptionsPanel()`).includes("12 €/mese") && ev(`liveOptionsPanel()`).includes("19 $/mese") && ev(`liveOptionsPanel()`).includes("Scraping") && ev(`liveOptionsPanel()`).includes("chiarimento scritto"));
+t("round56 aggiornati senza pulsanti mese estranei", !ev(`aggiornatiPage()`).includes("data-giocate-mese") && ev(`aggiornatiPage()`).includes("live-opt-filter"));
+t("round57 debounce ricerca", html.includes("scheduleSearchRender") && html.includes("searchRenderTimer"));
+t("round57 nessuna chiave live nel codice", ev(`liveProviderConfig.provider`)===null && ev(`liveProviderConfig.widgetSlotEnabled`)===false);
