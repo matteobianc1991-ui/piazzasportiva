@@ -42,4 +42,12 @@ Solo anteprima su branch `release/2.4`, draft PR. Pubblico 2.3 intoccato; pubbli
 - 127: checklist aggiornamento registro, nessuna giocata inventata.
 - 128: cache `piazzasportiva-v2.4.128`, asset versionati, salute/checklist allineati.
 
+## Round 129-133
+
+- 129: migliore/peggiore giocata del registro, descrittivo 18+.
+- 130: confronto dicembre/gennaio con ROI, numerosità dichiarata.
+- 131: export/copia Markdown registro completo.
+- 132: budget gennaio 150 €, puntato e margine non usato, nessun invito a giocare.
+- 133: cache `piazzasportiva-v2.4.133`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.
