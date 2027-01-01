@@ -45,7 +45,7 @@ t("fanta roster render", ev(`fantaRoster()`).includes("Portieri"));
 t("backup panel render", ev(`backupPanel()`).includes("Esporta backup"));
 t("sources registry", ev(`sources()`).includes("Registro fonti verificate"));
 t("legal regole", ev(`legal()`).includes("Regole della piazza"));
-t("project v2.2", ev(`project()`).includes("Versione 2.2"));
+t("project v2.3", ev(`project()`).includes("Versione 2.3"));
 t("quiz ampliato", ev(`quizQuestions.length`)>=20);
 t("pagelle render", ev(`pagellePage()`).includes("Nuova pagella") && ev(`pagellePage()`).includes("medie personali"));
 t("pagelle medie", ev(`(()=>{saved.pagelle=[{player:"A B",team:"X",match:"M",vote:7,note:"",date:""},{player:"A B",team:"X",match:"N",vote:5,note:"",date:""}];return pagellePage().includes(">6<")||pagellePage().includes("6")})()`));
@@ -294,6 +294,12 @@ t("round73 salute sito zero euro", ev(`siteHealthPanel()`).includes("Salute del 
 
 t("round74 centro audit sicurezza", ev(`auditCenterPanel()`).includes("Centro audit locale") && ev(`auditCenterPanel()`).includes("security-audit.mjs"));
 t("round75 audit pwa elencato", ev(`auditCenterPanel()`).includes("pwa-audit.mjs") && ev(`auditTools.length`)===7);
-t("round76 checklist rilascio", ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.2") && ev(`releaseReadinessRows().length`)===8);
+t("round76 checklist rilascio", ev(`releaseReadinessPanel()`).includes("Preparazione al rilascio 2.3") && ev(`releaseReadinessRows().length`)===8);
 t("round77 export checklist locale", ev(`readinessMarkdown()`).includes("Decisione di Matteo") && ev(`releaseReadinessPanel()`).includes("data-export-readiness-csv"));
 t("round78 audit completo e progetto", ev(`auditCenterPanel()`).includes("audit-all.mjs") && ev(`project()`).includes("Centro audit locale") && ev(`project()`).includes("Preparazione al rilascio"));
+
+t("round79 home giocate gennaio totale", ev(`home()`).includes("Gennaio 2027 e totale registro +196,35") && !ev(`home()`).includes("Registro dicembre 2026, copiabile"));
+t("round80 novita 2.3", ev(`whatsNew23Panel()`).includes("Novità 2.3") && ev(`project()`).includes("Novità 2.3"));
+t("round81 totali giocate calcolati", ev(`giocateTotals().count`)===22 && Math.abs(ev(`giocateTotals().utile`)-196.35)<0.001);
+t("round82 export totale giocate", ev(`giocatePage()`).includes("data-giocate-total-csv") && ev(`giocateTotalCsvRows().length`)===23);
+t("round83 versione cache 2.3", ev(`version23Panel()`).includes("v2.3.83"));
