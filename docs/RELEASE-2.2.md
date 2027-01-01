@@ -43,3 +43,19 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Risultati ritardati: cosa significa (#aggiornati)
 - Giocate: leggere il registro con calma (#giocate)
 - Cache piazzasportiva-v2.2.32; test validate/unit.
+
+## Round 33
+- Bundesliga: leggere i dati OpenLigaDB (#europa)
+- Copertura: integrato o collegato (#copertura)
+- Regole in breve (#legale)
+- Cache piazzasportiva-v2.2.33; test validate/unit.
+
+## Round 34
+- Cercare una squadra nell'indice (#squadre); Comunicati ufficiali (#calcio-italiano); Federazioni e tesseramento (#multisport)
+## Round 35
+- Storie verificate (#talenti); Verificare prima di condividere (#notizie); Guardare legalmente (#media)
+## Round 36
+- Asta: preparare la lista (#fanta); Cultura sportiva (#quiz); Sport e disabilità (#inclusione)
+## Round 37
+- Trovare una società (#locale); Discussioni rispettose (#community); Anteprima e pubblicazione (#progetto)
+- Round 33-37 caricati in un'unica snapshot su release/2.2 (una approvazione), cache piazzasportiva-v2.2.37.
