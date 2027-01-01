@@ -34,3 +34,14 @@ Solo anteprima su branch `release/2.3`, draft PR. Pubblico 2.2 intoccato; pubbli
 - Agenda locale esportabile in formato calendario ICS, con avviso di verificare gli orari alla fonte ufficiale.
 ## Round 93
 - Riepilogo chiavi/dimensione dati locali nel backup preferenze; cache `piazzasportiva-v2.3.93`, asset versionati.
+
+## Round 94
+- Agenda locale senza duplicati (stesso titolo e quando, insensibile ad accenti/maiuscole) e pulsante Svuota agenda.
+## Round 95
+- Scenario pareggio traffico salvabile in locale e ricaricato nel pannello; stima educativa, nessuna promessa.
+## Round 96
+- Export CSV dell'elenco sezioni con collegamenti diretti senza tracciamento.
+## Round 97
+- Backup preferenze anche in JSON e dimensione locale corretta nel riepilogo.
+## Round 98
+- Export CSV salute del sito, pannello Versione e cache in Stato del progetto; cache `piazzasportiva-v2.3.98`, asset versionati.
