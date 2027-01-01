@@ -127,3 +127,6 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 62
 - Funzioni: anteprima messaggio sponsor in tempo reale locale, copia/condivisione con fallback; audit link 154 URL HTTPS, 103 domini, 0 http insicuri.
 - Round 58-62 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.62, test validate/unit.
+
+## Fix sponsor mobile
+- Schede #sponsor a colonna singola su mobile, testo/titoli con a capo sicuro; nessun prezzo sponsor pubblicato: prezzo su accordo in offerta scritta. Cache piazzasportiva-v2.2.63.

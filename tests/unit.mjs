@@ -280,3 +280,5 @@ t("round59 analytics predisposto spento", ev(`analyticsConfig.enabled`)===false 
 t("round60 sponsor locali messaggio locale", ev(`sponsorPage()`).includes("Sponsor locali") && ev(`sponsorPage()`).includes("non pubblica prezzi") && ev(`sponsorMessage("Polisportiva Aurora","Sava","Eventi e tornei")`).includes("Polisportiva Aurora di Sava"));
 t("round61 condivisione sito", ev(`shareSitePanel()`).includes("data-share-site") && html.includes("twitter:description") && html.includes("link diretti gratuiti"));
 t("round62 route sponsor e progetto analytics", ev(`(()=>{location.hash="#sponsor";return route().page})()`)==="sponsor" && ev(`project()`).includes("Misurare il traffico") && ev(`sponsorPage()`).includes("data-share-site"));
+
+t("fix sponsor mobile e prezzo su accordo", ev(`sponsorPage()`).includes("sponsor-grid") && ev(`sponsorPage()`).includes("Prezzo su accordo") && !ev(`sponsorPage()`).includes("29"));

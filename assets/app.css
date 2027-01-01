@@ -85,3 +85,8 @@ html.roomy-text p,html.roomy-text li{margin-bottom:.6em}
 .live-link:hover,.live-link:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .live-link small{color:var(--muted)}
 @media(max-width:560px){.live-links{grid-template-columns:1fr}.live-link{min-height:56px}}
+
+.sponsor-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.sponsor-card{min-width:0;overflow-wrap:anywhere}
+.sponsor-card h3{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:730px){.sponsor-grid{grid-template-columns:minmax(0,1fr)}.sponsor-card{padding:14px}}
