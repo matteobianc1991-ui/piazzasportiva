@@ -130,3 +130,14 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 
 ## Fix sponsor mobile
 - Schede #sponsor a colonna singola su mobile, testo/titoli con a capo sicuro; nessun prezzo sponsor pubblicato: prezzo su accordo in offerta scritta. Cache piazzasportiva-v2.2.63.
+
+## Round 64
+- Invita nella piazza: messaggi pronti WhatsApp/Telegram/Email/copia generati in locale, nessun tracciamento né invio automatico.
+## Round 65
+- SEO: dati strutturati ItemList delle sezioni principali in index.html.
+## Round 66
+- Continua da dove eri: ultime sezioni salvate solo in localStorage, cancellabili.
+## Round 67
+- Toolkit condivisione e recenti visibili in #sponsor e #progetto (home resta leggera).
+## Round 68
+- Audit SEO locale tools/seo-audit.mjs; cache piazzasportiva-v2.2.68. Strategia 0 € invariata.

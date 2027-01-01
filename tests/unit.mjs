@@ -282,3 +282,8 @@ t("round61 condivisione sito", ev(`shareSitePanel()`).includes("data-share-site"
 t("round62 route sponsor e progetto analytics", ev(`(()=>{location.hash="#sponsor";return route().page})()`)==="sponsor" && ev(`project()`).includes("Misurare il traffico") && ev(`sponsorPage()`).includes("data-share-site"));
 
 t("fix sponsor mobile e prezzo su accordo", ev(`sponsorPage()`).includes("sponsor-grid") && ev(`sponsorPage()`).includes("Prezzo su accordo") && !ev(`sponsorPage()`).includes("29"));
+t("round64 invito canali locali", ev(`inviteMessage("copia")`).includes("piazzasportiva.pages.dev") && ev(`shareChannelUrl("whatsapp")`).startsWith("https://wa.me/") && ev(`shareToolkitPanel()`).includes("Invita nella piazza"));
+t("round65 seo itemlist", html.includes("ItemList") && html.includes("#calcio-italiano") && html.includes("application/ld+json"));
+t("round66 recenti locali", ev(`recentPanel()`).includes("Continua da dove eri") && ev(`recentPanel()`).includes("data-clear-recent"));
+t("round67 sponsor toolkit", ev(`sponsorPage()`).includes("Invita nella piazza") && ev(`project()`).includes("Continua da dove eri"));
+t("round68 nessun tracciamento invito", ev(`shareToolkitPanel()`).includes("nessun tracciamento") && !ev(`shareToolkitPanel()`).includes("utm_"));
