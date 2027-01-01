@@ -26,4 +26,12 @@ Solo anteprima su branch `release/2.4`, draft PR. Pubblico 2.3 intoccato; pubbli
 - 117: riepilogo dati sul dispositivo con export CSV e svuota solo agenda.
 - 118: cache `piazzasportiva-v2.4.118`, asset versionati, salute/checklist allineati.
 
+## Round 119-123
+
+- 119: ultima giocata/gennaio in evidenza subito sotto l'hero in home e in cima a `#giocate`, con data, selezione, puntata, incasso, utile ed esito; etichetta dinamica "Giocata di oggi" solo se la data coincide.
+- 120: copia e condivisione della sola ultima giocata, con avviso 18+ e nessuna garanzia.
+- 121: riepilogo ultime 5 giocate in `#giocate`.
+- 122: ricerca globale per "ultima giocata"/"giocata di oggi" e meta description aggiornata.
+- 123: cache `piazzasportiva-v2.4.123`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.

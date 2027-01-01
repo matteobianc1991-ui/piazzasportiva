@@ -703,7 +703,8 @@ function giocatePage(){
   const vinte=items.filter(g=>g[4]==="Vinta").length,perse=items.length-vinte;
   const roi=puntato?utile/puntato*100:0;
   const stats=[["Giocate",items.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
-  return heading("Le mie giocate","Registro personale multi-mese: ogni giocata è copiabile con un tocco. 18+.")
+  return heading("Le mie giocate","Registro personale multi-mese: ultima giocata in evidenza e ogni giocata copiabile con un tocco. 18+.")
+  +latestGiocataPanel("giocate")+giocateRecentPanel()
   +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
   +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
   +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
@@ -1004,7 +1005,7 @@ document.addEventListener("click",async e=>{
 function giocateTotals(){const items=[...giocateRegistro,...giocateGennaio];const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),vinte=items.filter(g=>g[4]==="Vinta").length;return{count:items.length,vinte,perse:items.length-vinte,puntato,incassato,utile:incassato-puntato,roi:puntato?(incassato-puntato)/puntato*100:0}}
 function whatsNew24Panel(){const t=giocateTotals();return '<div class="panel"><h3>Novità 2.4 in anteprima</h3><div class="grid tiles">'+tile("giocate","Giocate aggiornate","Gennaio 2027 · totale "+euro(t.utile)+" · 18+","◎")+tile("aggiornati","Live 0 €","Link diretti, nessun costo attivo","◉")+tile("sponsor","Sponsor locali","Prezzo solo su accordo scritto","◇")+tile("progetto","Audit locali","Controlli ripetibili senza servizi esterni","✓")+'</div><p class="mini muted">Anteprima separata: il sito pubblico resta la 2.3 finché Matteo non approva la pubblicazione.</p></div>'}
 function giocateTotalCsvRows(){return [["Data","Giocata","Puntata","Incasso","Esito"],...[...giocateRegistro,...giocateGennaio].map(g=>[g[0],g[1],g[2],g[3],g[4]])]}
-function version24Panel(){return '<div class="panel"><h3>Versione e cache</h3><p class="muted mini">BETA 2.4 · cache piazzasportiva-v2.4.118 · asset versionati. Se vedi ancora la 2.3, applica “Aggiorna ora” quando compare.</p></div>'}
+function version24Panel(){return '<div class="panel"><h3>Versione e cache</h3><p class="muted mini">BETA 2.4 · cache piazzasportiva-v2.4.123 · asset versionati. Se vedi ancora la 2.3, applica “Aggiorna ora” quando compare.</p></div>'}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-giocate-total-csv]");if(b&&typeof downloadCsv==="function")downloadCsv("piazzasportiva-giocate-totale.csv",giocateTotalCsvRows())});
 
 /* Round 84-88 (2.3): agenda locale, pareggio traffico, ricerca sezioni, backup mirato */
@@ -1038,7 +1039,7 @@ function trafficSaved(){try{const x=JSON.parse(localStorage.getItem(trafficKey)|
 function trafficSave(v,r,c){const s={visits:Math.max(0,Number(v)||0),rpm:Math.max(0,Number(r)||0),cost:Math.max(0,Number(c)||0)};try{localStorage.setItem(trafficKey,JSON.stringify(s))}catch{}return s}
 function sectionCsvRows(){return[["Sezione","Collegamento"],...nav.filter(n=>n[0]!=="home").map(n=>[n[2],"https://piazzasportiva.pages.dev/#"+n[0]])]}
 function prefsBackupJson(){const data={};for(const k of localDataAudit().keys){try{data[k]=localStorage.getItem(k)}catch{}}return JSON.stringify({app:"PiazzaSportiva",version:"2.4",exported:new Date().toISOString(),keys:Object.keys(data).length,data},null,2)}
-function siteHealthRows(){return[["Budget servizi esterni","0 €"],["Analytics",analyticsConfig.enabled?"Attivo":"Predisposto, non attivo"],["Live interno",liveProviderConfig.provider||"Non attivo: solo link diretti"],["Widget Sofascore",liveProviderConfig.widgetSlotEnabled?"Attivo":"Non attivo"],["Dati locali","Solo sul dispositivo"],["Versione","BETA 2.4"],["Cache","piazzasportiva-v2.4.118"]]}
+function siteHealthRows(){return[["Budget servizi esterni","0 €"],["Analytics",analyticsConfig.enabled?"Attivo":"Predisposto, non attivo"],["Live interno",liveProviderConfig.provider||"Non attivo: solo link diretti"],["Widget Sofascore",liveProviderConfig.widgetSlotEnabled?"Attivo":"Non attivo"],["Dati locali","Solo sul dispositivo"],["Versione","BETA 2.4"],["Cache","piazzasportiva-v2.4.123"]]}
 function downloadText(name,text,type){const blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.addEventListener("click",e=>{
  const clear=e.target.closest("[data-agenda-clear]");if(clear){try{localStorage.removeItem(agendaKey)}catch{}agendaQuery="";render();return}
@@ -1121,6 +1122,25 @@ document.addEventListener("click",async e=>{
  const ls=e.target.closest("[data-local-summary-csv]");if(ls&&typeof downloadCsv==="function"){const s=localStorageSummary();downloadCsv("piazzasportiva-dati-locali.csv",[["Voce","Valore"],["Chiavi",s.keys],["Byte circa",s.bytes],["Promemoria",s.agenda],["Sezioni fissate",s.pinned]]);return}
  const ca=e.target.closest("[data-clean-agenda]");if(ca){try{localStorage.removeItem(agendaKey)}catch{}render();return}
 });
+
+/* Round 119-123 (2.4): ultima giocata in evidenza, copia/condivisione, ultime 5 */
+function latestGiocata(){const all=Object.entries(giocateMesi).flatMap(([mese,v])=>v.items.map((g,i)=>({mese,label:v.label,index:i,date:g[0],text:g[1],stake:g[2],returned:g[3],result:g[4]})));return all.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index).at(-1)}
+function latestGiocataLabel(today){const g=latestGiocata();const iso=today||new Date().toLocaleDateString("en-CA");return g&&g.date===iso?"Giocata di oggi":"Ultima giocata registrata"}
+function giocateDateLabel(iso){return new Date(iso+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})}
+function latestGiocataText(){const g=latestGiocata();return "Ultima giocata · PiazzaSportiva ("+giocateDateLabel(g.date)+")\n"+g.text+"\nPuntata "+euro(g.stake)+" · Incasso "+euro(g.returned)+" · Utile "+euro(g.returned-g.stake)+" · "+g.result+"\n18+, nessuna garanzia di vincita."}
+function latestGiocataPanel(context){const g=latestGiocata(),profit=g.returned-g.stake;return '<section class="panel latest-bet" aria-label="'+esc(latestGiocataLabel())+'"><div class="row wrap"><span class="eyebrow">'+esc(latestGiocataLabel())+' · '+esc(giocateDateLabel(g.date))+'</span><span class="status ready">'+esc(g.result)+'</span></div><h2>Le mie giocate: '+esc(g.label)+'</h2><p class="latest-bet-text">'+esc(g.text)+'</p><div class="latest-bet-stats"><span><small>Puntata</small><strong>'+euro(g.stake)+'</strong></span><span><small>Incasso</small><strong>'+euro(g.returned)+'</strong></span><span><small>Utile</small><strong>'+(profit>=0?"+":"")+euro(profit)+'</strong></span></div><div class="row wrap"><button type="button" class="primary" data-copy-latest-giocata>Copia ultima giocata</button><button type="button" data-share-latest-giocata>Condividi ultima giocata</button>'+(context==="home"?'<button type="button" data-nav="giocate">Apri il registro completo</button>':"")+'<span class="muted mini" id="latest-giocata-msg" role="status"></span></div><p class="muted mini">18+ · Gioca responsabilmente. Registro personale informativo: copiarla non garantisce nessuna vincita e puoi perdere quanto puntato. Nessun collegamento a bookmaker.</p></section>'}
+function giocateRecentSummary(n){const all=[...giocateRegistro,...giocateGennaio].slice(-(n||5));const stake=all.reduce((s,g)=>s+g[2],0),returned=all.reduce((s,g)=>s+g[3],0);return{count:all.length,won:all.filter(g=>g[4]==="Vinta").length,lost:all.filter(g=>g[4]==="Persa").length,stake,returned,profit:returned-stake}}
+function giocateRecentPanel(){const r=giocateRecentSummary(5);return '<div class="panel"><h3>Ultime 5 giocate</h3><p class="muted mini">'+r.won+' vinte · '+r.lost+' perse · puntato '+euro(r.stake)+' · incassato '+euro(r.returned)+' · utile '+(r.profit>=0?"+":"")+euro(r.profit)+'. Risultati passati, nessuna previsione. 18+.</p></div>'}
+document.addEventListener("click",async e=>{
+ const copy=e.target.closest("[data-copy-latest-giocata]"),share=e.target.closest("[data-share-latest-giocata]");
+ if(!copy&&!share)return;
+ const msg=$("#latest-giocata-msg"),text=latestGiocataText();
+ try{
+  if(share&&navigator.share){await navigator.share({title:"Ultima giocata · PiazzaSportiva",text,url:location.origin+location.pathname+"#giocate"});if(msg)msg.textContent="Condivisione avviata ✓";return}
+  await navigator.clipboard.writeText(text);if(msg)msg.textContent="Ultima giocata copiata ✓";
+ }catch{if(msg)msg.textContent="Copia non riuscita: seleziona il testo della giocata."}
+});
+
 /*extra-panels-end*/
 function notFoundPage(){return heading("Pagina non trovata","Il collegamento non corrisponde a una sezione di PiazzaSportiva.")+'<div class="panel">'+empty("404","Controlla l\u2019indirizzo oppure riparti da una di queste sezioni.")+'<div class="row wrap">'+link("home","Home")+link("risultati","Risultati")+link("calcio-italiano","Calcio italiano")+link("squadre","Squadre")+'</div></div>'}
 applyHashParams();

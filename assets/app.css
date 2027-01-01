@@ -90,3 +90,13 @@ html.roomy-text p,html.roomy-text li{margin-bottom:.6em}
 .sponsor-card{min-width:0;overflow-wrap:anywhere}
 .sponsor-card h3{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:730px){.sponsor-grid{grid-template-columns:minmax(0,1fr)}.sponsor-card{padding:14px}}
+
+/* Round 119-123: ultima giocata in evidenza */
+.latest-bet{margin:18px 0;border:2px solid var(--yellow);background:linear-gradient(135deg,#2b260c,#1d1d1d 62%);box-shadow:0 0 0 1px #554b20}
+.latest-bet h2{margin:10px 0 8px;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em}
+.latest-bet-text{font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.latest-bet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.latest-bet-stats span{border:1px solid var(--line);border-radius:10px;padding:12px;background:#171717}
+.latest-bet-stats small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.latest-bet-stats strong{display:block;font-size:20px;color:var(--yellow);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.latest-bet{padding:16px}.latest-bet-text{font-size:16px}.latest-bet-stats{grid-template-columns:1fr}.latest-bet .row button{flex:1 1 100%}}
