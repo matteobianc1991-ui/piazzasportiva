@@ -679,8 +679,9 @@ const giocateRegistro=[
 ["2026-12-30","Al Jazira–Baniyas 4-1: MG 2-5 casa (1,53); Rangers–Dundee 3-0: MG 2-5 casa (1,33)",28,58.64,"Vinta"],
 ["2026-12-31","The New Saints–Holywell Town 4-1: MG 2-6 casa (1,36); Al Ittihad–Al Taawon 2-2: MG 2-5 casa (1,53)",27,57.82,"Vinta"]
 ];
-const giocateMesi={"2026-12":{label:"Dicembre 2026",items:giocateRegistro},"2027-01":{label:"Gennaio 2027",items:[]}};
-let giocateFiltro="tutte",giocateMese="2026-12";
+const giocateGennaio=[["2027-01-01","Bnei Yehuda–Hapoel Acre 3-2; Pen-y-Bont–Cambrian United 4-0; MG 2-5 casa entrambe; quota 1,80",25,45.15,"Vinta"]];
+const giocateMesi={"2026-12":{label:"Dicembre 2026",items:giocateRegistro},"2027-01":{label:"Gennaio 2027",items:giocateGennaio}};
+let giocateFiltro="tutte",giocateMese="2027-01";
 function giocateItems(){return (giocateMesi[giocateMese]||giocateMesi["2026-12"]).items}
 function giocateGrafico(){
   const items=giocateItems();let cum=0;const punti=[0,...items.map(g=>cum+=g[3]-g[2])];
@@ -706,6 +707,7 @@ function giocatePage(){
   +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
   +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
   +'<p class="muted mini">Budget mensile fisso 150 € · Regole del registro: niente aumento delle puntate per recuperare, nessuna ricarica oltre il capitale, tutte le giocate registrate comprese le perdite.</p>'
+  +'<p class="muted mini">Totale registro Dicembre 2026 + Gennaio 2027: 22 giocate (14 vinte / 8 perse) · puntato '+euro(646)+' · incassato '+euro(842.35)+' · utile netto '+euro(196.35)+' · ROI 30,4%. Risultati passati, nessuna garanzia.</p>'
   +(items.length?giocateGrafico():'<p class="muted">Nessuna giocata registrata per '+esc(meseLabel)+': il registro è predisposto e verrà aggiornato con le giocate reali del mese.</p>')
   +'<div class="row wrap"><button type="button" class="primary" data-copy-giocate-tutte>Copia tutte le giocate</button><button type="button" data-share-giocate>Condividi</button><span class="muted mini" id="giocate-copy-msg" role="status"></span></div></div>'
   +section("Registro "+meseLabel+" ("+items.length+" giocate)")

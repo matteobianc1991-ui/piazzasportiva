@@ -59,3 +59,5 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 ## Round 37
 - Trovare una società (#locale); Discussioni rispettose (#community); Anteprima e pubblicazione (#progetto)
 - Round 33-37 caricati in un'unica snapshot su release/2.2 (una approvazione), cache piazzasportiva-v2.2.37.
+
+- Le mie giocate aggiornate dal registro fornito 2027-01-01: Gennaio 2027 1 giocata vinta, puntata 25 €, incasso 45,15 €, utile +20,15 €, ROI 80,6%; totale Dic+Gen 22 giocate 14/8, puntato 646 €, incassato 842,35 €, utile +196,35 €, ROI 30,4%. Dicembre invariato 21 giocate +176,20 €. 18+, nessuna garanzia, nessun bookmaker, storico precedente assente. Cache v2.2.38.

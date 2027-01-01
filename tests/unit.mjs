@@ -66,8 +66,8 @@ t("fd classifica markup scope", ev(`fdStandingsMarkup({standings:[{type:"TOTAL",
 t("fd marcatori markup", ev(`fdScorersMarkup({scorers:[{player:"X Y",team:"A",goals:9,assists:2,penalties:1}]})`).includes("X Y"));
 t("fd non configurato elegante", ev(`fdNotConfiguredMarkup()`).includes("FOOTBALL_DATA_TOKEN"));
 t("giocate render senza storico precedente", ev(`giocatePage()`).includes("Le mie giocate") && ev(`giocatePage()`).includes("18+") && ev(`giocatePage()`).includes("Copia tutte le giocate") && !ev(`giocatePage()`).includes("134,32"));
-t("giocate grafico filtro condividi", ev(`giocatePage()`).includes("<svg") && ev(`giocatePage()`).includes("data-giocate-filtro") && ev(`giocatePage()`).includes("data-share-giocate") && ev(`giocateGrafico()`).includes("176,20"));
-t("giocate multi-mese gennaio predisposto", ev(`giocatePage()`).includes("Gennaio 2027") && ev(`(()=>{giocateMese="2027-01";const h=giocatePage();giocateMese="2026-12";return h})()`).includes("Nessuna giocata registrata"));
+t("giocate grafico filtro condividi", ev(`(()=>{giocateMese="2026-12";return giocatePage()})()`).includes("<svg") && ev(`giocatePage()`).includes("data-giocate-filtro") && ev(`giocatePage()`).includes("data-share-giocate") && ev(`giocateGrafico()`).includes("176,20"));
+t("giocate gennaio 2027 dal registro", ev(`(()=>{giocateMese="2027-01";return giocatePage()})()`).includes("Bnei Yehuda") && ev(`giocatePage()`).includes("45,15") && ev(`giocatePage()`).includes("20,15") && ev(`giocatePage()`).includes("196,35") && !ev(`giocatePage()`).includes("134,32"));
 t("bacheche filtro scadenza import", ev(`boardPage("annunci")`).includes("data-board-filter") && ev(`boardPage("annunci")`).includes("data-board-import") && ev(`boardPage("eventi")`).includes('type="date"'));
 t("fanta formazione capitano", ev(`fantaRoster()`).includes("Formazione salvata") && ev(`fantaRoster()`).includes("data-fanta-module"));
 t("quiz record personale", ev(`(()=>{saved.quizBest={score:17,total:20,date:"01/01/2027"};return quiz().includes("Record personale: 17/20")})()`));
