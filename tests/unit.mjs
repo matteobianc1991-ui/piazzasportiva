@@ -179,7 +179,7 @@ t("Verificare prima di condividere round35", ev(`extraPanels("notizie")`).includ
 t("Guardare legalmente round35", ev(`extraPanels("media")`).includes("Guardare legalmente"));
 t("Asta preparare lista round36", ev(`extraPanels("fanta")`).includes("Asta: preparare la lista"));
 t("Cultura sportiva round36", ev(`extraPanels("quiz")`).includes("Cultura sportiva"));
-t("Sport e disabilita round36", ev(`extraPanels("inclusione")`).includes("Sport e disabilita"));
+t("Sport e disabilità round36", ev(`extraPanels("inclusione")`).includes("Sport e disabilità"));
 t("Trovare società round37", ev(`extraPanels("locale")`).includes("Trovare una società"));
 t("Discussioni rispettose round37", ev(`extraPanels("community")`).includes("Discussioni rispettose"));
 t("Anteprima e pubblicazione round37", ev(`extraPanels("progetto")`).includes("Anteprima e pubblicazione"));
