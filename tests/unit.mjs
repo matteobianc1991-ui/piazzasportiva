@@ -287,3 +287,7 @@ t("round65 seo itemlist", html.includes("ItemList") && html.includes("#calcio-it
 t("round66 recenti locali", ev(`recentPanel()`).includes("Continua da dove eri") && ev(`recentPanel()`).includes("data-clear-recent"));
 t("round67 sponsor toolkit", ev(`sponsorPage()`).includes("Invita nella piazza") && ev(`project()`).includes("Continua da dove eri"));
 t("round68 nessun tracciamento invito", ev(`shareToolkitPanel()`).includes("nessun tracciamento") && !ev(`shareToolkitPanel()`).includes("utm_"));
+
+t("round69 audit dati locali", ev(`localDataPanel()`).includes("Dati locali") && ev(`localDataPanel()`).includes("data-export-local-audit") && ev(`localDataAudit().count`)>=0);
+t("round70 condividi sezione senza tracciamento", ev(`sectionSharePanel()`).includes("Condividi questa sezione") && ev(`sectionSharePanel()`).includes("data-print-section") && !ev(`sectionSharePanel()`).includes("utm_"));
+t("round73 salute sito zero euro", ev(`siteHealthPanel()`).includes("Salute del sito") && ev(`siteHealthPanel()`).includes("0 €") && ev(`project()`).includes("Salute del sito"));

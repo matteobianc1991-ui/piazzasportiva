@@ -141,3 +141,15 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Toolkit condivisione e recenti visibili in #sponsor e #progetto (home resta leggera).
 ## Round 68
 - Audit SEO locale tools/seo-audit.mjs; cache piazzasportiva-v2.2.68. Strategia 0 € invariata.
+
+## Round 69
+- Audit dati locali: conteggio chiavi PiazzaSportiva e dimensione approssimata in localStorage, export riepilogo JSON, nessun invio dati.
+## Round 70
+- Condividi questa sezione: link diretto senza tracciamento, copia e stampa/salva PDF dal browser.
+## Round 71
+- Audit accessibilità locale tools/a11y-audit.mjs: lang, alt, aria-label, focus, target _blank noopener.
+## Round 72
+- Audit performance locale tools/perf-audit.mjs: budget dimensioni file statici principali.
+## Round 73
+- Pannello Salute del sito in #progetto: budget 0 €, analytics/live/widget non attivi, dati solo locali. Cache piazzasportiva-v2.2.73.
+- Round 69-73 in un'unica snapshot su release/2.2.
