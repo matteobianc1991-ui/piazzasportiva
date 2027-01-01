@@ -34,4 +34,12 @@ Solo anteprima su branch `release/2.4`, draft PR. Pubblico 2.3 intoccato; pubbli
 - 122: ricerca globale per "ultima giocata"/"giocata di oggi" e meta description aggiornata.
 - 123: cache `piazzasportiva-v2.4.123`, asset versionati, salute/checklist allineati.
 
+## Round 124-128
+
+- 124: serie attuale/migliore/peggiore del registro giocate, descrittiva 18+.
+- 125: medie puntata/incasso/utile/quota indicata su 22 giocate.
+- 126: export CSV e copia riepilogo ultime 5 giocate.
+- 127: checklist aggiornamento registro, nessuna giocata inventata.
+- 128: cache `piazzasportiva-v2.4.128`, asset versionati, salute/checklist allineati.
+
 Bloccati: token football-data Production HTTP 400 da reinserire pulito da Matteo; PNG/workflow manuali via GitHub web; Serie B/C e inferiori solo link ufficiali in attesa di fonte licenziata.

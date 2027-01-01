@@ -704,7 +704,7 @@ function giocatePage(){
   const roi=puntato?utile/puntato*100:0;
   const stats=[["Giocate",items.length],["Vinte / Perse",vinte+" / "+perse],["Totale puntato",euro(puntato)],["Totale incassato",euro(incassato)],["Utile netto",euro(utile)],["ROI",roi.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"]];
   return heading("Le mie giocate","Registro personale multi-mese: ultima giocata in evidenza e ogni giocata copiabile con un tocco. 18+.")
-  +latestGiocataPanel("giocate")+giocateRecentPanel()
+  +latestGiocataPanel("giocate")+giocateRecentPanel()+giocateStreakPanel()+giocateAveragesPanel()+giocateRecentExportPanel()+giocateUpdatePanel()
   +'<div class="row wrap" role="group" aria-label="Mese del registro">'+Object.entries(giocateMesi).map(([k,v])=>'<button type="button" class="'+(giocateMese===k?"primary":"ghost")+'" data-giocate-mese="'+k+'" aria-pressed="'+(giocateMese===k)+'">'+esc(v.label)+'</button>').join("")+'</div>'
   +'<div class="panel"><div class="notice mini"><strong>18+ · Gioca responsabilmente.</strong> Queste sono le giocate personali del gestore, pubblicate a scopo informativo: copiarle non garantisce nessuna vincita e puoi perdere quanto puntato. I risultati passati non prevedono quelli futuri. Nessun collegamento a bookmaker.</div>'
   +'<div class="grid tiles">'+stats.map(([k,v])=>'<div class="tile"><span>'+esc(k)+'</span><strong style="font-size:20px;color:var(--yellow)">'+esc(String(v))+'</strong></div>').join("")+'</div>'
@@ -966,7 +966,6 @@ document.addEventListener("click",async e=>{
  if(share){const msg=$("#share-site-msg"),url="https://piazzasportiva.pages.dev/",text="PiazzaSportiva \u00b7 Una piazza per tutto lo sport: calcio italiano, multisport, talenti e link diretti per le partite in tempo reale.";try{if(navigator.share){await navigator.share({title:"PiazzaSportiva",text,url});if(msg)msg.textContent="Condivisione avviata \u2713"}else{await navigator.clipboard.writeText(text+" "+url);if(msg)msg.textContent="Link copiato negli appunti \u2713"}}catch{if(msg)msg.textContent="Condivisione annullata o non disponibile."}}
 });
 
-/* Round 64-68: traffico 0 euro, condivisione locale, SEO/audit, recenti locali */
 const shareChannels=[["whatsapp","WhatsApp"],["telegram","Telegram"],["email","Email"],["copia","Copia messaggio"]];
 function inviteMessage(channel){const base="Ti segnalo PiazzaSportiva, una piazza per tutto lo sport: calcio italiano dalla Serie A alla Terza Categoria, multisport, talenti e link diretti gratuiti per le partite in tempo reale. https://piazzasportiva.pages.dev/";return channel==="email"?"Oggetto: PiazzaSportiva\n\nCiao,\n"+base+"\n\nA presto":base}
 function shareChannelUrl(channel){const text=encodeURIComponent(inviteMessage(channel)),url=encodeURIComponent("https://piazzasportiva.pages.dev/");if(channel==="whatsapp")return "https://wa.me/?text="+text;if(channel==="telegram")return "https://t.me/share/url?url="+url+"&text="+text;if(channel==="email")return "mailto:?subject="+encodeURIComponent("PiazzaSportiva · Una piazza per tutto lo sport")+"&body="+text;return "#progetto"}
@@ -978,7 +977,6 @@ function recentPanel(){const list=recentSections();return '<div class="panel"><h
 window.addEventListener("hashchange",()=>{try{recordRecent(route().page)}catch{}});
 document.addEventListener("click",async e=>{const c=e.target.closest("[data-copy-invite]");if(c){const m=$("#invite-msg");try{await navigator.clipboard.writeText(inviteMessage("copia"));if(m)m.textContent="Messaggio copiato ✓"}catch{if(m)m.textContent="Copia non riuscita."}return}const x=e.target.closest("[data-clear-recent]");if(x){try{localStorage.removeItem(recentKey)}catch{}render()}});
 
-/* Round 69-73: audit locali, condivisione sezione, salute sito 0 euro */
 function localDataAudit(){let keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("piazzasportiva"))keys.push(k)}}catch{}const bytes=keys.reduce((a,k)=>{try{return a+(localStorage.getItem(k)||"").length*2}catch{return a}},0);return{keys:keys.sort(),count:keys.length,bytesApprox:bytes}}
 function localDataPanel(){const a=localDataAudit();return '<div class="panel"><h3>Dati locali su questo dispositivo</h3><p class="muted mini">Audit locale senza invio dati: '+a.count+' chiavi PiazzaSportiva, circa '+Math.ceil(a.bytesApprox/1024)+' KB in localStorage. Nessun account, nessun cookie pubblicitario.</p><div class="row wrap"><button type="button" data-export-local-audit>Esporta riepilogo JSON</button><button type="button" data-clear-recent>Cancella solo recenti</button></div><p class="mini muted" id="local-audit-msg" role="status"></p></div>'}
 function sectionSharePanel(){const page=(typeof route==="function"?route().page:"home")||"home";const url="https://piazzasportiva.pages.dev/#"+page;return '<div class="panel"><h3>Condividi questa sezione</h3><p class="muted mini">Link diretto senza parametri di tracciamento: '+esc(url)+'</p><div class="row wrap"><button type="button" data-copy-section-link="'+esc(url)+'">Copia link sezione</button><button type="button" data-print-section>Stampa / salva PDF</button><span class="muted mini" id="section-share-msg" role="status"></span></div></div>'}
@@ -989,7 +987,6 @@ document.addEventListener("click",async e=>{
  const pr=e.target.closest("[data-print-section]");if(pr){window.print()}
 });
 
-/* Round 74-78: centro audit, preparazione rilascio, export locale */
 const auditTools=[["Collegamenti","node tools/link-audit.mjs","Solo HTTPS, domini e duplicati"],["SEO","node tools/seo-audit.mjs","Meta, canonical, JSON-LD, sitemap"],["Accessibilità","node tools/a11y-audit.mjs","Lang, focus, aria, noopener"],["Performance","node tools/perf-audit.mjs","Budget dimensioni statiche"],["Sicurezza","node tools/security-audit.mjs","Header, CSP, segreti, link esterni"],["PWA","node tools/pwa-audit.mjs","Manifest, icone, service worker"],["Completo","node tools/audit-all.mjs","Tutti gli audit in sequenza"]];
 function auditCenterPanel(){return '<div class="panel"><h3>Centro audit locale (0 €)</h3><p class="muted mini">Controlli ripetibili sul codice, senza servizi esterni né chiavi. Copia un comando ed eseguilo nella cartella del progetto.</p>'+auditTools.map(([n,c,d])=>'<div class="listrow"><div><b>'+esc(n)+'</b><div class="muted mini">'+esc(d)+' · <code>'+esc(c)+'</code></div></div><button type="button" data-copy-audit="'+esc(c)+'">Copia</button></div>').join("")+'<p class="mini muted" id="audit-msg" role="status"></p></div>'}
 function releaseReadinessRows(){return [["Anteprima separata dal pubblico","Pronto","Branch release/2.4, nessuna pubblicazione automatica"],["Budget servizi esterni","0 €","Nessuna API a pagamento attiva"],["Analytics","Non attivo","Predisposto, da attivare solo con approvazione"],["Live interno","Non attivo","Solo link diretti Diretta/Sofascore/Futbol24"],["Risultati aggiornati","Da verificare","football-data.org ritardato; token da reinserire pulito se HTTP 400"],["Icone PNG e workflow","Manuale","Caricamento via GitHub web, il connettore non li trasporta"],["Dati categorie inferiori","Solo link ufficiali","In attesa di fonte gratuita licenziata"],["Pubblicazione 2.4","Decisione di Matteo","Solo con esplicito pubblica/merge"]]}
@@ -1001,14 +998,12 @@ document.addEventListener("click",async e=>{
  const csv=e.target.closest("[data-export-readiness-csv]");if(csv&&typeof downloadCsv==="function")downloadCsv("piazzasportiva-2.4-checklist.csv",[["Voce","Stato","Nota"],...releaseReadinessRows()]);
 });
 
-/* Round 79-83 (2.3): novita, riepilogo giocate calcolato, export totale, controllo versione */
 function giocateTotals(){const items=[...giocateRegistro,...giocateGennaio];const puntato=items.reduce((s,g)=>s+g[2],0),incassato=items.reduce((s,g)=>s+g[3],0),vinte=items.filter(g=>g[4]==="Vinta").length;return{count:items.length,vinte,perse:items.length-vinte,puntato,incassato,utile:incassato-puntato,roi:puntato?(incassato-puntato)/puntato*100:0}}
 function whatsNew24Panel(){const t=giocateTotals();return '<div class="panel"><h3>Novità 2.4 in anteprima</h3><div class="grid tiles">'+tile("giocate","Giocate aggiornate","Gennaio 2027 · totale "+euro(t.utile)+" · 18+","◎")+tile("aggiornati","Live 0 €","Link diretti, nessun costo attivo","◉")+tile("sponsor","Sponsor locali","Prezzo solo su accordo scritto","◇")+tile("progetto","Audit locali","Controlli ripetibili senza servizi esterni","✓")+'</div><p class="mini muted">Anteprima separata: il sito pubblico resta la 2.3 finché Matteo non approva la pubblicazione.</p></div>'}
 function giocateTotalCsvRows(){return [["Data","Giocata","Puntata","Incasso","Esito"],...[...giocateRegistro,...giocateGennaio].map(g=>[g[0],g[1],g[2],g[3],g[4]])]}
-function version24Panel(){return '<div class="panel"><h3>Versione e cache</h3><p class="muted mini">BETA 2.4 · cache piazzasportiva-v2.4.123 · asset versionati. Se vedi ancora la 2.3, applica “Aggiorna ora” quando compare.</p></div>'}
+function version24Panel(){return '<div class="panel"><h3>Versione e cache</h3><p class="muted mini">BETA 2.4 · cache piazzasportiva-v2.4.128 · asset versionati. Se vedi ancora la 2.3, applica “Aggiorna ora” quando compare.</p></div>'}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-giocate-total-csv]");if(b&&typeof downloadCsv==="function")downloadCsv("piazzasportiva-giocate-totale.csv",giocateTotalCsvRows())});
 
-/* Round 84-88 (2.3): agenda locale, pareggio traffico, ricerca sezioni, backup mirato */
 const agendaKey="piazzasportiva-agenda-v1";let agendaQuery="";
 function agendaFiltered(list,q){const n=normText(q||"");return list.map((i,x)=>({...i,x})).filter(i=>!n||normText(i.title+" "+i.day).includes(n))}
 function agendaItems(){try{const x=JSON.parse(localStorage.getItem(agendaKey)||"[]");return Array.isArray(x)?x.filter(i=>i&&typeof i.title==="string"&&typeof i.day==="string").slice(0,30):[]}catch{return[]}}
@@ -1033,13 +1028,12 @@ document.addEventListener("input",e=>{if(e.target.id==="agenda-search"){agendaQu
 document.addEventListener("click",e=>{const ics=e.target.closest("[data-agenda-ics]");if(ics){const blob=new Blob([agendaIcs()],{type:"text/calendar;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="piazzasportiva-agenda.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}const tc=e.target.closest("[data-traffic-csv]");if(tc&&typeof downloadCsv==="function")downloadCsv("piazzasportiva-scenari-live.csv",trafficScenarioRows($("#traffic-cost")?.value||17))});
 document.addEventListener("input",e=>{if(e.target.id!=="section-finder")return;const q=normText(e.target.value||"");const box=$("#section-finder-results");if(!box)return;const hits=nav.filter(n=>n[0]!=="home"&&(!q||normText(n[2]+" "+n[0]).includes(q)));const cnt=$("#section-finder-count");if(cnt)cnt.textContent=hits.length+" sezioni";box.innerHTML=hits.length?hits.map(n=>link(n[0],n[2])).join(""):'<span class="muted mini">Nessuna sezione con quel nome.</span>'});
 
-/* Round 94-98 (2.3): agenda pulita, scenario traffico salvato, export sezioni/backup/salute */
 const trafficKey="piazzasportiva-traffico-v1";
 function trafficSaved(){try{const x=JSON.parse(localStorage.getItem(trafficKey)||"{}");return{visits:Math.max(0,Number(x.visits)||3500),rpm:Math.max(0,Number(x.rpm)||5),cost:Math.max(0,Number(x.cost)||17)}}catch{return{visits:3500,rpm:5,cost:17}}}
 function trafficSave(v,r,c){const s={visits:Math.max(0,Number(v)||0),rpm:Math.max(0,Number(r)||0),cost:Math.max(0,Number(c)||0)};try{localStorage.setItem(trafficKey,JSON.stringify(s))}catch{}return s}
 function sectionCsvRows(){return[["Sezione","Collegamento"],...nav.filter(n=>n[0]!=="home").map(n=>[n[2],"https://piazzasportiva.pages.dev/#"+n[0]])]}
 function prefsBackupJson(){const data={};for(const k of localDataAudit().keys){try{data[k]=localStorage.getItem(k)}catch{}}return JSON.stringify({app:"PiazzaSportiva",version:"2.4",exported:new Date().toISOString(),keys:Object.keys(data).length,data},null,2)}
-function siteHealthRows(){return[["Budget servizi esterni","0 €"],["Analytics",analyticsConfig.enabled?"Attivo":"Predisposto, non attivo"],["Live interno",liveProviderConfig.provider||"Non attivo: solo link diretti"],["Widget Sofascore",liveProviderConfig.widgetSlotEnabled?"Attivo":"Non attivo"],["Dati locali","Solo sul dispositivo"],["Versione","BETA 2.4"],["Cache","piazzasportiva-v2.4.123"]]}
+function siteHealthRows(){return[["Budget servizi esterni","0 €"],["Analytics",analyticsConfig.enabled?"Attivo":"Predisposto, non attivo"],["Live interno",liveProviderConfig.provider||"Non attivo: solo link diretti"],["Widget Sofascore",liveProviderConfig.widgetSlotEnabled?"Attivo":"Non attivo"],["Dati locali","Solo sul dispositivo"],["Versione","BETA 2.4"],["Cache","piazzasportiva-v2.4.128"]]}
 function downloadText(name,text,type){const blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.addEventListener("click",e=>{
  const clear=e.target.closest("[data-agenda-clear]");if(clear){try{localStorage.removeItem(agendaKey)}catch{}agendaQuery="";render();return}
@@ -1049,7 +1043,6 @@ document.addEventListener("click",e=>{
  const hc=e.target.closest("[data-health-csv]");if(hc&&typeof downloadCsv==="function")downloadCsv("piazzasportiva-salute-sito.csv",[["Voce","Stato"],...siteHealthRows()]);
 });
 
-/* Round 99-103 (2.3): agenda ordinabile, traffico annuale, sezioni essenziali, ripristino backup, cache */
 let agendaSort="insert";
 function agendaSorted(list,mode){const arr=list.map((i,x)=>({...i,x}));if(mode==="az")arr.sort((a,b)=>normText(a.title).localeCompare(normText(b.title))||normText(a.day).localeCompare(normText(b.day)));if(mode==="za")arr.sort((a,b)=>normText(b.title).localeCompare(normText(a.title)));return arr}
 function agendaText(){const l=agendaItems();return l.length?l.map(i=>"- "+i.title+" — "+i.day).join("\n"):"Agenda sportiva vuota."}
@@ -1070,7 +1063,6 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",async e=>{if(e.target.id!=="prefs-restore-file")return;const file=e.target.files&&e.target.files[0];const m=$("#restore-msg");if(!file)return;try{const obj=JSON.parse(await file.text());const r=restorePrefsData(obj);if(m)m.textContent=r.ok?("Ripristinate "+r.restored+" chiavi locali ✓ Ricarica la pagina per applicarle."):"File non valido: nessun dato ripristinato."}catch{if(m)m.textContent="File non leggibile: nessun dato ripristinato."}});
 
-/* Round 104-108 (2.4): novita, import agenda, crescita traffico, sezioni fissate, rilascio */
 function agendaImportParse(text){return String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const p=l.split(/[;|]/).map(x=>x.trim());return p.length>1?{title:p[0].slice(0,80),day:p.slice(1).join(" ").slice(0,30)}:{title:l.slice(0,80),day:"Da definire"}}).filter(i=>i.title)}
 function agendaImportPanel(){return '<div class="panel"><h3>Importa agenda da testo</h3><p class="muted mini">Una riga per promemoria, formato “Cosa; Quando”. Solo locale, duplicati ignorati, massimo 30 voci.</p><label>Promemoria<textarea id="agenda-import" rows="4" maxlength="3000" placeholder="Allenamento; Lunedì 18:00"></textarea></label><p><button type="button" data-agenda-import>Importa in agenda</button> <span class="muted mini" id="agenda-import-msg" role="status"></span></p></div>'}
 function trafficGrowth(visits,growthPct,months){const v=Math.max(0,Number(visits)||0),g=Math.max(-90,Number(growthPct)||0)/100,m=Math.min(24,Math.max(1,Math.round(Number(months)||12)));return Array.from({length:m},(_,i)=>({month:i+1,visits:Math.round(v*Math.pow(1+g,i))}))}
@@ -1085,7 +1077,6 @@ document.addEventListener("click",e=>{
  const pin=e.target.closest("[data-pin-section]");if(pin){pinnedToggle(pin.dataset.pinSection);render();return}
 });
 
-/* Round 109-113 (2.4): fissate esportabili, agenda in numeri, decisione live, pulizia locale, rilascio */
 function pinnedCsvRows(){return [["Sezione","Collegamento"],...pinnedSections().map(id=>{const n=nav.find(x=>x[0]===id);return [n?n[2]:id,"https://piazzasportiva.pages.dev/#"+id]})]}
 function pinnedToolsPanel(){const pinned=pinnedSections();return '<div class="panel"><h3>Le tue sezioni fissate</h3><p class="muted mini">'+pinned.length+' di 8 sezioni fissate sul dispositivo. Esporta o azzera in locale, nessun tracciamento.</p><div class="row wrap">'+(pinned.length?pinned.map(id=>{const n=nav.find(x=>x[0]===id);return link(id,"★ "+(n?n[2]:id))}).join(""):'<span class="muted mini">Nessuna sezione fissata: usa il pannello Sezioni fissate.</span>')+'</div><p><button type="button" data-pinned-csv>Esporta fissate CSV</button> <button type="button" data-pinned-clear>Azzera fissate</button> <span class="muted mini" id="pinned-msg" role="status"></span></p></div>'}
 function agendaStats(list){const items=list||agendaItems();const days={};items.forEach(i=>{const k=normText(i.day).split(" ")[0]||"da-definire";days[k]=(days[k]||0)+1});return{count:items.length,groups:Object.keys(days).length,top:Object.entries(days).sort((a,b)=>b[1]-a[1])[0]||null}}
@@ -1104,7 +1095,6 @@ document.addEventListener("click",e=>{
  const ct=e.target.closest("[data-clean-traffic]");if(ct){try{localStorage.removeItem(trafficKey)}catch{}render();return}
 });
 
-/* Round 114-118 (2.4): agenda markdown, fissate riordinabili, sensibilita pareggio, riepilogo locale, rilascio */
 function agendaMarkdown(){const l=agendaSorted(agendaItems(),"az");return "# PiazzaSportiva — agenda sportiva locale\n\n"+(l.length?l.map(i=>"- **"+i.title+"** — "+i.day).join("\n"):"Nessun promemoria.")+"\n\nOrari da verificare alla fonte ufficiale.\n"}
 function agendaMarkdownPanel(){return '<div class="panel"><h3>Agenda in Markdown</h3><p class="muted mini">Esporta o copia i promemoria locali in formato Markdown, senza invio né account. Verifica sempre gli orari alla fonte ufficiale.</p><p><button type="button" data-agenda-md>Esporta agenda Markdown</button> <button type="button" data-agenda-md-copy>Copia agenda Markdown</button> <span class="muted mini" id="agenda-md-msg" role="status"></span></p></div>'}
 function pinnedMove(id,dir){const list=pinnedSections(),i=list.indexOf(id),j=i+(dir<0?-1:1);if(i<0||j<0||j>=list.length)return list;[list[i],list[j]]=[list[j],list[i]];try{localStorage.setItem(pinnedKey,JSON.stringify(list))}catch{}return list}
@@ -1123,7 +1113,6 @@ document.addEventListener("click",async e=>{
  const ca=e.target.closest("[data-clean-agenda]");if(ca){try{localStorage.removeItem(agendaKey)}catch{}render();return}
 });
 
-/* Round 119-123 (2.4): ultima giocata in evidenza, copia/condivisione, ultime 5 */
 function latestGiocata(){const all=Object.entries(giocateMesi).flatMap(([mese,v])=>v.items.map((g,i)=>({mese,label:v.label,index:i,date:g[0],text:g[1],stake:g[2],returned:g[3],result:g[4]})));return all.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index).at(-1)}
 function latestGiocataLabel(today){const g=latestGiocata();const iso=today||new Date().toLocaleDateString("en-CA");return g&&g.date===iso?"Giocata di oggi":"Ultima giocata registrata"}
 function giocateDateLabel(iso){return new Date(iso+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})}
@@ -1139,6 +1128,23 @@ document.addEventListener("click",async e=>{
   if(share&&navigator.share){await navigator.share({title:"Ultima giocata · PiazzaSportiva",text,url:location.origin+location.pathname+"#giocate"});if(msg)msg.textContent="Condivisione avviata ✓";return}
   await navigator.clipboard.writeText(text);if(msg)msg.textContent="Ultima giocata copiata ✓";
  }catch{if(msg)msg.textContent="Copia non riuscita: seleziona il testo della giocata."}
+});
+
+
+/*124-128*/
+function giocateAll(){return [...giocateRegistro,...giocateGennaio]}
+function giocateStreak(){const all=giocateAll();let current=0,bestWin=0,bestLoss=0,run=0,last=null;for(const g of all){if(g[4]===last)run++;else{last=g[4];run=1}if(g[4]==="Vinta")bestWin=Math.max(bestWin,run);else bestLoss=Math.max(bestLoss,run)}for(let i=all.length-1;i>=0;i--){if(all[i][4]===all.at(-1)[4])current++;else break}return{current,currentResult:all.at(-1)[4],bestWin,bestLoss}}
+function giocateStreakPanel(){const r=giocateStreak();return '<div class="panel"><h3>Serie del registro</h3><p class="muted mini">Serie attuale: '+r.current+' '+(r.currentResult==="Vinta"?"vittorie":"sconfitte")+' di fila · miglior serie vinte '+r.bestWin+' · peggior serie perse '+r.bestLoss+'. Passato, nessuna previsione. 18+.</p></div>'}
+function giocateAverages(){const all=giocateAll(),stake=all.reduce((a,g)=>a+g[2],0),returned=all.reduce((a,g)=>a+g[3],0);const odds=all.map(g=>{const m=String(g[1]).match(/quota\s*([0-9]+[.,][0-9]+)/i);return m?parseFloat(m[1].replace(",",".")):null}).filter(Boolean);return{count:all.length,avgStake:stake/all.length,avgReturned:returned/all.length,avgProfit:(returned-stake)/all.length,avgOdds:odds.length?odds.reduce((a,b)=>a+b,0)/odds.length:null,oddsCount:odds.length}}
+function giocateAveragesPanel(){const a=giocateAverages();return '<div class="panel"><h3>Medie del registro</h3><p class="muted mini">Su '+a.count+' giocate: puntata media '+euro(a.avgStake)+' · incasso medio '+euro(a.avgReturned)+' · utile medio '+euro(a.avgProfit)+(a.avgOdds?' · quota media indicata '+a.avgOdds.toLocaleString("it-IT",{maximumFractionDigits:2})+' ('+a.oddsCount+' giocate con quota nel testo)':'')+'. Nessuna garanzia. 18+.</p></div>'}
+function giocateRecentText(){const r=giocateRecentSummary(5);return "Ultime 5 giocate · PiazzaSportiva\n"+r.won+" vinte · "+r.lost+" perse · puntato "+euro(r.stake)+" · incassato "+euro(r.returned)+" · utile "+euro(r.profit)+"\n18+, nessuna garanzia di vincita."}
+function giocateRecentExportPanel(){return '<div class="panel"><h3>Esporta ultime giocate</h3><p class="muted mini">Scarica o copia il riepilogo, senza invio.</p><p><button type="button" data-giocate-recent-csv>Esporta ultime 5 CSV</button> <button type="button" data-giocate-recent-copy>Copia riepilogo ultime 5</button> <span class="muted mini" id="giocate-recent-msg" role="status"></span></p></div>'}
+function giocateUpdateChecklist(){return ["Invia registro aggiornato con data, selezione, quota, puntata, incasso, esito","Controlla totali e utile cumulativo","Verifica avviso 18+, nessuna garanzia, nessun bookmaker","Pubblica solo dopo approvazione esplicita"]}
+function giocateUpdatePanel(){return '<div class="panel"><h3>Aggiornare il registro</h3><p class="muted mini">Serve il registro aggiornato: nessuna giocata viene inventata.</p><ul>'+giocateUpdateChecklist().map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><p><button type="button" data-giocate-update-copy>Copia checklist aggiornamento</button> <span class="muted mini" id="giocate-update-msg" role="status"></span></p></div>'}
+document.addEventListener("click",async e=>{
+ const csv=e.target.closest("[data-giocate-recent-csv]");if(csv&&typeof downloadCsv==="function"){const rows=giocateAll().slice(-5).map(g=>[g[0],g[1],g[2],g[3],g[4]]);downloadCsv("piazzasportiva-ultime-5-giocate.csv",[["Data","Giocata","Puntata","Incasso","Esito"],...rows]);return}
+ const cp=e.target.closest("[data-giocate-recent-copy]");if(cp){const m=$("#giocate-recent-msg");try{await navigator.clipboard.writeText(giocateRecentText());if(m)m.textContent="Riepilogo copiato ✓"}catch{if(m)m.textContent="Copia non riuscita."}return}
+ const up=e.target.closest("[data-giocate-update-copy]");if(up){const m=$("#giocate-update-msg");try{await navigator.clipboard.writeText(giocateUpdateChecklist().join("\n"));if(m)m.textContent="Checklist copiata ✓"}catch{if(m)m.textContent="Copia non riuscita."}return}
 });
 
 /*extra-panels-end*/
