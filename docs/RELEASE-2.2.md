@@ -114,3 +114,16 @@ Branch release/2.2 da main (2.1 pubblicata 2027-01-01, merge PR #2). Solo antepr
 - Performance: ricerche con debounce 120 ms e ripristino focus/cursore.
 - Audit link: tools/link-audit.mjs (152 URL HTTPS, 101 domini, 0 http insicuri al controllo).
 - Round 53-57 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.57, test validate/unit.
+
+## Round 58
+- Strategia 0 € confermata da Matteo (01/01/2027): live a pagamento rinviato finché il traffico misurato non lo giustifica.
+- Link diretti Diretta/Sofascore/Futbol24 ben visibili in home e in #aggiornati: solo collegamenti ai siti originali, nessuna copia di dati, nessuno scraping.
+## Round 59
+- Analytics gratuito privacy-friendly predisposto ma NON attivo: Cloudflare Web Analytics documentato in docs/ANALYTICS-SPONSOR.md, nessun account/token/script/cookie; CSP invariata.
+## Round 60
+- Pagina #sponsor (menu Il progetto, tile home, footer): sponsor locali predisposti, formati/regole trasparenti, nessun prezzo inventato, messaggio di contatto generato solo in locale e copiabile.
+## Round 61
+- SEO/condivisione: meta description aggiornata, Twitter card completa, manifest categories, sitemap 2027-01-01, pulsante Condividi il sito (Web Share/clipboard, nessun tracciamento).
+## Round 62
+- Funzioni: anteprima messaggio sponsor in tempo reale locale, copia/condivisione con fallback; audit link 154 URL HTTPS, 103 domini, 0 http insicuri.
+- Round 58-62 in un'unica snapshot su release/2.2, cache piazzasportiva-v2.2.62, test validate/unit.

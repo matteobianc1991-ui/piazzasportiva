@@ -1,7 +1,8 @@
 {
   "name": "PiazzaSportiva",
   "short_name": "PiazzaSportiva",
-  "description": "Una piazza per tutto lo sport. Lo sport è di tutti, nessuno escluso.",
+  "description": "Una piazza per tutto lo sport: calcio italiano, multisport, talenti e link diretti per le partite in tempo reale.",
+  "categories": ["sports","news"],
   "lang": "it-IT",
   "start_url": "./",
   "scope": "./",

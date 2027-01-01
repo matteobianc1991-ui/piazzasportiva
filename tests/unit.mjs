@@ -274,3 +274,9 @@ t("round56 live opzioni legali", ev(`liveOptionsPanel()`).includes("opzioni lega
 t("round56 aggiornati senza pulsanti mese estranei", !ev(`aggiornatiPage()`).includes("data-giocate-mese") && ev(`aggiornatiPage()`).includes("live-opt-filter"));
 t("round57 debounce ricerca", html.includes("scheduleSearchRender") && html.includes("searchRenderTimer"));
 t("round57 nessuna chiave live nel codice", ev(`liveProviderConfig.provider`)===null && ev(`liveProviderConfig.widgetSlotEnabled`)===false);
+
+t("round58 link diretti home aggiornati", ev(`home()`).includes("Partite in diretta") && ev(`home()`).includes("https://www.diretta.it/") && ev(`aggiornatiPage()`).includes("https://www.futbol24.com/") && ev(`liveSources()`).includes("collega soltanto"));
+t("round59 analytics predisposto spento", ev(`analyticsConfig.enabled`)===false && ev(`analyticsConfig.siteToken`)===null && ev(`analyticsConfig.cookies`)===false && ev(`analyticsPanel()`).includes("Predisposto, non attivo") && ev(`legal()`).includes("non attivo"));
+t("round60 sponsor locali messaggio locale", ev(`sponsorPage()`).includes("Sponsor locali") && ev(`sponsorPage()`).includes("non pubblica prezzi") && ev(`sponsorMessage("Polisportiva Aurora","Sava","Eventi e tornei")`).includes("Polisportiva Aurora di Sava"));
+t("round61 condivisione sito", ev(`shareSitePanel()`).includes("data-share-site") && html.includes("twitter:description") && html.includes("link diretti gratuiti"));
+t("round62 route sponsor e progetto analytics", ev(`(()=>{location.hash="#sponsor";return route().page})()`)==="sponsor" && ev(`project()`).includes("Misurare il traffico") && ev(`sponsorPage()`).includes("data-share-site"));

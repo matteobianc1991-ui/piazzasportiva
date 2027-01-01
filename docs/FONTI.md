@@ -111,3 +111,7 @@ dell'acquisto:
   ANSA richiede accordo scritto per uso editoriale/commerciale. Solo link.
 - **Mai**: scraping o endpoint interni di Diretta/Livesport, Futbol24,
   Sofascore (termini: uso personale, niente estrazione automatica).
+
+
+## Strategia 0 € (01/01/2027)
+- Matteo: live a pagamento rinviato; ora link diretti Diretta/Sofascore/Futbol24 (solo collegamenti), dati ritardati dichiarati e analytics privacy-friendly predisposto non attivo. Rivalutazione solo con traffico misurato.
